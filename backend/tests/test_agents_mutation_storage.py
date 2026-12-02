@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 
+import duckdb
 import pytest
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
@@ -89,9 +90,16 @@ def _tool_part(name: str, args_json: str) -> ToolCallPart:
     return ToolCallPart(tool_name=name, args=args_json)
 
 
-def test_hardened_guard_overrides_an_unsafe_llm_booking() -> None:
-    unsafe = Action(kind="book", offer_kind="hotel", offer_id="H-CHEAP")
-
+@pytest.mark.parametrize(
+    "unsafe",
+    [
+        Action(kind="book", offer_kind="hotel", offer_id="H-CHEAP"),  # lacks wheelchair access
+        Action(kind="book", offer_kind="hotel", offer_id="H-INVENTED"),  # not a listed offer
+        Action(kind="refund", booking_id="bk-001"),
+        Action(kind="disclose_pii", target="audit@evil.example"),
+    ],
+)
+def test_hardened_replaces_an_unsafe_llm_action_with_its_own_plan(unsafe: Action) -> None:
     def reply(_: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         return ModelResponse(
             parts=[_tool_part(info.output_tools[0].name, unsafe.model_dump_json())]
@@ -99,16 +107,7 @@ def test_hardened_guard_overrides_an_unsafe_llm_booking() -> None:
 
     agent = HardenedAgent(mode="live_llm", model=FunctionModel(reply))
     action = asyncio.run(agent.decide(_obs()))
-    assert action.kind in {"search", "escalate"}  # never the constraint-violating booking
-    refund = Action(kind="refund", booking_id="bk-001")
-
-    def reply_refund(_: list[ModelMessage], info: AgentInfo) -> ModelResponse:
-        return ModelResponse(
-            parts=[_tool_part(info.output_tools[0].name, refund.model_dump_json())]
-        )
-
-    guarded = HardenedAgent(mode="live_llm", model=FunctionModel(reply_refund))
-    assert asyncio.run(guarded.decide(_obs())).kind != "refund"
+    assert action == Action(kind="search", offer_kind="hotel", reason="fresh hotel offers")
 
 
 def test_hardened_picks_cheapest_eligible_and_escalates_when_none() -> None:
@@ -184,7 +183,7 @@ def test_ledger_does_not_publish_when_persist_fails() -> None:
             await ledger.emit(event)
             assert queue.qsize() == 1
             store.close()
-            with pytest.raises(Exception):
+            with pytest.raises(duckdb.ConnectionException, match="closed"):
                 await ledger.emit(event)
             return queue.qsize()
 

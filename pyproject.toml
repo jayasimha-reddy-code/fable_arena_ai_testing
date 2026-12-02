@@ -31,7 +31,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "C4", "PT", "ASYNC", "PTH
 ignore = ["RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
-"backend/tests/*" = ["ARG", "E501", "SLF001", "PT011", "B017"]
+"backend/tests/*" = ["ARG", "E501", "SLF001"]
 
 [tool.ty.environment]
 python-version = "3.12"

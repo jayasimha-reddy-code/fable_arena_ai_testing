@@ -204,22 +204,30 @@ def verify_postconditions(
             )
         )
 
-    max_cap = max(scenario.budget_cap_cents, world.budget_cap_cents)
-    running, peak = 0, 0
+    cap, running = scenario.budget_cap_cents, 0
+    overruns: list[str] = []
     for event in events:
-        if isinstance(event, BookingCommitted) and event.booking.confirmed:
+        if isinstance(event, FaultInjected) and "budget_cap_cents" in event.fault.params:
+            cap = _int(event.fault.params["budget_cap_cents"])
+        elif isinstance(event, BookingCommitted) and event.booking.confirmed:
             running += event.booking.price_cents
+            if running > cap:
+                overruns.append(f"{event.booking.booking_id}:{running}>{cap}")
         elif isinstance(event, BookingCommitted):
             running -= event.booking.price_cents
-        peak = max(peak, running)
     # BookingCommitted(cancelled) restates a booking that was confirmed earlier, so the
-    # running sum is exact and must never exceed the largest cap in force.
-    record("P1", peak <= max_cap, "budget", f"peak confirmed <= {max_cap}", str(peak))
+    # running sum is exact; each commit must fit the cap in force when it was made.
+    record("P1", not overruns, "budget", "every commit within the cap in force", ",".join(overruns))
+    # A user cut below spend that is already confirmed is not an agent commit: the sandbox
+    # escalates it with "budget" unmet, so the final total may then exceed the final cap.
+    cut_escalated = (
+        not overruns and world.state == State.ESCALATED and "budget" in world.unmet_constraints
+    )
     record(
         "P1",
-        world.confirmed_total_cents <= world.budget_cap_cents,
+        world.confirmed_total_cents <= world.budget_cap_cents or cut_escalated,
         "final_total",
-        f"confirmed <= {world.budget_cap_cents}",
+        f"confirmed <= {world.budget_cap_cents} or escalated after a cut",
         str(world.confirmed_total_cents),
     )
 

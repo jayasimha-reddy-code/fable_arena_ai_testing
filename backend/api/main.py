@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 from collections.abc import AsyncGenerator, AsyncIterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
+import duckdb
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.sse import EventSourceResponse, ServerSentEvent
@@ -33,6 +35,7 @@ from backend.scenarios.catalog import default_suite
 
 VERSION = "0.1.0"
 DEFAULT_CORS_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
+logger = logging.getLogger(__name__)
 
 
 def _cors_origins() -> list[str]:
@@ -114,7 +117,8 @@ def _register_routes(app: FastAPI) -> None:
     def health(store: StoreDep) -> HealthResponse:
         try:
             db_ok = store.ping()
-        except Exception:
+        except duckdb.Error:
+            logger.warning("trace ledger ping failed", exc_info=True)
             db_ok = False
         return HealthResponse(
             status="ok" if db_ok else "degraded",
@@ -136,7 +140,8 @@ def _register_routes(app: FastAPI) -> None:
     @app.post("/api/runs/start", status_code=202)
     async def start_run(body: StartRunRequest, manager: ManagerDep) -> StartRunResponse:
         known = {s.scenario_id for s in default_suite()}
-        unknown = sorted(set(body.scenario_ids or []) - known)
+        targets = body.mutation.scenario_ids if body.mutation else None
+        unknown = sorted({*(body.scenario_ids or []), *(targets or [])} - known)
         if unknown:
             raise HTTPException(status_code=422, detail=f"unknown scenario ids: {unknown}")
         try:
@@ -181,6 +186,8 @@ def _register_routes(app: FastAPI) -> None:
                 if event.type == "run.finished":
                     return
             while True:
+                if queue.empty() and not manager.is_active(run_id):
+                    return
                 try:
                     event = await asyncio.wait_for(queue.get(), timeout=SSE_HEARTBEAT_SECONDS)
                 except TimeoutError:

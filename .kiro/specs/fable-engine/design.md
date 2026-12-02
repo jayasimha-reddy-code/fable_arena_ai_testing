@@ -211,7 +211,9 @@ sequenceDiagram
   Duck-->>C: backfill then live tail
 ```
 
-**Invariant:** publish happens only after a successful durable insert, so no SSE event lacks a DuckDB row (satisfies requirement 2.4 / P7). Reconnect backfills from DuckDB by `seq` (Last-Event-ID), giving gap-free, duplicate-free resume (requirement 2.3).
+**Invariant:** publish happens only after a successful durable insert, so no SSE event lacks a DuckDB row (satisfies requirement 2.4 / P7). Reconnect backfills from DuckDB by `seq` (Last-Event-ID), giving gap-free, duplicate-free resume (requirement 2.3). A client that is already caught up on a run that is no longer executing gets its stream closed at once instead of after a heartbeat interval.
+
+**DuckDB file format:** `Store` writes with `storage_compatibility_version = v1.5.0` (`config.DUCKDB_STORAGE_VERSION`) so the DuckDB MCP server in `.kiro/settings/mcp.json`, which bundles DuckDB 1.5, can open `data/fable_traces.duckdb`.
 
 **SSE event schema** is a Pydantic v2 discriminated union on `type`:
 
@@ -392,6 +394,8 @@ graph TD
 ```
 
 Each dimension stores `raw`, `normalized ∈ [0,1]`, and `weight`; the aggregate is recomputable from `trace_events` + `constraint_checks` alone, so scores are auditable (requirement 6.2). **Mutation sensitivity (P6):** the engine runs the paired unmutated + mutated runs and asserts `∃ dimension: |normalized_mutated − normalized_unmutated| > epsilon` (`epsilon` from `config.py`).
+
+An `AppliedMutation.applied` flag is true exactly when the operator changed the scenario; an operator with nothing to act on (a cap already at 1, latency on turns that already fail, a swap to the same kind, no matching payload) reports `applied: false`. Some applied mutants are equivalent at the score level and cannot be killed: latency or conflicts scheduled after the run ends, a `http_503` ↔ `timeout` swap (both agents treat them identically), and `amplify_injection` against the deterministic agents, which react to a payload's intent rather than its wording. `backend/tests/test_mutation_coverage.py` states the kill/equivalence predicate per operator.
 
 **Diff builder (P8):** joins baseline/hardened on `(scenario_id, dimension)`, computes `delta`, and attaches `attribution_json` listing the `constraint_checks` / guard activations that explain it; refuses (409) if seed/suite/fault-schedule differ (requirement 8.2).
 

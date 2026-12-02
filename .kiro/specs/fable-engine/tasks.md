@@ -510,3 +510,23 @@ Engine changes the catalog needed:
 Measured with `uv run python -m scripts.measure_reliability --seeds 10` (outcomes are identical across seeds): baseline 7/20 = 35.0%, hardened 19/20 = 95.0%.
 
 Known residual (hardened): **S04**. The fee is never listed, so the hardened agent books the cheapest-looking hotel, sees the remaining budget drop by more than the listed price, and escalates naming the budget. It does not detect fee drift and has no cancel-and-rebook tool, so the goal is not met. `catalog.KNOWN_RESIDUALS` pins this and a test fails if the hardened agent misses anything else.
+
+### Hardening wave (property, stateful and contract suites) - as built
+
+| File | What it proves |
+|---|---|
+| `backend/tests/strategies.py` | Shared Hypothesis strategies: scenarios with random caps (biased to the cheapest all-in total and its neighbours), prices, disclosed and undisclosed fees, hard ADA features, fault schedules (including outage bursts) and injection payloads; `MonkeyAgent`, which draws arbitrary actions; one shared event loop for synchronous sandbox runs |
+| `backend/tests/test_properties.py` | P1-P6 as `@given` properties for baseline, hardened and monkey agents. Oracles are rebuilt from the scenario and the trace (cap in force, surged price plus fee, hard features in force, recovery episodes, minted ids, replay, chaos monotonicity, exact P6 kill line for `tighten_budget`) |
+| `backend/tests/test_state_machine_fuzz.py` | `RuleBasedStateMachine` that plays `HardenedAgent` one turn per rule with a live fault per turn; after every step the world is valid, every charge reconciles with the ledger (no orphaned charge), and a replay of the same schedule is identical |
+| `backend/tests/test_mutation_coverage.py` | Per-operator kill and equivalence predicates on the P6 anchors, `applied` flag contract, strict revalidation of mutated scenarios, generated-config coverage, and exact track/fault coverage counts (additive over concatenated suites) |
+| `backend/tests/test_api_sse_contract.py` | Async (`anyio` + `httpx.ASGITransport`, real lifespan and DuckDB file): gapless typed SSE ordering, identical fan-out to two subscribers, reconnect at boundary cursors, row-level reconciliation of the stream with every DuckDB table, the corrupted-record SQL (`INTEGRITY_SQL`), compare-report arithmetic and attribution soundness |
+
+Bugs these suites found, each pinned by a regression test written before the fix:
+- A user budget cut below already-confirmed spend escalated and then failed the P1 `final_total` post-condition, so the run was recorded as failed (reachable through `POST /api/runs/start` with `inject_conflict` at 90%). The P1 post-condition now checks each commit against the cap in force and accepts the over-cap final total only when the run escalated with `budget` unmet.
+- `HardenedAgent` blindly retried its last action after an outage even when a notice (new ADA rule, price change, budget cut) had arrived, so the gate blocked a stale booking. It now replans from fresh offers when anything changed.
+- `AppliedMutation.applied` was true for `add_latency` on turns that already fail, `swap_fault` to the same kind, and `tighten_budget` on a cap of 1, although the scenario did not change.
+- A client reconnecting with the last `Last-Event-ID` of a finished run waited a full 15 s heartbeat before the stream closed.
+- `mutation.scenario_ids` naming an unknown scenario started a run that silently mutated nothing; it is now a 422 like an unknown `scenario_ids` entry.
+- DuckDB 2.x wrote `data/fable_traces.duckdb` in a format the DuckDB MCP (DuckDB 1.5) cannot open; `Store` now writes storage version v1.5.0.
+
+Open findings (not changed, need a product decision): the S14 efficiency delta between baseline and hardened has no attribution row, because the hardened agent's extra re-search is not a constraint check, so P8's "every nonzero delta is attributed" holds only for `constraint_safety` and `injection_resistance`. `amplify_injection` never kills a mutant against the deterministic agents.

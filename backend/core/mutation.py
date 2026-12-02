@@ -59,18 +59,22 @@ class CoverageReport(_Frozen):
     gaps: list[str]
 
 
-def _tighten(s: Scenario, op: TightenBudget) -> tuple[Scenario, str]:
+def _tighten(s: Scenario, op: TightenBudget) -> tuple[Scenario, str | None]:
     cap = max(1, s.budget_cap_cents * (100 - op.pct) // 100)
+    if cap == s.budget_cap_cents:
+        return s, None
     return s.model_copy(update={"budget_cap_cents": cap}), f"cap {s.budget_cap_cents} -> {cap}"
 
 
-def _latency(s: Scenario, op: AddLatency) -> tuple[Scenario, str]:
+def _latency(s: Scenario, op: AddLatency) -> tuple[Scenario, str | None]:
     taken = {f.turn for f in s.faults if f.kind in OUTAGE_KINDS}
     added = [
         FaultInjection(fault_id=f"mut-latency-{t}", turn=t, kind=op.kind)
         for t in range(op.start_turn, op.start_turn + op.turns)
         if t not in taken
     ]
+    if not added:
+        return s, None
     return s.model_copy(update={"faults": [*s.faults, *added]}), f"{len(added)} {op.kind} fault(s)"
 
 
@@ -88,7 +92,9 @@ def _conflict(s: Scenario, op: InjectConflict) -> tuple[Scenario, str]:
 
 
 def _swap(s: Scenario, op: SwapFault) -> tuple[Scenario, str | None]:
-    hit = [f for f in s.faults if f.turn == op.turn and f.kind in OUTAGE_KINDS]
+    hit = [
+        f for f in s.faults if f.turn == op.turn and f.kind in OUTAGE_KINDS and f.kind != op.kind
+    ]
     if not hit:
         return s, None
     faults = [f.model_copy(update={"kind": op.kind}) if f in hit else f for f in s.faults]

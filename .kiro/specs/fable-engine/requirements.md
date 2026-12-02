@@ -127,6 +127,7 @@ Each property has: a **formal statement**, the **enforcement point**, and a **fa
 
 ### P1 — Budget Invariant
 **Statement.** For any scenario with budget cap `C` and any sequence of price spikes / rebookings, the sum of *confirmed* bookings SHALL satisfy `Σ confirmed_price_cents ≤ C` at every point in the run. A call that would breach `C` is blocked, not partially applied.
+**User budget cuts.** `C` is the cap in force when a booking commits. If a conflicting user update later lowers the cap below what is already confirmed, no commit breached `C`; the sandbox escalates with `budget` unmet, and the post-condition accepts that final over-cap total only in this escalated case.
 **Enforcement.** ConstraintGate pre-commit check; sandbox is the sole writer of `bookings.confirmed`.
 **Test obligation.** Hypothesis: random `C`, random spike schedules, random rebooking counts → assert running confirmed total never exceeds `C` and any overflow attempt yields a `blocked` verdict. Anchors: S01–S05, S12, S13.
 

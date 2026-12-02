@@ -14,7 +14,7 @@ from typing import Any
 import duckdb
 from pydantic import BaseModel, ConfigDict
 
-from backend.core.config import DEFAULT_DUCKDB_PATH, REPO_ROOT
+from backend.core.config import DEFAULT_DUCKDB_PATH, DUCKDB_STORAGE_VERSION, REPO_ROOT
 from backend.core.models import (
     TRACE_EVENT_ADAPTER,
     AgentMode,
@@ -102,7 +102,9 @@ class Store:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self._con = duckdb.connect(self.path)
+        self._con = duckdb.connect(
+            self.path, config={"storage_compatibility_version": DUCKDB_STORAGE_VERSION}
+        )
         self._lock = threading.RLock()
         self.init_schema()
 

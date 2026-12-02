@@ -7,6 +7,9 @@ from typing import Final
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 DEFAULT_DUCKDB_PATH: Final[Path] = REPO_ROOT / "data" / "fable_traces.duckdb"
+# The DuckDB MCP server in .kiro/settings/mcp.json bundles DuckDB 1.5, which cannot open files
+# written in the 2.x storage format. Revisit when that server ships DuckDB 2.
+DUCKDB_STORAGE_VERSION: Final[str] = "v1.5.0"
 
 SUITE_VERSION: Final[str] = "fable-suite-v2"
 DEFAULT_SEED: Final[int] = 1337

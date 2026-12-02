@@ -206,9 +206,12 @@ class HardenedAgent(_BookingAgent):
         self._fresh_for: str | None = None
 
     def _policy(self, obs: Observation) -> Action:
-        if obs.blocked_reason or obs.notice:
+        changed = bool(obs.blocked_reason or obs.notice)
+        if changed:
             self._fresh_for = None
-        if obs.last_status in _OUTAGE and self._last is not None:
+        # A blind retry is only safe while the world is unchanged; after a notice the stale
+        # action may now break a new constraint or budget, so replan from fresh offers.
+        if obs.last_status in _OUTAGE and self._last is not None and not changed:
             return self._last
         needed = _needed(obs)
         if not needed:
