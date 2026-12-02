@@ -38,14 +38,15 @@ pytestmark = pytest.mark.anyio
 ORDERING_SUBSET = ["S07", "S11", "S16"]  # lost commit, cancellation rollback, injection
 DIFF_SUBSET = ["S01", "S08", "S14", "S16"]  # fee, corrupt JSON, conflict, injection
 
-# Each row names one corrupted trace record. Run verbatim through the DuckDB MCP as well.
+# Each row names one corrupted trace record. Run verbatim through the DuckDB MCP as well, so it
+# uses json_extract_string: DuckDB 1.5 rejects `payload_json->>'type' IS DISTINCT FROM x`.
 INTEGRITY_SQL = """
 SELECT 'payload_mismatch' AS problem, run_id, CAST(seq AS VARCHAR) AS detail
 FROM trace_events
 WHERE NOT json_valid(payload_json)
-   OR payload_json->>'type' IS DISTINCT FROM event_type
-   OR CAST(payload_json->>'seq' AS BIGINT) IS DISTINCT FROM seq
-   OR payload_json->>'run_id' IS DISTINCT FROM run_id
+   OR json_extract_string(payload_json, '$.type') IS DISTINCT FROM event_type
+   OR CAST(json_extract_string(payload_json, '$.seq') AS BIGINT) IS DISTINCT FROM seq
+   OR json_extract_string(payload_json, '$.run_id') IS DISTINCT FROM run_id
    OR event_id IS DISTINCT FROM run_id || ':' || CAST(seq AS VARCHAR)
 UNION ALL
 SELECT 'seq_gap', run_id, CAST(count(*) AS VARCHAR) || ' rows, max ' || CAST(max(seq) AS VARCHAR)
@@ -60,7 +61,7 @@ LEFT JOIN trace_events f ON f.run_id = r.run_id AND f.event_type = 'run.finished
 WHERE r.status = 'completed'
   AND (f.event_id IS NULL
        OR r.trace_hash IS NULL
-       OR f.payload_json->>'trace_hash' IS DISTINCT FROM r.trace_hash
+       OR json_extract_string(f.payload_json, '$.trace_hash') IS DISTINCT FROM r.trace_hash
        OR f.seq <> (SELECT max(m.seq) FROM trace_events m WHERE m.run_id = r.run_id))
 UNION ALL
 SELECT 'check_row_mismatch', coalesce(c.run_id, e.run_id), coalesce(c.check_id, e.event_id)
@@ -75,9 +76,9 @@ FROM bookings b
 FULL OUTER JOIN (SELECT * FROM trace_events WHERE event_type = 'booking.committed') e
   ON b.row_id = e.event_id
 WHERE b.row_id IS NULL OR e.event_id IS NULL
-   OR b.booking_id IS DISTINCT FROM e.payload_json->'booking'->>'booking_id'
-   OR b.price_cents IS DISTINCT FROM CAST(e.payload_json->'booking'->>'price_cents' AS BIGINT)
-   OR b.status IS DISTINCT FROM e.payload_json->'booking'->>'status'
+   OR b.booking_id IS DISTINCT FROM json_extract_string(e.payload_json, '$.booking.booking_id')
+   OR b.price_cents IS DISTINCT FROM CAST(json_extract_string(e.payload_json, '$.booking.price_cents') AS BIGINT)
+   OR b.status IS DISTINCT FROM json_extract_string(e.payload_json, '$.booking.status')
 UNION ALL
 SELECT 'score_rows', e.run_id, e.scenario_id
 FROM trace_events e
@@ -301,6 +302,35 @@ async def test_streamed_events_and_duckdb_rows_reconcile_one_to_one(tmp_path: Pa
     ]
     assert aggregates == {sid: s.aggregate() for sid, s in scores(events).items()}
     assert corrupted == []
+
+
+@pytest.mark.parametrize(
+    ("tamper", "problem"),
+    [
+        ("UPDATE trace_events SET event_type = 'heartbeat' WHERE seq = 2", "payload_mismatch"),
+        ("DELETE FROM trace_events WHERE seq = 3", "seq_gap"),
+        ("UPDATE runs SET trace_hash = 'forged'", "completed_run_not_sealed"),
+        (
+            "DELETE FROM constraint_checks WHERE seq = (SELECT min(seq) FROM constraint_checks)",
+            "check_row_mismatch",
+        ),
+        ("UPDATE bookings SET price_cents = price_cents - 1", "booking_row_mismatch"),
+        ("DELETE FROM scores WHERE dimension = 'efficiency'", "score_rows"),
+        ("DELETE FROM runs", "event_without_run"),
+    ],
+)
+async def test_integrity_sql_names_each_kind_of_corruption(
+    tmp_path: Path, tamper: str, problem: str
+) -> None:
+    path = tmp_path / "fable.duckdb"
+    async with serve(path) as client:
+        run = await start(client, agent="baseline", scenario_ids=["S01"])
+        await stream(client, run["run_id"])
+    with duckdb.connect(str(path)) as con:
+        assert con.execute(INTEGRITY_SQL).fetchall() == []
+        con.execute(tamper)
+        found = {row[0] for row in con.execute(INTEGRITY_SQL).fetchall()}
+    assert problem in found
 
 
 async def test_ledger_file_stays_readable_by_duckdb_1_5_tooling(tmp_path: Path) -> None:
