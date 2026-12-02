@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T20:06:50Z",
+  "title": "Design System: FABLE",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-0": {
+        "role": "neutral",
+        "displayName": "Obsidian 0",
+        "canonical": "oklch(15.3% 0.007 258.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 258.4)",
+          "oklch(26.4% 0.006 258.4)",
+          "oklch(37.9% 0.005 258.4)",
+          "oklch(49.3% 0.005 258.4)",
+          "oklch(60.7% 0.004 258.4)",
+          "oklch(72.1% 0.003 258.4)",
+          "oklch(83.6% 0.002 258.4)",
+          "oklch(95.0% 0.002 258.4)"
+        ]
+      },
+      "obsidian-1": {
+        "role": "neutral",
+        "displayName": "Obsidian 1",
+        "canonical": "oklch(18.1% 0.010 255.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 255.6)",
+          "oklch(26.4% 0.009 255.6)",
+          "oklch(37.9% 0.007 255.6)",
+          "oklch(49.3% 0.006 255.6)",
+          "oklch(60.7% 0.005 255.6)",
+          "oklch(72.1% 0.004 255.6)",
+          "oklch(83.6% 0.003 255.6)",
+          "oklch(95.0% 0.002 255.6)"
+        ]
+      },
+      "slate-2": {
+        "role": "neutral",
+        "displayName": "Slate 2",
+        "canonical": "oklch(21.5% 0.014 253.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 253.1)",
+          "oklch(26.4% 0.013 253.1)",
+          "oklch(37.9% 0.012 253.1)",
+          "oklch(49.3% 0.010 253.1)",
+          "oklch(60.7% 0.008 253.1)",
+          "oklch(72.1% 0.006 253.1)",
+          "oklch(83.6% 0.004 253.1)",
+          "oklch(95.0% 0.004 253.1)"
+        ]
+      },
+      "slate-3": {
+        "role": "neutral",
+        "displayName": "Slate 3",
+        "canonical": "oklch(25.0% 0.018 255.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 255.7)",
+          "oklch(26.4% 0.017 255.7)",
+          "oklch(37.9% 0.015 255.7)",
+          "oklch(49.3% 0.013 255.7)",
+          "oklch(60.7% 0.011 255.7)",
+          "oklch(72.1% 0.008 255.7)",
+          "oklch(83.6% 0.006 255.7)",
+          "oklch(95.0% 0.004 255.7)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(29.4% 0.019 254.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 254.8)",
+          "oklch(26.4% 0.019 254.8)",
+          "oklch(37.9% 0.017 254.8)",
+          "oklch(49.3% 0.015 254.8)",
+          "oklch(60.7% 0.013 254.8)",
+          "oklch(72.1% 0.010 254.8)",
+          "oklch(83.6% 0.008 254.8)",
+          "oklch(95.0% 0.005 254.8)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(36.7% 0.025 253.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 253.1)",
+          "oklch(26.4% 0.022 253.1)",
+          "oklch(37.9% 0.024 253.1)",
+          "oklch(49.3% 0.021 253.1)",
+          "oklch(60.7% 0.018 253.1)",
+          "oklch(72.1% 0.015 253.1)",
+          "oklch(83.6% 0.012 253.1)",
+          "oklch(95.0% 0.009 253.1)"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "oklch(52.0% 0.029 255.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 255.7)",
+          "oklch(26.4% 0.021 255.7)",
+          "oklch(37.9% 0.025 255.7)",
+          "oklch(49.3% 0.028 255.7)",
+          "oklch(60.7% 0.026 255.7)",
+          "oklch(72.1% 0.023 255.7)",
+          "oklch(83.6% 0.019 255.7)",
+          "oklch(95.0% 0.015 255.7)"
+        ]
+      },
+      "ink-primary": {
+        "role": "primary",
+        "displayName": "Bone Ink",
+        "canonical": "oklch(93.5% 0.008 253.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 253.9)",
+          "oklch(26.4% 0.002 253.9)",
+          "oklch(37.9% 0.003 253.9)",
+          "oklch(49.3% 0.004 253.9)",
+          "oklch(60.7% 0.005 253.9)",
+          "oklch(72.1% 0.006 253.9)",
+          "oklch(83.6% 0.007 253.9)",
+          "oklch(95.0% 0.008 253.9)"
+        ]
+      },
+      "ink-bright": {
+        "role": "primary",
+        "displayName": "Bright Bone",
+        "canonical": "oklch(98.1% 0.003 247.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 247.9)",
+          "oklch(26.4% 0.001 247.9)",
+          "oklch(37.9% 0.001 247.9)",
+          "oklch(49.3% 0.002 247.9)",
+          "oklch(60.7% 0.002 247.9)",
+          "oklch(72.1% 0.002 247.9)",
+          "oklch(83.6% 0.003 247.9)",
+          "oklch(95.0% 0.003 247.9)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "oklch(74.4% 0.021 252.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 252.9)",
+          "oklch(26.4% 0.010 252.9)",
+          "oklch(37.9% 0.012 252.9)",
+          "oklch(49.3% 0.015 252.9)",
+          "oklch(60.7% 0.018 252.9)",
+          "oklch(72.1% 0.020 252.9)",
+          "oklch(83.6% 0.019 252.9)",
+          "oklch(95.0% 0.016 252.9)"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "oklch(65.2% 0.026 254.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 254.0)",
+          "oklch(26.4% 0.015 254.0)",
+          "oklch(37.9% 0.018 254.0)",
+          "oklch(49.3% 0.022 254.0)",
+          "oklch(60.7% 0.025 254.0)",
+          "oklch(72.1% 0.024 254.0)",
+          "oklch(83.6% 0.021 254.0)",
+          "oklch(95.0% 0.018 254.0)"
+        ]
+      },
+      "fault-amber": {
+        "role": "semantic",
+        "displayName": "Fault Amber",
+        "canonical": "oklch(78.7% 0.147 73.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.033 73.0)",
+          "oklch(26.4% 0.056 73.0)",
+          "oklch(37.9% 0.080 73.0)",
+          "oklch(49.3% 0.099 73.0)",
+          "oklch(60.7% 0.118 73.0)",
+          "oklch(72.1% 0.136 73.0)",
+          "oklch(83.6% 0.137 73.0)",
+          "oklch(95.0% 0.038 73.0)"
+        ]
+      },
+      "fault-crimson": {
+        "role": "semantic",
+        "displayName": "Violation Crimson",
+        "canonical": "oklch(61.5% 0.211 20.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.062 20.9)",
+          "oklch(26.4% 0.106 20.9)",
+          "oklch(37.9% 0.151 20.9)",
+          "oklch(49.3% 0.182 20.9)",
+          "oklch(60.7% 0.209 20.9)",
+          "oklch(72.1% 0.172 20.9)",
+          "oklch(83.6% 0.089 20.9)",
+          "oklch(95.0% 0.024 20.9)"
+        ]
+      },
+      "fault-crimson-ink": {
+        "role": "semantic",
+        "displayName": "Crimson Ink",
+        "canonical": "oklch(69.3% 0.198 20.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.061 20.4)",
+          "oklch(26.4% 0.104 20.4)",
+          "oklch(37.9% 0.129 20.4)",
+          "oklch(49.3% 0.154 20.4)",
+          "oklch(60.7% 0.179 20.4)",
+          "oklch(72.1% 0.173 20.4)",
+          "oklch(83.6% 0.090 20.4)",
+          "oklch(95.0% 0.023 20.4)"
+        ]
+      },
+      "recovery-emerald": {
+        "role": "semantic",
+        "displayName": "Recovery Emerald",
+        "canonical": "oklch(74.4% 0.153 160.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.034 160.0)",
+          "oklch(26.4% 0.060 160.0)",
+          "oklch(37.9% 0.085 160.0)",
+          "oklch(49.3% 0.111 160.0)",
+          "oklch(60.7% 0.130 160.0)",
+          "oklch(72.1% 0.150 160.0)",
+          "oklch(83.6% 0.138 160.0)",
+          "oklch(95.0% 0.074 160.0)"
+        ]
+      },
+      "amber-wash": {
+        "role": "semantic",
+        "displayName": "Amber Wash",
+        "canonical": "oklch(26.4% 0.020 80.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 80.3)",
+          "oklch(26.4% 0.020 80.3)",
+          "oklch(37.9% 0.017 80.3)",
+          "oklch(49.3% 0.015 80.3)",
+          "oklch(60.7% 0.012 80.3)",
+          "oklch(72.1% 0.010 80.3)",
+          "oklch(83.6% 0.007 80.3)",
+          "oklch(95.0% 0.005 80.3)"
+        ]
+      },
+      "crimson-wash": {
+        "role": "semantic",
+        "displayName": "Crimson Wash",
+        "canonical": "oklch(23.5% 0.030 1.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 1.6)",
+          "oklch(26.4% 0.029 1.6)",
+          "oklch(37.9% 0.025 1.6)",
+          "oklch(49.3% 0.021 1.6)",
+          "oklch(60.7% 0.018 1.6)",
+          "oklch(72.1% 0.014 1.6)",
+          "oklch(83.6% 0.010 1.6)",
+          "oklch(95.0% 0.008 1.6)"
+        ]
+      },
+      "emerald-wash": {
+        "role": "semantic",
+        "displayName": "Emerald Wash",
+        "canonical": "oklch(25.8% 0.028 180.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.025 180.3)",
+          "oklch(26.4% 0.028 180.3)",
+          "oklch(37.9% 0.024 180.3)",
+          "oklch(49.3% 0.021 180.3)",
+          "oklch(60.7% 0.017 180.3)",
+          "oklch(72.1% 0.014 180.3)",
+          "oklch(83.6% 0.010 180.3)",
+          "oklch(95.0% 0.007 180.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "placard": {
+        "displayName": "Placard",
+        "purpose": "Command Header placard, view titles, rail band labels. Uppercase. 48px/46px at md, 40px/40px at sm."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles inside a view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headers, ledger group headers, button labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text, form labels, summaries."
+      },
+      "body-prose": {
+        "displayName": "Body Prose",
+        "purpose": "Empty states and help text, max 68ch; inputs on sm."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "FSM node labels, segmented options, helper text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase section labels only."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Ledger rows, ids, seeds, amounts, hashes, inspector values."
+      },
+      "data-strong": {
+        "displayName": "Data Strong",
+        "purpose": "The focused value in a row."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Diff Theater aggregates and delta."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Ruler ticks, compact seq, badges, chips. The 12px floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "etched-highlight",
+        "value": "inset 0 1px 0 rgba(230, 234, 239, 0.04)",
+        "purpose": "Raised controls, nodes at rest, transport cluster."
+      },
+      {
+        "name": "overlay-edge",
+        "value": "0 0 0 1px #262D36, 0 24px 48px -16px rgba(0, 0, 0, 0.65)",
+        "purpose": "The md ledger drawer only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Enters and state changes."
+      },
+      {
+        "name": "ease-exit",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Exits, at 0.75x the enter duration."
+      },
+      {
+        "name": "linear",
+        "value": "linear",
+        "purpose": "Playhead knob travel only."
+      },
+      {
+        "name": "dur-press",
+        "value": "90ms",
+        "purpose": "Press feedback."
+      },
+      {
+        "name": "dur-micro",
+        "value": "140ms",
+        "purpose": "Hover, focus surfaces, crossfades."
+      },
+      {
+        "name": "dur-short",
+        "value": "180ms",
+        "purpose": "Node halo, edge reveal, exits of medium motions."
+      },
+      {
+        "name": "dur-medium",
+        "value": "240ms",
+        "purpose": "Drawer, row expand, fault ring, camera follow."
+      },
+      {
+        "name": "spring-press",
+        "value": "{ stiffness: 700, damping: 40, mass: 1 }",
+        "purpose": "Press scale and switch thumb; settles in about 200ms."
+      },
+      {
+        "name": "spring-layout",
+        "value": "{ stiffness: 520, damping: 44, mass: 1 }",
+        "purpose": "Segmented indicators and layoutId shared elements; settles in about 180ms."
+      },
+      {
+        "name": "spring-tilt",
+        "value": "critically damped, ~240ms settle, rest below 0.001 rad/s",
+        "purpose": "Idle lattice camera tilt toward the pointer (fine pointers, md and lg)."
+      },
+      {
+        "name": "playhead-1x",
+        "value": "640ms per step",
+        "purpose": "Slowest playhead speed."
+      },
+      {
+        "name": "playhead-4x",
+        "value": "160ms per step (default)",
+        "purpose": "Default speed for every launch."
+      },
+      {
+        "name": "playhead-16x",
+        "value": "40ms per step",
+        "purpose": "Fastest playhead speed; signal dots skipped."
+      },
+      {
+        "name": "playhead-end",
+        "value": "jump to last buffered step",
+        "purpose": "Also the opening position under prefers-reduced-motion."
+      },
+      {
+        "name": "fault-impact-ring",
+        "value": "240ms ease-snap, scale 1 -> 1.6, opacity 0.9 -> 0, iteration count 1",
+        "purpose": "One-shot ring on the node struck by fault.injected or a blocked/violation check."
+      },
+      {
+        "name": "edge-signal-dot",
+        "value": "min(240ms, 0.75 x step), transform keyframes along the edge path",
+        "purpose": "One-shot dot along the current 2.5px edge per playhead step; skipped at 16x and while seeking."
+      },
+      {
+        "name": "lattice-strain",
+        "value": "damping ratio 0.6, ~480ms settle",
+        "purpose": "Data-driven lattice displacement per revealed event."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "0px",
+        "purpose": "0-767px; reference 390px."
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "768-1279px; reference 1024px; Tailwind --breakpoint-md: 48rem."
+      },
+      {
+        "name": "lg",
+        "value": "1280px",
+        "purpose": "1280px and up; reference 1440px; Tailwind --breakpoint-lg: 80rem."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Bone-white primary action, one per view; hover crossfades a brighter layer.",
+      "html": "<button class=\"ds-btn-primary\">Launch 20-scenario crash test</button>",
+      "css": ":root { --obsidian-0: #0A0C0F; --obsidian-1: #0F1216; --slate-2: #151A20; --slate-3: #1C222A; --hairline: #262D36; --hairline-strong: #36404C; --control-edge: #5E6A7A; --ink-primary: #E6EAEF; --ink-bright: #F7F9FB; --ink-secondary: #A3ADB9; --ink-tertiary: #8591A0; --fault-amber: #F2A93B; --fault-crimson: #E8384A; --fault-crimson-ink: #FF5C66; --recovery-emerald: #34C98A; --amber-wash: #2A241A; --crimson-wash: #2A181D; --emerald-wash: #132824; } .ds-btn-primary { position: relative; isolation: isolate; height: 40px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--ink-primary); color: var(--obsidian-0); font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 20px; cursor: pointer; transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-primary::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ink-bright); opacity: 0; transition: opacity 140ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-primary:hover::before { opacity: 1; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Actions beside the primary: Design a run, Re-run, Verify replay.",
+      "html": "<button class=\"ds-btn-secondary\">Design a run</button>",
+      "css": ".ds-btn-secondary { height: 40px; padding: 0 14px; border: 1px solid var(--control-edge); border-radius: 4px; background: var(--slate-2); color: var(--ink-primary); font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; line-height: 20px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(230, 234, 239, 0.04); transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-secondary:hover { background: var(--slate-3); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; } .ds-btn-secondary:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Solo, speed, and panel tabs as a radio group; 4x is the default speed.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Playhead speed\"><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">1×</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"true\">4×</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">16×</button></div>",
+      "css": ".ds-seg { display: inline-flex; gap: 2px; height: 32px; padding: 2px; border: 1px solid var(--control-edge); border-radius: 4px; background: var(--obsidian-0); box-sizing: border-box; } .ds-seg-opt { height: 26px; padding: 0 10px; border: 0; border-radius: 2px; background: transparent; color: var(--ink-secondary); font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-seg-opt:hover { color: var(--ink-primary); } .ds-seg-opt[aria-checked='true'] { background: var(--slate-3); color: var(--ink-primary); } .ds-seg-opt:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; } .ds-seg-opt:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Transport",
+      "kind": "custom",
+      "refersTo": "transport",
+      "description": "Playhead deck: step, play, step, End, with instrument-style square keys.",
+      "html": "<div class=\"ds-transport\"><button class=\"ds-tp-key\" aria-label=\"Step back\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M11 3 5 8l6 5z\" fill=\"currentColor\"/></svg></button><button class=\"ds-tp-key\" aria-label=\"Play\" aria-pressed=\"false\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M5 3v10l8-5z\" fill=\"currentColor\"/></svg></button><button class=\"ds-tp-key\" aria-label=\"Step forward\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"m5 3 6 5-6 5z\" fill=\"currentColor\"/></svg></button><button class=\"ds-tp-end\">End</button></div>",
+      "css": ".ds-transport { display: flex; align-items: center; gap: 4px; height: 44px; padding: 4px 12px; box-sizing: border-box; background: var(--obsidian-1); border-top: 1px solid var(--hairline); } .ds-tp-key, .ds-tp-end { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid var(--control-edge); border-radius: 4px; background: var(--slate-2); color: var(--ink-primary); font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum' 1, 'zero' 1; font-size: 12px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(230, 234, 239, 0.04); transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-tp-key:hover, .ds-tp-end:hover { background: var(--slate-3); } .ds-tp-key:focus-visible, .ds-tp-end:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; } .ds-tp-key:active, .ds-tp-end:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "refersTo": "ledger-row",
+      "description": "One persisted event by seq; expands in place into the inspector.",
+      "html": "<button class=\"ds-ledger-row\" aria-expanded=\"false\"><span class=\"ds-lr-seq\">043</span><span>t2</span><span class=\"ds-lr-type\">constraint.check</span><span class=\"ds-lr-sum\">budget cap</span><span class=\"ds-lr-badge\">P1 ■</span></button>",
+      "css": ".ds-ledger-row { display: grid; grid-template-columns: 40px 28px auto 1fr auto; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--hairline); background: var(--obsidian-1); color: var(--ink-secondary); font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum' 1, 'zero' 1; font-size: 13px; line-height: 20px; text-align: left; cursor: pointer; } .ds-lr-seq { text-align: right; font-size: 12px; color: var(--ink-tertiary); } .ds-lr-type { color: var(--ink-primary); } .ds-lr-sum { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ds-lr-badge { height: 16px; padding: 0 4px; border-radius: 2px; background: var(--amber-wash); color: var(--fault-amber); font-size: 12px; line-height: 16px; } .ds-ledger-row:hover, .ds-ledger-row[aria-expanded='true'] { background: var(--slate-2); color: var(--ink-primary); } .ds-ledger-row:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; outline-offset: -2px; }"
+    },
+    {
+      "name": "P1-P4 Badge Set",
+      "kind": "chip",
+      "refersTo": "p-badge-pass",
+      "description": "Per-event verdict badges: pass, blocked, violation, and the attempted outline.",
+      "html": "<span class=\"ds-pb ds-pb-pass\">P1 ·</span> <span class=\"ds-pb ds-pb-blocked\">P3 ■</span> <span class=\"ds-pb ds-pb-violation ds-pb-attempted\">P4 ✕</span>",
+      "css": ".ds-pb { display: inline-block; height: 16px; padding: 0 4px; border-radius: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum' 1, 'zero' 1; font-size: 12px; line-height: 16px; } .ds-pb-pass { background: var(--slate-2); color: var(--ink-tertiary); } .ds-pb-blocked { background: var(--amber-wash); color: var(--fault-amber); } .ds-pb-violation { background: var(--crimson-wash); color: var(--fault-crimson-ink); } .ds-pb-attempted { outline: 1px solid currentColor; outline-offset: -1px; }"
+    },
+    {
+      "name": "Integrity Chip",
+      "kind": "chip",
+      "refersTo": "integrity-chip",
+      "description": "Run-level P5-P8 checks; clicking expands an inline detail row.",
+      "html": "<button class=\"ds-ic\">P5 ab12cd34</button> <button class=\"ds-ic ds-ic-ok\">P7 ✓ gapless</button> <button class=\"ds-ic ds-ic-warn\">P8 ! k/n</button> <button class=\"ds-ic ds-ic-fail\">P5 ✕ mismatch</button>",
+      "css": ".ds-ic { height: 28px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--slate-2); color: var(--ink-secondary); font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum' 1, 'zero' 1; font-size: 12px; line-height: 16px; cursor: pointer; transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-ic:hover { color: var(--ink-primary); } .ds-ic-ok { background: var(--emerald-wash); color: var(--recovery-emerald); } .ds-ic-warn { background: var(--amber-wash); color: var(--fault-amber); } .ds-ic-fail { background: var(--crimson-wash); color: var(--fault-crimson-ink); } .ds-ic:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; } .ds-ic:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Scenario Rail Cell",
+      "kind": "nav",
+      "refersTo": "rail-cell",
+      "description": "Scenario id with B (dashed ring) and H (solid dot) outcome marks.",
+      "html": "<button class=\"ds-rail\" aria-current=\"true\">S08<span class=\"ds-mk-b\" aria-label=\"baseline failed\"></span><span class=\"ds-mk-h\" aria-label=\"hardened succeeded\"></span></button>",
+      "css": ".ds-rail { display: inline-flex; align-items: center; gap: 4px; width: 56px; height: 26px; padding: 0 6px; border: 0; border-radius: 2px; background: var(--obsidian-1); color: var(--ink-secondary); font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum' 1, 'zero' 1; font-size: 12px; cursor: pointer; } .ds-rail:hover, .ds-rail[aria-current='true'] { background: var(--slate-3); color: var(--ink-primary); } .ds-rail[aria-current='true'] { box-shadow: inset 2px 0 0 var(--ink-primary); } .ds-mk-b { width: 8px; height: 8px; border: 1px dashed var(--fault-crimson); border-radius: 50%; box-sizing: border-box; } .ds-mk-h { width: 8px; height: 8px; border-radius: 50%; background: var(--recovery-emerald); } .ds-rail:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }"
+    },
+    {
+      "name": "FSM Node",
+      "kind": "custom",
+      "refersTo": "fsm-node",
+      "description": "A state in the Failure Map, shown struck: one-shot 240ms impact ring, never looping.",
+      "html": "<div class=\"ds-node ds-node-fault\" tabindex=\"0\">Tool outage<span class=\"ds-node-n\">2</span><span class=\"ds-ring\" aria-hidden=\"true\"></span></div>",
+      "css": ".ds-node { position: relative; display: flex; align-items: center; justify-content: space-between; width: 140px; height: 40px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--hairline-strong); border-radius: 4px; background: var(--slate-2); color: var(--ink-primary); font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; box-shadow: inset 0 1px 0 rgba(230, 234, 239, 0.04); } .ds-node-n { font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum' 1, 'zero' 1; font-size: 12px; color: var(--ink-tertiary); } .ds-node-fault { background: var(--amber-wash); } .ds-ring { position: absolute; inset: -1px; border: 1.5px solid var(--fault-amber); border-radius: 4px; pointer-events: none; opacity: 0; animation: ds-ring 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both; } @keyframes ds-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } } .ds-node:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-ring { animation: none; opacity: 1; transform: none; border-width: 1px; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrumented Test Cell",
+    "overview": "FABLE looks like the control room beside a crash-test sled. The agent is the dummy, the state machine is the track, and every surface around it is an instrument: a rail of twenty scenarios, a turn-indexed tape, and a ledger that prints each persisted event by `seq`. Surfaces are dark, flat, and quiet so faults read at a glance. Color is held back for the moments that matter: amber when something breaks, crimson when a rule is violated, emerald when the agent recovers.\n\nThe system serves an Operator who verifies rather than browses. Density is high but ordered. Hairlines group content before fills do, every number is set in tabular mono, and each badge, cell, and score resolves to a field in an API response or a trace event, so no value on screen is decorative.\n\nMotion behaves like instrumentation. It fires once, because an event happened or a pointer is held, and then it stops. A fault strikes a node with a single ring, a transition sends one signal dot down its edge, and the playhead travels at the speed the Operator chose. The one piece of spectacle, a 20-node WebGL stress lattice in the idle Command Header, follows the same rule and holds still until data or the pointer moves it.",
+    "keyCharacteristics": [
+      "Obsidian and slate tonal layers with 1px hairlines; the only shadow belongs to the overlay drawer.",
+      "Inter for interface text, JetBrains Mono with tabular figures for every number, Barlow Condensed only for placards.",
+      "Amber, crimson, and emerald are semantic, never decorative, and never the only signal.",
+      "One `@xyflow/react` Failure Map owns the room at every breakpoint.",
+      "One-shot motion on transform, opacity, and clip-path; micro-interactions finish within 260ms; nothing loops or glows.",
+      "Honest labels: a replay says it is a replay, and local history says \"on this device\"."
+    ],
+    "rules": [
+      {
+        "name": "The Quiet Pass Rule",
+        "body": "A passing check renders in `ink-tertiary` on `slate-2`. Color is spent on attention and recovery, never on confirming that nothing happened.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stroke Is Identity Rule",
+        "body": "The agent variant is carried by stroke pattern and a B or H mark: baseline is dashed `6 4`, hardened is solid. Crimson and emerald reinforce it, because red and green alone are unreadable for many color-blind Operators. Node state uses fills, rings, and halos, never stroke color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fault Budget Rule",
+        "body": "At rest, accent colors cover no more than about 8% of any screen, so a new fault still stands out against the neutrals.",
+        "section": "colors"
+      },
+      {
+        "name": "The Placard Rule",
+        "body": "Barlow Condensed appears only in the header placard, view titles, and band labels. It never sets a button, a value, or a sentence.",
+        "section": "typography"
+      },
+      {
+        "name": "The Numbers Are Mono Rule",
+        "body": "Every number, id, hash, seed, amount, and score is set in JetBrains Mono with tabular figures, so columns align and digits never shift while the playhead runs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Room For The Map Rule",
+        "body": "Every breakpoint gives the Failure Map the largest single region. Instruments collapse, overlay, or move inline before the map shrinks.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "No glows, blurs, `backdrop-filter` glass, or colored shadows anywhere. Emphasis comes from fill, ring, and weight.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One-Shot Rule",
+        "body": "Every animation has a cause and an end. If nothing happened, nothing moves.",
+        "section": "motion"
+      },
+      {
+        "name": "The Honest Replay Rule",
+        "body": "The pill says \"replaying\" whenever the playhead is behind a stream that has already finished. It never implies live execution that has already ended.",
+        "section": "states"
+      }
+    ],
+    "dos": [
+      "**Do** set every number, id, hash, and amount in JetBrains Mono with tabular figures.",
+      "**Do** keep accents at or under about 8% of a screen at rest.",
+      "**Do** label replays honestly: \"Stream complete · replaying 4×\" while the playhead runs after the stream ends.",
+      "**Do** show blocked attempts as signal, with the attempted marker, never as a quiet pass.",
+      "**Do** group with spacing and hairlines before adding fills.",
+      "**Do** cover every state: loading, empty, error, disabled with a reason, and recovery.",
+      "**Do** keep one component vocabulary across the arena, Designer, and Diff Theater.",
+      "**Do** pair every color with a glyph, text, or stroke pattern."
+    ],
+    "donts": [
+      "**Don't** use purple or neon-cyan gradients, glows, blur or glass, floating blobs, emoji, KPI card grids, or cluttered admin tables.",
+      "**Don't** use modals or popovers; inspectors and details expand inline.",
+      "**Don't** hide information behind hover only.",
+      "**Don't** animate width, height, top, left, margin, or padding, and don't use marching-ants dash animation.",
+      "**Don't** run infinite or idle loops; nothing moves without data or a held pointer.",
+      "**Don't** fabricate, round for effect, or hand-type numbers; show what the API returned.",
+      "**Don't** use the placard face for UI labels, buttons, or values.",
+      "**Don't** add Lenis or GSAP smooth scrolling to the arena, Designer, or Diff Theater; it breaks the virtualized ledger, the sticky stacks, and keyboard scrolling."
+    ]
+  }
+}

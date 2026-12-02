@@ -19,12 +19,11 @@
 
 ```mermaid
 graph TB
-  subgraph Client["Arena Frontend — Next.js 15 / React 19"]
-    SD[Scenario Designer]
-    FM["Live Failure Map — @xyflow/react"]
-    TL[Execution Timeline]
-    AD[Agent Diff]
-    R3F[Restrained R3F backdrop]
+  subgraph Client["Arena Frontend — Next.js App Router / React 19 (see frontend/DESIGN.md)"]
+    HDR["/ Command Header — R3F stress lattice"]
+    ARENA["/ Live Arena — Failure Map, rail, track, ledger"]
+    DES["/designer — Scenario Designer"]
+    DIFF["/diff — Diff Theater"]
   end
 
   subgraph API["FastAPI Service"]
@@ -55,10 +54,11 @@ graph TB
     PUBSUB[In-proc async pub/sub]
   end
 
-  SD -->|POST /runs| REST
-  AD -->|POST /diffs| REST
-  FM -->|EventSource| SSE
-  TL -->|GET trace/replay| REST
+  HDR -->|"GET /api/health, POST /api/runs/start"| REST
+  DES -->|"GET /api/scenarios, POST /api/mutations/generate, POST /api/runs/start"| REST
+  ARENA -->|"EventSource GET /api/runs/:id/stream ×2"| SSE
+  ARENA -->|"POST /api/mutations/generate, POST /api/runs/start"| REST
+  DIFF -->|"GET /api/runs/:id/compare"| REST
 
   REST --> ORCH
   ORCH --> SBX
@@ -130,7 +130,7 @@ sequenceDiagram
   participant PS as pub/sub
   participant SSE as SSE stream
 
-  Op->>API: POST /runs {suite, seed?, variant?, mutation_config}
+  Op->>API: POST /api/runs/start {seed, agent, mode, scenario_ids?, mutation?, chaos_rate}
   API->>Orch: start_run(cfg)
   Orch->>Duck: insert runs(header: seed, mutation, git_sha)
   Orch->>Mut: apply(mutation_config, suite, seed)
@@ -403,45 +403,65 @@ An `AppliedMutation.applied` flag is true exactly when the operator changed the 
 
 ## 9. Frontend Arena (US-9)
 
-Next.js App Router + React 19 + Tailwind 4. Aesthetic per `ui-motion-contract`: obsidian/slate surfaces, hairline borders, tabular monospace numerals, amber/crimson fault accents, emerald recovery — **no purple AI gradients, no floating blobs**.
+**Visual source of truth:** `frontend/DESIGN.md` (tokens, motion curves, breakpoints, component states, empty/loading/error states, and the four view specs). Product context: `PRODUCT.md`. This section records the architecture; when the two disagree on a visual detail, `frontend/DESIGN.md` wins and this section is updated.
+
+**Stack:** Next.js App Router, React 19, Tailwind 4, `@xyflow/react` 13 (Failure Map), Motion (UI motion, `layoutId`, springs), React `<ViewTransition>` (header → arena on navigation), TanStack Virtual (ledger), React Three Fiber (the stress lattice only). GSAP and Lenis, listed in requirements §7, are not used on these views: smooth-scroll hijacking breaks the virtualized ledger, the sticky mobile stacks, and keyboard scrolling. Aesthetic per `ui-motion-contract`: obsidian/slate surfaces, hairline borders, tabular monospace numerals, amber/crimson fault accents, emerald recovery, **no purple AI gradients, no floating blobs**.
+
+### Routes
+
+| Route | Views | URL params |
+|---|---|---|
+| `/` | V1 Command Header (expanded when no run is loaded, docked once one is) + V2 Live Arena | `run`, `pair`, `s`, `step`, `speed` (default `4`), `solo` (default `both`), `panel`, `lattice` |
+| `/designer` | V4 Scenario Designer | `seed`, `count`, `targets`, `chaos`, `agent`, `mode`, `ids` |
+| `/diff` | V3 Diff Theater | `base`, `hard`, `s` |
+
+The Execution Timeline is the arena's bottom track plus the event ledger, not a separate route. Every view is deep-linkable; `step` and `speed` update with `router.replace`.
+
+### Client data flow
 
 ```mermaid
-graph TB
-  subgraph App["app/ (App Router)"]
-    L[layout.tsx — theme, Lenis]
-    P1v["/designer — Scenario Designer"]
-    P2v["/map — Live Failure Map"]
-    P3v["/timeline — Execution Timeline"]
-    P4v["/diff — Agent Diff"]
-  end
-  subgraph Lib
-    HK[useRunStream — typed EventSource hook]
-    TY[event types gen'd from Pydantic schemas]
-    STORE[run store]
-  end
-  subgraph Viz
-    XY["@xyflow/react node graph"]
-    MO["Motion — springs, layoutId, ViewTransition"]
-    GS[GSAP + Lenis scroll]
-    R3[restrained R3F backdrop]
-  end
-  P1v --> STORE
-  P2v --> HK --> STORE
-  P2v --> XY
-  P3v --> MO
-  P4v --> STORE
-  HK --> TY
-  P2v --> R3
-  L --> GS
+flowchart LR
+  H["GET /api/health"] --> HDR[Command Header]
+  SC["GET /api/scenarios"] --> RAIL[Scenario rail] & DES[Designer]
+  GEN["POST /api/mutations/generate"] --> DES & FI[Fault injector] & HIST
+  ST["POST /api/runs/start"] --> HIST[("localStorage fable.runs.v1")]
+  SSE["GET /api/runs/:id/stream ×2"] --> BUF[Event buffers] --> P7[seq and hash check → P7]
+  BUF --> PH["Turn-step playhead 1×/4×/16×/End (default 4×)"]
+  PH --> MAP[Failure Map] & LED[Ledger + inspector] & TRK[Track] & LAT[Stress lattice]
+  BUF --> P5[trace_hash → P5]
+  CMP["GET /api/runs/:id/compare"] --> DIFF[Diff Theater] & P8[P8]
+  HIST --> P6[P6] & DIFF
 ```
 
-**Views:**
-1. **Scenario Designer** — suite picker, seed, budget, constraints, mutation config → `POST /runs`.
-2. **Live Failure Map** — `@xyflow/react`; FSM states are nodes, transitions animate as SSE events land; fault nodes pulse amber/crimson, recovery edges emerald. One restrained R3F backdrop, perf-gated.
-3. **Execution Timeline** — per-scenario turn ledger with tabular numerals; a scenario card expands into the full timeline via `<ViewTransition>` / Motion `layoutId` (shared element).
-4. **Agent Diff** — baseline vs hardened, per-dimension deltas with attribution ("diff theater").
+- A paired launch returns two run ids, so the arena opens two `EventSource` connections. Events are named by type, so the client registers one listener per type in `EVENT_TYPES`, and it closes each connection after `run.finished`.
+- Event TS types and the FSM topology (`ALLOWED`, 14 states and 29 edges) are generated from the backend, never hand-copied. A transition seen in the stream but missing from the export renders as "unlisted".
+- There is no endpoint that lists runs, so run history lives in `localStorage` and is labelled "on this device".
+- The API cannot inject a fault into a run that has started. The arena's Fault injector configures the next run ("Re-run with these faults").
 
-**Motion contract:** micro-interactions use interruptible springs or `cubic-bezier(0.2,0.8,0.2,1)` under 260 ms; animate only `transform`/`opacity`/`clip-path`; honor `prefers-reduced-motion`; 60 fps at 390/1024/1440 px. Event TS types are generated from the Pydantic union so UI and backend never drift.
+### Views
+
+1. **Command Header (V1):** placard, "Launch {scenario_count}-scenario crash test" (`POST /api/runs/start` with `{}`), "Design a run", the health line, recent runs on this device, and the R3F stress lattice: 20 nodes in 4 bands from `/api/scenarios`, posed by each scenario's scheduled faults and injections. On fine pointers the camera tilts toward the pointer and nodes answer hover or click with a damped impulse and an id/band label. Docked (56px, 48px at sm), it carries a 20-tick strain strip, the status pill, and the P5–P8 integrity chips.
+2. **Live Arena (V2):** one `@xyflow/react` Failure Map that owns the largest region at every breakpoint. lg: 72px S01–S20 rail on the left, a 360px collapsible event ledger on the right, a 168px turn track with transport at the bottom. md: a band strip on top and the ledger as an overlay drawer that leaves the map interactive. sm: the map pinned at 42svh under a chip bar, the ledger inline below, sticky transport at the bottom, and no draggable sheet. Both agents' paths are offset on the same graph (baseline dashed crimson, hardened solid emerald) with a Both / Baseline / Hardened solo toggle. Ledger rows expand inline into the P1–P4 inspector; nothing opens over the ledger.
+3. **Diff Theater (V3):** the `/compare` aggregates and delta, a five-dimension reliability breakdown (means from `scenario.finished` scores, checked against `run.finished.aggregate`), a 20 × 5 Δ matrix with attribution and an amber notch on any unattributed delta, and a mutation coverage heatmap from `AppliedMutation.applied` plus coverage before → after.
+4. **Scenario Designer (V4):** select scenarios from the fixed suite, set seed, agent, mode, mutation count, targets, and chaos rate. Every change re-requests `POST /api/mutations/generate` and overlays the real response on the base schedule; hand edits under Advanced show "No preview — the effect appears in the trace." The suite cannot be extended from the UI.
+
+### Playhead
+
+Deterministic runs are not paced, so a paired run can finish in well under a second. The client buffers both streams on arrival and drives the map, ledger, track, and lattice from a client-side playhead that steps through (scenario, turn) pairs shared by both variants: 1× = 640ms per step, **4× = 160ms (default for every launch)**, 16× = 40ms, End jumps to the last buffered step. While the stream is still arriving the playhead cannot pass the buffer edge; once it has finished, the status reads "Stream complete · replaying {speed}". Scrubbing works at any time and recomputes every view as a pure function of the playhead. Under `prefers-reduced-motion` the playhead opens at End.
+
+### Property surfaces
+
+| Property | Where | Source |
+|---|---|---|
+| P1–P4 | per-event badges on map nodes and ledger rows | `constraint.check.result`: `property_id`, `verdict`, `agent_attempted` |
+| P5 replay | Run-Level Integrity bar | `run.finished.trace_hash`; "verified" when another local run with identical parameters has the same hash ("Verify replay" starts one) |
+| P6 mutation | Run-Level Integrity bar, Diff Theater heatmap | `MutationGenerateResponse.applied` stored at launch, or re-derived from `/api/mutations/generate` only when the returned `config` equals `run.started.mutation` exactly |
+| P7 streaming | Run-Level Integrity bar | client check that each run's non-heartbeat `seq` increases by exactly 1 from 1, plus a client recompute of the control-graph sha256 compared with `run.finished.trace_hash` |
+| P8 diff | Run-Level Integrity bar, Diff Theater | `/api/runs/{id}/compare` → `dimensions[].attribution`; each 409 reason maps to its own message in the `frontend/DESIGN.md` error catalog |
+
+### Motion contract (summary)
+
+Micro-interactions use interruptible springs or `cubic-bezier(0.2, 0.8, 0.2, 1)` and finish within 260ms; only `transform`, `opacity`, and `clip-path` animate; nothing loops; `prefers-reduced-motion` gets instant state and the lattice poster. Signature one-shots: a 240ms expanding ring (`scale` + `opacity`, iteration count 1) on the node struck by `fault.injected` or a blocked/violation check, and a signal dot that travels the current 2.5px edge by `transform` once per playhead step (skipped at 16×). `stroke-dashoffset` marching ants are banned. The lattice renders on demand (`frameloop="demand"`, two draw calls) only while visible, and falls back to a static SVG poster under reduced motion, in a hidden tab, or without WebGL2. All views must hold 60 fps at 390/1024/1440 px.
 
 ---
 

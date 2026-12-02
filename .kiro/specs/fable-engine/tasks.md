@@ -340,6 +340,8 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 
 # Wave 3 — Frontend Arena
 
+> **Amended for the unified arena.** Tasks 3.1 and 3.3–3.6 were revised to match `design.md` §9 and `frontend/DESIGN.md`: the Command Header and Live Arena share `/`, the Execution Timeline and event ledger live inside the arena, views call the real `/api/...` endpoints, and Lenis is not used on these views.
+
 *Deliverable: the four-view Next.js arena consuming live SSE, in the Crash-Test Telemetry Lab aesthetic.*
 
 ### Task 3.1: Frontend scaffold, theme tokens, generated event types
@@ -353,7 +355,7 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 
 - [ ] **Step 1:** Write a test asserting the token palette contains no purple and exposes `--fault-amber/--fault-crimson/--recovery-emerald`.
 - [ ] **Step 2:** Run → FAIL.
-- [ ] **Step 3:** Scaffold app; generate `events.ts` from the backend schema (script); set tokens + Lenis in layout.
+- [ ] **Step 3:** Scaffold app; generate `events.ts` and the FSM topology (`ALLOWED` from `backend/core/state_machine.py`) from the backend (script); set tokens from `frontend/DESIGN.md` in layout (no Lenis on the arena, designer, or diff views).
 - [ ] **Step 4:** Run → PASS.
 - [ ] **Step 5:** Commit `feat: frontend scaffold, telemetry-lab theme, generated event types`.
 
@@ -376,31 +378,31 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 
 **Files:** Create `frontend/app/designer/page.tsx` + components. Test: `frontend/tests/designer.test.tsx`.
 
-- [ ] **Step 1:** Test: filling suite/seed/budget/mutation and submitting calls `POST /runs` with the exact payload; renders at 390/1024/1440.
+- [ ] **Step 1:** Test: changing seed, mutation count, targets, or chaos rate calls `POST /api/mutations/generate` (debounced, superseded requests aborted) and renders the returned `applied` flags over the base schedule from `GET /api/scenarios`; hand edits under Advanced show "No preview — the effect appears in the trace."; Launch posts `POST /api/runs/start` with the exact `StartRunRequest` payload; renders at 390/1024/1440.
 - [ ] **Step 2:** Run → FAIL. **Step 3:** Implement form + launch. **Step 4:** PASS. **Step 5:** Commit `feat: scenario designer view`.
 
-### Task 3.4: Live Failure Map (@xyflow/react) + restrained R3F backdrop
+### Task 3.4: Live Arena at `/`: Failure Map, rail, playhead, Command Header lattice
 
-**Files:** Create `frontend/app/map/page.tsx`, `frontend/components/FailureGraph.tsx`, `frontend/components/TelemetryBackdrop.tsx`. Test: `frontend/tests/failureMap.test.tsx`.
+**Files:** Create `frontend/app/page.tsx`, `frontend/components/arena/FailureMap.tsx`, `frontend/components/arena/ScenarioRail.tsx`, `frontend/components/arena/Playhead.tsx`, `frontend/components/header/CommandHeader.tsx`, `frontend/components/header/StressLattice.tsx`. Test: `frontend/tests/arena.test.tsx`.
 
-- [ ] **Step 1:** Test: state nodes render; a `state.transition` event animates the matching edge; fault nodes get amber/crimson, recovery emerald; backdrop disabled under `prefers-reduced-motion`.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement xyflow graph bound to the store; one perf-gated R3F backdrop animating only transform/opacity. **Step 4:** PASS. **Step 5:** Commit `feat: live failure map with restrained webgl backdrop`.
+- [ ] **Step 1:** Test: Launch posts `{}` to `POST /api/runs/start` and opens one stream per returned run; the 14 `ALLOWED` states render as nodes; a revealed `state.transition` lights the matching offset edge per variant (baseline dashed, hardened solid); `fault.injected` fires one 240ms ring that is removed on `animationend`; the playhead defaults to 4× (160ms per step) and opens at End under `prefers-reduced-motion`; the lattice renders its static poster under reduced motion; the P5–P8 chips derive from `trace_hash`, `seq`, `applied`, and `/compare`.
+- [ ] **Step 2:** FAIL. **Step 3:** Implement the arena bound to the run buffers and playhead; one perf-gated R3F lattice animating only on demand. **Step 4:** PASS. **Step 5:** Commit `feat: live arena with failure map, playhead, and stress lattice`.
 
-### Task 3.5: Execution Timeline with shared-element expand
+### Task 3.5: Execution Timeline track and event ledger inside the arena
 
-**Files:** Create `frontend/app/timeline/page.tsx`, `frontend/components/ScenarioCard.tsx`. Test: `frontend/tests/timeline.test.tsx`.
+**Files:** Create `frontend/components/arena/TurnTrack.tsx`, `frontend/components/arena/EventLedger.tsx`, `frontend/components/arena/Inspector.tsx`. Test: `frontend/tests/ledger.test.tsx`.
 
-- [ ] **Step 1:** Test: a scenario card expands into the full turn ledger via `<ViewTransition>`/`layoutId`; costs render with tabular numerals; transitions ≤260 ms, transform/opacity only.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS. **Step 5:** Commit `feat: execution timeline with shared-element transition`.
+- [ ] **Step 1:** Test: ledger rows are virtualized and ordered by `seq` within each scenario; a row expands inline (nothing opens over the ledger) into the P1–P4 inspector including `agent_attempted`; selecting a rail cell moves the track's scenario header through a shared `layoutId`; ids and amounts render with tabular numerals; motion is ≤260 ms on transform/opacity/clip-path only; at 1024 the ledger is a drawer that Esc closes, at 390 it is inline.
+- [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS. **Step 5:** Commit `feat: execution timeline track and event ledger`.
 
-### Task 3.6: Agent Diff view
+### Task 3.6: Diff Theater at `/diff`
 
-**Files:** Create `frontend/app/diff/page.tsx`, `frontend/components/DiffTable.tsx`. Test: `frontend/tests/diff.test.tsx`.
+**Files:** Create `frontend/app/diff/page.tsx`, `frontend/components/diff/DeltaMatrix.tsx`, `frontend/components/diff/CoverageHeatmap.tsx`. Test: `frontend/tests/diff.test.tsx`.
 
-- [ ] **Step 1:** Test: given a `/diffs` response, renders per-dimension baseline/hardened/delta with attribution; refusal (409) shows a clear mismatch message.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS. **Step 5:** Commit `feat: agent diff view with attribution`.
+- [ ] **Step 1:** Test: given a `GET /api/runs/{id}/compare` response, renders the aggregates and delta, the five-dimension breakdown, and the Δ matrix with attribution, marking any unattributed nonzero delta; each 409 `detail` maps to its catalog message; the mutation heatmap renders from stored `applied` flags or shows the "stored on the device that launched this run" empty state.
+- [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS. **Step 5:** Commit `feat: diff theater with attribution and mutation coverage`.
 
-**Wave 3 gate:** all four views run against a live backend run; responsive at the three breakpoints; reduced-motion respected.
+**Wave 3 gate:** all four views run on `/`, `/designer`, and `/diff` against a live backend run; responsive at the three breakpoints; reduced-motion respected.
 
 ---
 
