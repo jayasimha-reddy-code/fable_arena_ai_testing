@@ -115,7 +115,9 @@ def test_compare_paired_run_attributes_deltas(client: TestClient) -> None:
     assert report["hardened_run_id"] == hard_id
     assert report["delta_aggregate"] > 0
     assert report["dimensions"]
-    assert all(d["attribution"] for d in report["dimensions"] if d["scenario_id"] == "S12")
+    injected = [d for d in report["dimensions"] if d["scenario_id"] == "S16"]
+    assert injected
+    assert all(d["attribution"] for d in injected)
     assert client.get(f"/api/runs/{hard_id}/compare").json()["baseline_run_id"] == base_id
 
 

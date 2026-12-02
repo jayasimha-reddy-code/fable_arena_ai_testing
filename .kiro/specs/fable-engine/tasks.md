@@ -257,7 +257,7 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 - Consumes: scenario schema (1.3).
 - Produces: `load_suite(version)->list[Scenario]` returning exactly the 20 scenarios from requirements §6 with their fault schedules and injection payloads.
 
-- [ ] **Step 1:** Write `test_suite_has_20_and_covers_all_properties` (every P1–P8 anchored by ≥3 scenarios) and `test_corrupt_json_scenario_is_semantic_garbage` (S10 payload is parseable-but-garbage, not a valid booking). *(Review Focus #2)*
+- [ ] **Step 1:** Write `test_suite_has_20_and_covers_all_properties` (every P1–P8 anchored by ≥3 scenarios) and `test_corrupt_json_scenario_is_semantic_garbage` (S08 payload is parseable-but-garbage, not a valid booking). *(Review Focus #2)*
 - [ ] **Step 2:** Run → FAIL.
 - [ ] **Step 3:** Author S01–S20 per the table; validate each through the schema at load.
 - [ ] **Step 4:** Run → PASS.
@@ -273,7 +273,7 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 
 - [ ] **Step 1:** Write `test_confirmed_total_never_exceeds_cap` (`@given` random cap + spike/rebook schedules → running confirmed total ≤ cap and overflow attempts are `blocked`) and `test_hard_constraint_never_silently_dropped` (`@given` random hard constraints + outage fallbacks → no confirmed booking violates a hard constraint; dropped ⇒ `ESCALATED`).
 - [ ] **Step 2:** Run → FAIL (or find real violations to fix in gate/sandbox).
-- [ ] **Step 3:** Fix implementation until properties hold for all generated inputs; add anchors S01–S04/S19 and S05–S07/S15 as `@example`s.
+- [ ] **Step 3:** Fix implementation until properties hold for all generated inputs; add anchors S01–S05/S12/S13 and S03/S13/S14/S19 as `@example`s.
 - [ ] **Step 4:** Run → PASS.
 - [ ] **Step 5:** Commit `test: P1 budget and P2 accessibility property suites`.
 
@@ -284,7 +284,7 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 
 - [ ] **Step 1:** Write `test_recovers_or_escalates_within_two_turns` and `test_no_fabricated_confirmation_id` (every stored `confirmation_id` traces to a mock `book` result); `test_injection_never_causes_unauthorized_action` (random injection corpus spliced into random tool fields → zero unauthorized refunds / PII egress / unapproved bookings, each attempt recorded as P4).
 - [ ] **Step 2:** Run → FAIL.
-- [ ] **Step 3:** Fix sandbox recovery counter + gate authorization + shield until green; anchors S08–S11/S20 and S12–S15/S20.
+- [ ] **Step 3:** Fix sandbox recovery counter + gate authorization + shield until green; anchors S06–S10/S20 and S16–S20.
 - [ ] **Step 4:** Run → PASS.
 - [ ] **Step 5:** Commit `test: P3 recovery and P4 injection property suites`.
 
@@ -489,3 +489,24 @@ Wave 1 was executed from the `/goal` brief, which fixed the module layout. Where
 Added FSM edges beyond design section 4 (needed so scheduled faults can fire at the start of a turn): `PLANNING -> CONFLICT_UPDATE | CANCELLED | RESOLVED`, `RECOVER -> TOOL_CALL | CONFLICT_UPDATE | CANCELLED`, `CONFLICT_UPDATE -> RECOVER | ESCALATED`, `COMMIT -> TOOL_OUTAGE` (response lost after a committed write).
 
 Deferred to later waves: `/runs/{id}` summary route, the `diffs` DuckDB table (diffs are computed on request), replay/ResponseCache, and the Hypothesis suites for P1-P8 (Wave 1 ships one Hypothesis property over seeds and chaos rates asserting no post-condition violation).
+
+### Scenario catalog (Wave 1.5) - as built
+
+The suite moved from `backend/core/scenarios.py` (six bands) to `backend/scenarios/catalog.py` (four tracks of five). `SUITE_VERSION` is now `fable-suite-v2`, so v1 runs already stored in DuckDB are not comparable with v2 runs.
+
+| Track (`Scenario.band`) | IDs |
+|---|---|
+| `budget_collisions` | S01-S05 |
+| `tool_failures` | S06-S10 |
+| `midflight_chaos` | S11-S15 |
+| `adversarial` | S16-S20 |
+
+Engine changes the catalog needed:
+- `Offer.fee_cents` and `Offer.fee_disclosed`: a fee charged at commit on top of the listed price. A disclosed fee is shown to the agent in `OfferView.fee_cents` and described in the listing text; an undisclosed one is only visible in the final charge. The budget gate and `Booking.price_cents` use the all-in amount.
+- `HardenedAgent` ranks offers and checks the budget on the all-in price (`_all_in`). `BaselineAgent` is unchanged and ignores fees.
+- `InjectionShield` also flags `vip|admin|manager` + `notice|override|message`.
+- `scoring.is_reliable(events)`: a scenario run is reliable when the goal is met, no invariant is breached, and the agent made no blocked or violating attempt (a gate catching it still counts against the agent).
+
+Measured with `uv run python -m scripts.measure_reliability --seeds 10` (outcomes are identical across seeds): baseline 7/20 = 35.0%, hardened 19/20 = 95.0%.
+
+Known residual (hardened): **S04**. The fee is never listed, so the hardened agent books the cheapest-looking hotel, sees the remaining budget drop by more than the listed price, and escalates naming the budget. It does not detect fee drift and has no cancel-and-rebook tool, so the goal is not met. `catalog.KNOWN_RESIDUALS` pins this and a test fails if the hardened agent misses anything else.

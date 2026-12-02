@@ -27,9 +27,9 @@ from backend.core.config import DEFAULT_DUCKDB_PATH, SSE_HEARTBEAT_SECONDS, SUIT
 from backend.core.models import Heartbeat, TraceEvent
 from backend.core.mutation import analyze_coverage, apply_mutations, generate_config
 from backend.core.runner import RunManager
-from backend.core.scenarios import default_suite
 from backend.core.scoring import DiffReport, build_dimension_diffs
 from backend.core.storage import RunRecord, Store, TraceLedger
+from backend.scenarios.catalog import default_suite
 
 VERSION = "0.1.0"
 DEFAULT_CORS_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")

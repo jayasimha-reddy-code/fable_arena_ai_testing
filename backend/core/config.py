@@ -8,7 +8,7 @@ from typing import Final
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 DEFAULT_DUCKDB_PATH: Final[Path] = REPO_ROOT / "data" / "fable_traces.duckdb"
 
-SUITE_VERSION: Final[str] = "fable-suite-v1"
+SUITE_VERSION: Final[str] = "fable-suite-v2"
 DEFAULT_SEED: Final[int] = 1337
 
 RECOVERY_TURN_BUDGET: Final[int] = 2

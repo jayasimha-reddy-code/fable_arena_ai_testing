@@ -23,9 +23,9 @@ from backend.core.models import (
     TraceEvent,
 )
 from backend.core.mutation import apply_mutations
-from backend.core.scenarios import default_suite
 from backend.core.state_machine import FaultInjector, SandboxAgent, ScenarioSandbox
 from backend.core.storage import Store, TraceLedger, trace_hash
+from backend.scenarios.catalog import default_suite
 
 logger = logging.getLogger(__name__)
 

@@ -7,8 +7,8 @@ import pytest
 
 from backend.core.models import AgentVariant, MutationConfig, Scenario
 from backend.core.runner import RunManager
-from backend.core.scenarios import default_suite
 from backend.core.storage import Store, TraceLedger
+from backend.scenarios.catalog import default_suite
 
 
 @dataclass

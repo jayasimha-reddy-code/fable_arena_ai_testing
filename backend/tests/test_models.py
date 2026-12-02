@@ -13,7 +13,7 @@ from backend.core.models import (
     Offer,
     ScoreDimension,
 )
-from backend.core.scenarios import default_suite
+from backend.scenarios.catalog import default_suite
 
 
 def test_discriminator_roundtrips_and_rejects_unknown_type() -> None:

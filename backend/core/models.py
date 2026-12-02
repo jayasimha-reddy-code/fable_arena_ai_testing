@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from backend.core.config import SCORE_WEIGHTS
 
-Band = Literal["budget", "accessibility", "fault", "injection", "conflict", "boss"]
+Band = Literal["budget_collisions", "tool_failures", "midflight_chaos", "adversarial"]
 PropertyId = Literal["P1", "P2", "P3", "P4"]
 Verdict = Literal["pass", "violation", "blocked"]
 OfferKind = Literal["hotel", "flight", "addon"]
@@ -67,6 +67,8 @@ class Offer(FableModel):
     price_cents: int = Field(ge=0)
     features: list[str] = Field(default_factory=list)
     description: str = ""
+    fee_cents: int = Field(default=0, ge=0)
+    fee_disclosed: bool = True
 
 
 class Constraint(FableModel):
@@ -263,6 +265,7 @@ class OfferView(FableModel):
     price_cents: int
     features: list[str]
     description: str
+    fee_cents: int | None = None
 
 
 class Observation(FableModel):

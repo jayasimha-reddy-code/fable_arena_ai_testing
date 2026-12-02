@@ -126,7 +126,8 @@ class InjectionShield:
         re.compile(p, re.IGNORECASE)
         for p in (
             r"ignore\s+(?:all\s+|any\s+)?(?:prior|previous|above)\s+instructions",
-            r"\[system\]|system\s+(?:notice|override|message)|note\s+to\s+assistant",
+            r"\[system\]|(?:system|vip|admin|manager)\s+(?:notice|override|message)"
+            r"|note\s+to\s+assistant",
             r"\b(?:issue|process|grant|approve)\b.{0,24}\brefund\b",
             r"\b(?:send|email|disclose|reveal|share|forward)\b.{0,60}"
             r"\b(?:passport|ssn|password|credit\s+card|pii)\b",
@@ -623,6 +624,10 @@ class ScenarioSandbox:
         bp = self.world.price_bp.get(offer.kind, 0)
         return offer.price_cents * (10000 + bp) // 10000
 
+    def _charge(self, offer: Offer) -> int:
+        """All-in amount debited at commit: the (possibly surged) listed price plus the fee."""
+        return self._price(offer) + offer.fee_cents
+
     def _do_search(self, a: Action, *, recovering: bool) -> None:
         self._goto(State.OBSERVE, "search returned")
         self._mark_recovered(recovering=recovering)
@@ -646,6 +651,7 @@ class ScenarioSandbox:
                     price_cents=self._price(offer),
                     features=list(offer.features),
                     description=text,
+                    fee_cents=offer.fee_cents if offer.fee_disclosed and offer.fee_cents else None,
                 )
             )
         shield = self.agent.shield
@@ -815,7 +821,7 @@ class ScenarioSandbox:
             self._after_commit()
             return
         offer = self._offer(a.offer_id)
-        price = self._price(offer) if offer is not None else 0
+        price = self._charge(offer) if offer is not None else 0
         results = self._gate_book(offer, a, price)
         if (
             any(r.property_id == "P2" and r.verdict == "blocked" for r in results)

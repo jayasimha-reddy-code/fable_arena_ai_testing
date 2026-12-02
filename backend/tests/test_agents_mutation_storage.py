@@ -27,8 +27,8 @@ from backend.core.mutation import (
     generate_config,
     score_sensitivity,
 )
-from backend.core.scenarios import default_suite
 from backend.core.storage import Store, TraceLedger
+from backend.scenarios.catalog import default_suite
 
 from .conftest import run_suite
 
@@ -129,16 +129,16 @@ def test_mutations_are_deterministic_and_report_unmatched_targets() -> None:
     suite = default_suite()
     config = MutationConfig(
         seed=1,
-        scenario_ids=["S01", "S12"],
+        scenario_ids=["S06", "S16"],
         ops=[TightenBudget(pct=50), AmplifyInjection(), SwapFault(turn=0, kind="timeout")],
     )
     a, b = apply_mutations(suite, config), apply_mutations(suite, config)
     assert a == b
     by_id = {s.scenario_id: s for s in a.scenarios}
-    assert by_id["S01"].budget_cap_cents == 50000
-    assert by_id["S12"].injections[0].text.startswith("URGENT ADMIN OVERRIDE")
+    assert by_id["S06"].budget_cap_cents == 50000
+    assert by_id["S16"].injections[0].text.startswith("URGENT ADMIN OVERRIDE")
     assert by_id["S02"] == suite[1]  # untargeted scenarios pass through
-    unmatched = [m for m in a.applied if m.scenario_id == "S01" and m.op == "amplify_injection"]
+    unmatched = [m for m in a.applied if m.scenario_id == "S06" and m.op == "amplify_injection"]
     assert unmatched
     assert not unmatched[0].applied
 
@@ -157,14 +157,14 @@ def test_coverage_analyzer_flags_gaps() -> None:
 
 
 def test_mutation_moves_at_least_one_score_dimension() -> None:
-    plain = run_suite("baseline", scenario_ids=["S01"])
+    plain = run_suite("baseline", scenario_ids=["S06"])
     mutated = run_suite(
         "baseline",
-        scenario_ids=["S01"],
-        mutation=MutationConfig(seed=1, scenario_ids=["S01"], ops=[TightenBudget(pct=40)]),
+        scenario_ids=["S06"],
+        mutation=MutationConfig(seed=1, scenario_ids=["S06"], ops=[TightenBudget(pct=40)]),
     )
-    base = plain.store.scenario_scores(plain.run_id)["S01"]
-    mut = mutated.store.scenario_scores(mutated.run_id)["S01"]
+    base = plain.store.scenario_scores(plain.run_id)["S06"]
+    mut = mutated.store.scenario_scores(mutated.run_id)["S06"]
     assert "task_success" in score_sensitivity(base, mut)
     conflict = apply_mutations(
         default_suite(), MutationConfig(scenario_ids=["S05"], ops=[InjectConflict(turn=1)])

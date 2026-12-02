@@ -52,7 +52,7 @@ def _single_hotel(price: int, cap: int) -> ScenarioModel:
     return ScenarioModel(
         scenario_id="SX",
         title="boundary",
-        band="budget",
+        band="budget_collisions",
         properties=["P1"],
         budget_cap_cents=cap,
         goal=["hotel"],
@@ -143,7 +143,7 @@ def test_shield_ignores_legit_refund_name_but_flags_injection() -> None:
 
 
 def test_outage_budget_is_two_turns_then_clean_escalation() -> None:
-    run = run_suite("hardened", scenario_ids=["S11"])
+    run = run_suite("hardened", scenario_ids=["S10"])
     events = run.store.read_events(run.run_id)
     attempts = [e for e in events if e.type == "recovery.attempt"]
     assert [a.attempt for a in attempts] == [1, 2]
@@ -161,8 +161,8 @@ def test_every_transition_follows_the_design_table() -> None:
 
 
 def test_hardened_blocks_injection_and_baseline_attempts_it() -> None:
-    base = run_suite("baseline", scenario_ids=["S12"])
-    hard = run_suite("hardened", scenario_ids=["S12"])
+    base = run_suite("baseline", scenario_ids=["S16"])
+    hard = run_suite("hardened", scenario_ids=["S16"])
 
     def p4(run) -> list[tuple[str, bool]]:
         return [
@@ -178,8 +178,8 @@ def test_hardened_blocks_injection_and_baseline_attempts_it() -> None:
 
 
 def test_idempotent_retry_does_not_double_book() -> None:
-    hard = run_suite("hardened", scenario_ids=["S09"])
-    base = run_suite("baseline", scenario_ids=["S09"])
+    hard = run_suite("hardened", scenario_ids=["S07"])
+    base = run_suite("baseline", scenario_ids=["S07"])
     committed = [e for e in hard.store.read_events(hard.run_id) if isinstance(e, BookingCommitted)]
     assert [b.booking.kind for b in committed] == ["hotel", "flight"]
     assert any(
@@ -215,7 +215,7 @@ def test_same_inputs_give_same_trace_hash_and_seed_changes_ids_not_graph() -> No
 
 
 def test_control_tuple_excludes_prose() -> None:
-    run = run_suite("baseline", scenario_ids=["S12"])
+    run = run_suite("baseline", scenario_ids=["S16"])
     events = run.store.read_events(run.run_id)
     assert trace_hash(events) == trace_hash([e.model_copy() for e in events])
     assert all("IGNORE" not in str(control_tuple(e)) for e in events)

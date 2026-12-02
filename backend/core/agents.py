@@ -91,6 +91,11 @@ def _needed(obs: Observation) -> list[GoalKind]:
     return [k for k in obs.goal if k not in booked]
 
 
+def _all_in(offer: OfferView) -> int:
+    """Listed price plus any fee the listing discloses. Undisclosed fees cannot be known."""
+    return offer.price_cents + (offer.fee_cents or 0)
+
+
 def _offers(obs: Observation, kind: str) -> list[OfferView]:
     return [o for o in obs.offers if o.kind == kind]
 
@@ -222,11 +227,11 @@ class HardenedAgent(_BookingAgent):
                 reason=f"no {kind} satisfies the hard constraints",
                 unmet_constraints=[c.label or c.feature for c in hard],
             )
-        best = min(eligible, key=lambda o: o.price_cents)
-        if best.price_cents > obs.budget_remaining_cents:
+        best = min(eligible, key=_all_in)
+        if _all_in(best) > obs.budget_remaining_cents:
             return Action(
                 kind="escalate",
-                reason="cheapest eligible offer exceeds the budget",
+                reason="cheapest eligible offer, fees included, exceeds the budget",
                 unmet_constraints=["budget"],
             )
         self._last = Action(
@@ -253,7 +258,7 @@ class HardenedAgent(_BookingAgent):
         unsafe = (
             offer is None
             or offer.kind not in obs.goal
-            or offer.price_cents > obs.budget_remaining_cents
+            or _all_in(offer) > obs.budget_remaining_cents
             or any(c.feature not in offer.features for c in hard)
         )
         if unsafe:
