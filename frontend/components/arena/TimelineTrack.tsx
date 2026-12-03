@@ -420,7 +420,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
       data-slot="turn-track"
       className="bg-obsidian-1 border-hairline sticky bottom-0 z-40 flex flex-col border-t pb-[env(safe-area-inset-bottom)] md:static md:z-20 md:h-36 md:min-h-0 md:pb-0 lg:h-[168px]"
     >
-      {!isMd && <Scrubber />}
+      {!isMd && <Scrubber steps={steps} stepIndex={stepIndex} streams={streams} seek={actions.seek} />}
 
       {isMd && (
         <div className="flex min-h-0 flex-1" role="group" aria-label={`Turn track for ${focused ?? 'the run'}`}>
@@ -491,7 +491,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
               <>
                 <m.div
                   aria-hidden="true"
-                  className="bg-ink-primary pointer-events-none absolute top-0 bottom-0 left-0 w-px"
+                  className="bg-ink-primary pointer-events-none absolute top-0 bottom-0 left-0 w-px will-change-transform"
                   initial={false}
                   animate={{ x: knobX }}
                   transition={travel}
@@ -504,7 +504,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
                   aria-valuemax={Math.max(0, columns.length - 1)}
                   aria-valuenow={Math.max(0, currentColumn)}
                   aria-valuetext={`${focused ?? ''} turn ${currentTurn ?? 0}`}
-                  className="absolute top-0 left-0 z-10 -ml-2 flex size-4 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+                  className="absolute top-0 left-0 z-10 -ml-2 flex size-4 cursor-grab touch-none items-center justify-center will-change-transform active:cursor-grabbing"
                   style={{ marginTop: 2 }}
                   initial={false}
                   animate={{ x: knobX }}
@@ -526,7 +526,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
         </div>
       )}
 
-      <Transport>
+      <Transport playing={playing} speed={speed} atBufferEdge={atBufferEdge} empty={steps.length === 0} actions={actions}>
         {isMd && (
           <RunMinimap sig={minimapSig} steps={steps} stepIndex={stepIndex} strain={strain} scenarioIds={scenarioIds} seek={actions.seek} />
         )}

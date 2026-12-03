@@ -1,7 +1,7 @@
 'use client';
 
 import { m } from 'motion/react';
-import type { ReactNode } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import { SPRING_PRESS } from '@/components/ui/Fields';
 import { Segmented } from '@/components/ui/Segmented';
 import {
@@ -12,9 +12,9 @@ import {
   IconStepForward,
 } from '@/components/ui/Icons';
 import { faultStepIndexes } from '@/lib/track-model';
-import { SPEEDS, speedLabel, type Speed } from '@/lib/playhead';
-import { useMemo } from 'react';
-import { useArena } from './ArenaContext';
+import { SPEEDS, speedLabel, type PlayStep, type Speed } from '@/lib/playhead';
+import type { StreamInput } from '@/lib/map-model';
+import type { FableArena } from '@/hooks/useFableArena';
 
 const KEY =
   'bg-slate-2 text-ink-primary border-control-edge shadow-etched hover-surface [--hover-bg:var(--slate-3)] grid size-9 shrink-0 place-items-center rounded-sm border disabled:opacity-60 pointer-coarse:size-11';
@@ -34,9 +34,17 @@ const SPEED_OPTIONS = SPEEDS.map((speed) => ({
  * Step buttons and the keyboard are the non-drag alternatives to scrubbing (WCAG 2.5.7). `children`
  * sits at the right edge: the run minimap at md and lg.
  */
-export function Transport({ children }: { children?: ReactNode }) {
-  const { state, actions } = useArena();
-  const empty = state.steps.length === 0;
+interface TransportProps {
+  playing: boolean;
+  speed: Speed;
+  atBufferEdge: boolean;
+  /** No steps have arrived yet. */
+  empty: boolean;
+  actions: FableArena['actions'];
+  children?: ReactNode;
+}
+
+export const Transport = memo(function Transport({ playing, speed, atBufferEdge, empty, actions, children }: TransportProps) {
   return (
     <div
       role="group"
@@ -52,13 +60,13 @@ export function Transport({ children }: { children?: ReactNode }) {
       <m.button
         type="button"
         className={KEY}
-        aria-label={state.playing ? 'Pause' : 'Play'}
-        aria-pressed={state.playing}
+        aria-label={playing ? 'Pause' : 'Play'}
+        aria-pressed={playing}
         disabled={empty}
         onClick={actions.toggle}
         {...PRESS}
       >
-        {state.playing ? <IconPause /> : <IconPlay />}
+        {playing ? <IconPause /> : <IconPlay />}
       </m.button>
       <m.button type="button" className={KEY} aria-label="Step forward" disabled={empty} onClick={() => actions.stepBy(1)} {...PRESS}>
         <IconStepForward />
@@ -66,7 +74,7 @@ export function Transport({ children }: { children?: ReactNode }) {
       <span className="ml-1">
         <Segmented<Speed>
           label="Playhead speed"
-          value={state.speed}
+          value={speed}
           options={SPEED_OPTIONS}
           onChange={actions.setSpeed}
         />
@@ -76,27 +84,33 @@ export function Transport({ children }: { children?: ReactNode }) {
       </m.button>
       {/* Its width is reserved either way, so the minimap beside it never moves when it appears. */}
       <span
-        className={`type-micro text-ink-tertiary ml-2 hidden w-40 shrink-0 lg:inline ${state.atBufferEdge ? '' : 'invisible'}`}
-        aria-hidden={!state.atBufferEdge}
+        className={`type-micro text-ink-tertiary ml-2 hidden w-40 shrink-0 lg:inline ${atBufferEdge ? '' : 'invisible'}`}
+        aria-hidden={!atBufferEdge}
       >
         Waiting at the buffer edge
       </span>
       {children}
     </div>
   );
-}
+});
 
 /**
  * sm: a native range is the keyboard- and touch-friendly scrubber (arrow keys step, no drag
  * needed), with an amber diamond at every step where a fault struck, so the Operator can see where
  * the run was hit before playing it.
  */
-export function Scrubber() {
-  const { state, actions } = useArena();
-  const last = Math.max(0, state.steps.length - 1);
-  const step = state.steps[state.stepIndex];
+interface ScrubberProps {
+  steps: readonly PlayStep[];
+  stepIndex: number;
+  streams: readonly StreamInput[];
+  seek: (step: number) => void;
+}
+
+export const Scrubber = memo(function Scrubber({ steps, stepIndex, streams, seek }: ScrubberProps) {
+  const last = Math.max(0, steps.length - 1);
+  const step = steps[stepIndex];
   const text = step ? `${step.scenarioId} \u00b7 t${step.turn}` : 'No steps yet';
-  const faults = useMemo(() => faultStepIndexes(state.steps, state.streams), [state.steps, state.streams]);
+  const faults = useMemo(() => faultStepIndexes(steps, streams), [steps, streams]);
   return (
     <div className="flex h-7 items-center gap-3 px-3">
       <div className="relative flex min-w-0 flex-1 items-center">
@@ -115,15 +129,15 @@ export function Scrubber() {
           min={0}
           max={last}
           step={1}
-          value={state.stepIndex}
-          disabled={state.steps.length === 0}
+          value={stepIndex}
+          disabled={steps.length === 0}
           aria-label="Playhead position"
           aria-valuetext={text}
-          onChange={(event) => actions.seek(Number(event.target.value))}
+          onChange={(event) => seek(Number(event.target.value))}
           className="accent-ink-primary h-6 min-w-0 flex-1 pointer-coarse:h-11"
         />
       </div>
       <span className="type-micro text-ink-secondary shrink-0">{text}</span>
     </div>
   );
-}
+});
