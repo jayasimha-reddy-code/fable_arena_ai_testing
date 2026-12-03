@@ -134,7 +134,7 @@ export function ArenaHeader() {
       <RouteNav className="hidden lg:block" />
       <p className="type-data text-ink-secondary hidden min-w-0 shrink truncate lg:block">{identity}</p>
       <StatusPill text={state.statusText} tone={state.tone} />
-      <div className="hidden items-center gap-1 md:flex">
+      <div className="hidden shrink-0 items-center gap-1 md:flex">
         {state.chips.map((chip) => (
           <IntegrityChipButton
             key={chip.id}
@@ -145,7 +145,7 @@ export function ArenaHeader() {
           />
         ))}
       </div>
-      <div className="ml-auto hidden items-center gap-2 md:flex">
+      <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">
         <button
           type="button"
           aria-pressed={ui.latticeOpen}

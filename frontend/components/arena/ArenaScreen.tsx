@@ -10,7 +10,7 @@ import { ArenaHeader } from '@/components/header/ArenaHeader';
 import { StressLatticeSlot } from '@/components/header/StressLattice';
 import { SPEEDS } from '@/lib/playhead';
 import { ArenaFrame } from './ArenaFrame';
-import { ArenaProviders, useArena, useArenaUi, type ArenaUi } from './ArenaContext';
+import { ArenaProviders, useArena, useArenaUi, type ArenaUi, type LedgerRequest } from './ArenaContext';
 import { FailureMapSlot } from './FailureMapSlot';
 import { LedgerPanel } from './LedgerPanel';
 import { ScenarioRail } from './ScenarioRail';
@@ -199,9 +199,11 @@ export function ArenaScreen({ runId, pairId }: ArenaScreenProps) {
     runId,
     pairId,
     initialStep: url.state.step,
+    initialScenario: url.state.s,
     initialSpeed: url.state.speed,
   });
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [ledgerRequest, setLedgerRequest] = useState<LedgerRequest | null>(null);
   const panelTrigger = useRef<HTMLElement | null>(null);
   const { update } = url;
 
@@ -232,9 +234,14 @@ export function ArenaScreen({ runId, pairId }: ArenaScreenProps) {
       toggleLattice: () => update({ lattice: !url.state.lattice }, 'replace'),
       shortcutsOpen,
       toggleShortcuts: () => setShortcutsOpen((open) => !open),
+      requestLedgerAt: (node) => {
+        if (panel !== 'ledger') setPanel('ledger');
+        setLedgerRequest((prev) => ({ node, nonce: (prev?.nonce ?? 0) + 1 }));
+      },
+      ledgerRequest,
       panelTrigger,
     }),
-    [arena.state.paired, url.state.solo, url.state.lattice, setSolo, panel, setPanel, update, shortcutsOpen],
+    [arena.state.paired, url.state.solo, url.state.lattice, setSolo, panel, setPanel, update, shortcutsOpen, ledgerRequest],
   );
 
   return (

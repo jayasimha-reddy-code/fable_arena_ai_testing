@@ -161,6 +161,8 @@ export interface UseFableArenaOptions {
   pairId: string | null;
   /** From the URL. When present the playhead opens paused on this step. */
   initialStep: number | null;
+  /** From the URL s. With no step, the playhead starts at this scenario's first step once it exists. */
+  initialScenario?: string | null;
   initialSpeed: Speed;
 }
 
@@ -179,7 +181,7 @@ const COMPARE_RETRY_MAX = 6;
  * checks, and the shared (scenario, turn) playhead. Components never see EventSource; they read
  * `state` and call `actions`.
  */
-export function useFableArena({ runId, pairId, initialStep, initialSpeed }: UseFableArenaOptions) {
+export function useFableArena({ runId, pairId, initialStep, initialSpeed, initialScenario = null }: UseFableArenaOptions) {
   const reducedMotion = usePrefersReducedMotion();
   const history = useRunHistory();
   const runIds = useMemo(() => (pairId ? [runId, pairId] : [runId]), [runId, pairId]);
@@ -254,6 +256,16 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed }: UseF
     speed: initialSpeed,
     followEnd: false,
   }));
+
+  // `?s=S04` with no `step`: start at that scenario once its first step has arrived.
+  const scenarioApplied = useRef(initialScenario === null || initialStep !== null);
+  useEffect(() => {
+    if (scenarioApplied.current || initialScenario === null) return;
+    const step = firstStepOfScenario(steps, initialScenario);
+    if (step === null) return;
+    scenarioApplied.current = true;
+    setPlayhead((p) => ({ ...p, step, reveal: p.playing ? 0 : Infinity }));
+  }, [steps, initialScenario]);
 
   // Under prefers-reduced-motion the playhead opens at End with every state shown.
   useEffect(() => {

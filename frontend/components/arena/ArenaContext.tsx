@@ -3,6 +3,7 @@
 import { createContext, use, type ReactNode, type RefObject } from 'react';
 import type { FableArena } from '@/hooks/useFableArena';
 import type { PanelTab, Solo } from '@/hooks/useArenaUrl';
+import type { State } from '@/lib/events';
 
 /**
  * The arena engine is provided once and read by every slot (map, rail, track, ledger, header).
@@ -17,6 +18,13 @@ export function useArena(): FableArena {
   return arena;
 }
 
+/** A request to show the latest ledger event at a state. 
+once makes a repeat request distinct. */
+export interface LedgerRequest {
+  node: State;
+  nonce: number;
+}
+
 /** View state that lives in the URL: which agent is shown, which panel is open, the lattice band. */
 export interface ArenaUi {
   solo: Solo;
@@ -29,6 +37,9 @@ export interface ArenaUi {
   toggleLattice: () => void;
   shortcutsOpen: boolean;
   toggleShortcuts: () => void;
+  /** Map node Enter: open the ledger and expand the latest event at that state. */
+  requestLedgerAt: (node: State) => void;
+  ledgerRequest: LedgerRequest | null;
   /** The control that opened the md drawer, so Esc can return focus to it. */
   panelTrigger: RefObject<HTMLElement | null>;
 }

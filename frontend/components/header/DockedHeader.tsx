@@ -121,7 +121,7 @@ export function StatusPill({ text, tone }: { text: string; tone: PillTone }) {
     <div
       role="status"
       aria-live="polite"
-      className={`type-micro inline-flex h-7 shrink-0 items-center gap-2 rounded-sm px-2.5 ${PILL[tone]}`}
+      className={`type-micro inline-flex h-7 min-w-0 shrink items-center gap-2 rounded-sm px-2.5 md:shrink-0 ${PILL[tone]}`}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${DOT[tone]}`} />
       <m.span
@@ -129,7 +129,7 @@ export function StatusPill({ text, tone }: { text: string; tone: PillTone }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.14 }}
-        className="truncate"
+        className="min-w-0 truncate"
       >
         {text}
       </m.span>
