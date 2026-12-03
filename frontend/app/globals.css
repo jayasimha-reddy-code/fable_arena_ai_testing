@@ -1,0 +1,401 @@
+@layer theme, base, xyflow, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@xyflow/react/dist/style.css' layer(xyflow);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/*
+ * Design tokens: frontend/DESIGN.md is the source of truth. Each color is a custom property named
+ * after its token, so `bg-fault-amber` and `var(--fault-amber)` always agree. This file is the only
+ * place raw color values live; components use utilities or `var(--token)`.
+ */
+:root {
+  --obsidian-0: #0a0c0f;
+  --obsidian-1: #0f1216;
+  --slate-2: #151a20;
+  --slate-3: #1c222a;
+  --hairline: #262d36;
+  --hairline-strong: #36404c;
+  --control-edge: #5e6a7a;
+  --ink-primary: #e6eaef;
+  --ink-bright: #f7f9fb;
+  --ink-secondary: #a3adb9;
+  --ink-tertiary: #8591a0;
+  --fault-amber: #f2a93b;
+  --fault-crimson: #e8384a;
+  --fault-crimson-ink: #ff5c66;
+  --recovery-emerald: #34c98a;
+  --amber-wash: #2a241a;
+  --crimson-wash: #2a181d;
+  --emerald-wash: #132824;
+
+  /* Depth: tonal layers first; the drawer is the only surface with a real shadow. */
+  --etched-highlight: inset 0 1px 0 rgba(230, 234, 239, 0.04);
+  --overlay-edge: 0 0 0 1px var(--hairline), 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+
+  /* Motion tokens (design.json extensions.motion). */
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-press: 90ms;
+  --dur-micro: 140ms;
+  --dur-short: 180ms;
+  --dur-medium: 240ms;
+
+  /* Sticky stacks at sm: 48px header + 44px chip bar, then the pinned map. */
+  --sm-bars: 92px;
+  --sm-map: 42svh;
+  --sm-transport: 92px;
+}
+
+@theme inline {
+  --color-obsidian-0: var(--obsidian-0);
+  --color-obsidian-1: var(--obsidian-1);
+  --color-slate-2: var(--slate-2);
+  --color-slate-3: var(--slate-3);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-control-edge: var(--control-edge);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-bright: var(--ink-bright);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-fault-amber: var(--fault-amber);
+  --color-fault-crimson: var(--fault-crimson);
+  --color-fault-crimson-ink: var(--fault-crimson-ink);
+  --color-recovery-emerald: var(--recovery-emerald);
+  --color-amber-wash: var(--amber-wash);
+  --color-crimson-wash: var(--crimson-wash);
+  --color-emerald-wash: var(--emerald-wash);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-mono--font-feature-settings: 'tnum' 1, 'zero' 1;
+  --font-placard: var(--font-barlow-condensed), 'Arial Narrow', sans-serif;
+
+  --shadow-etched: var(--etched-highlight);
+  --shadow-overlay: var(--overlay-edge);
+
+}
+
+@theme {
+  /* sm is the unprefixed default (0-767px), so Tailwind's own sm/xl/2xl steps are removed. */
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 80rem;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--obsidian-0);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    background: var(--obsidian-0);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus is always a 2px ink-primary outline offset by 2px, shown instantly. */
+  :focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--slate-3);
+    color: var(--ink-bright);
+  }
+
+  /* Every number, id, hash and amount is mono with tabular figures and a slashed zero. */
+  code,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* The page scrolls at sm; focused ledger rows must clear the sticky bars and the transport. */
+  @media (max-width: 47.99rem) {
+    html {
+      scroll-padding-top: calc(92px + 42svh);
+      scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@layer components {
+  .type-placard {
+    font-family: var(--font-placard);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 40px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 48rem) {
+    .type-placard {
+      font-size: 48px;
+      line-height: 46px;
+    }
+  }
+  @media (min-width: 80rem) {
+    .type-placard {
+      font-size: 56px;
+      line-height: 52px;
+    }
+  }
+
+  /* Rail band labels (BUD, TOOL, CHAOS, ADV): a placard use, so Barlow Condensed is allowed. */
+  .type-band {
+    font-family: var(--font-placard);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .type-headline {
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  .type-title {
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .type-body-prose {
+    font-size: 16px;
+    line-height: 24px;
+    max-width: 68ch;
+  }
+  .type-caption {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .type-label {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .type-data {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .type-data-strong {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .type-micro {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  /* Buttons: hover crossfades a layer's opacity; press scales on a spring-like curve. */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 20px;
+    white-space: nowrap;
+    transition: transform var(--dur-press) var(--ease-snap);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--dur-micro) var(--ease-snap);
+  }
+  .btn:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+  .btn:disabled {
+    background: var(--slate-3);
+    color: var(--ink-tertiary);
+    border-color: transparent;
+  }
+  .btn-primary {
+    background: var(--ink-primary);
+    color: var(--obsidian-0);
+  }
+  .btn-primary::before {
+    background: var(--ink-bright);
+  }
+  .btn-lg {
+    height: 48px;
+    padding: 0 24px;
+  }
+  .btn-secondary {
+    background: var(--slate-2);
+    color: var(--ink-primary);
+    border: 1px solid var(--control-edge);
+    padding: 0 14px;
+    box-shadow: var(--etched-highlight);
+  }
+  .btn-secondary::before {
+    background: var(--slate-3);
+  }
+  .btn-ghost {
+    height: 32px;
+    padding: 0 10px;
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--ink-secondary);
+  }
+  .btn-ghost::before {
+    background: var(--slate-2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--ink-primary);
+  }
+  @media (pointer: coarse) {
+    .btn,
+    .btn-ghost {
+      min-height: 44px;
+    }
+  }
+
+  .skeleton {
+    background: var(--slate-2);
+    border-radius: var(--radius-xs);
+  }
+
+  /* Skip link: first focusable element in the arena, layer 50. */
+  .skip-link {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    z-index: 50;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--ink-primary);
+    color: var(--obsidian-0);
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
+   * The ledger drawer (md only): transform and visibility, no scrim. It enters in 240ms and leaves
+   * in 180ms (0.75x). Closed, it is removed from the tab order. At lg the panel docks and
+   * collapses with display; at sm it is inline and always present.
+   */
+  @media (min-width: 48rem) and (max-width: 79.999rem) {
+    .ledger-drawer {
+      transition:
+        transform var(--dur-medium) var(--ease-snap),
+        visibility 0s;
+    }
+    .ledger-drawer[data-open='false'] {
+      transform: translateX(100%);
+      visibility: hidden;
+      transition:
+        transform var(--dur-short) var(--ease-exit),
+        visibility 0s linear var(--dur-short);
+    }
+  }
+  @media (min-width: 80rem) {
+    .ledger-drawer[data-open='false'] {
+      display: none;
+    }
+  }
+}
+
+/* View transitions: the lattice collapses into the header mark; the rest crossfades. */
+::view-transition-group(.fable-mark-morph) {
+  animation-duration: var(--dur-medium);
+  animation-timing-function: var(--ease-snap);
+}
+::view-transition-old(.fable-fade) {
+  animation: fable-fade-out var(--dur-short) var(--ease-exit) both;
+}
+::view-transition-new(.fable-fade) {
+  animation: fable-fade-in var(--dur-medium) var(--ease-snap) both;
+}
+
+@keyframes fable-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fable-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+  }
+}

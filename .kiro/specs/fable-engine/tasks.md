@@ -359,7 +359,9 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 - [ ] **Step 4:** Run → PASS.
 - [ ] **Step 5:** Commit `feat: frontend scaffold, telemetry-lab theme, generated event types`.
 
-### Task 3.2: `useRunStream` typed SSE hook + run store
+### Task 3.2: `useFableArena` dual-stream SSE engine + run store
+
+> **Implemented as** `frontend/hooks/useFableArena.ts` on top of `frontend/lib/stream.ts` (`RunStream`: one `EventSource` per run, a listener for each of the 13 `EVENT_TYPES`, close on `run.finished`, 3 retries then `disconnected`), `lib/integrity.ts` (P5-P8, client SHA-256 `control_tuple` hash) and `lib/playhead.ts` (shared (scenario, turn) steps). Tests: `tests/stream.test.ts`, `tests/integrity.contract.test.ts` (pinned to a real recorded backend run), `tests/playhead.test.ts`. Types and the FSM topology come from `frontend/scripts/export-types.py` (`npm run gen`, run by `prebuild`).
 
 **Files:**
 - Create: `frontend/lib/useRunStream.ts`, `frontend/lib/store.ts`
