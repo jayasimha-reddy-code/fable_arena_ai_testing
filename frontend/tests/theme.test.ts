@@ -134,8 +134,12 @@ describe('Task 3.1 design tokens', () => {
   });
 
   it('pads scroll for the sticky stacks at sm', () => {
-    expect(css).toContain('scroll-padding-top: calc(92px + 42svh)');
+    expect(css).toContain('scroll-padding-top: calc(92px + 42svh + 36px)');
     expect(css).toContain('scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom))');
+  });
+
+  it('keeps spacing on a 4px grid so px sizes in DESIGN.md hold under the 14px root', () => {
+    expect(declarations(block(css, '@theme {')).get('--spacing')).toBe('4px');
   });
 
   it('uses the sm/md/lg breakpoints from DESIGN.md', () => {

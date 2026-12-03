@@ -139,7 +139,7 @@ export function FailureMap() {
       className="bg-obsidian-0 border-hairline contain-strict will-change-transform sticky top-[92px] z-10 flex h-[42svh] min-h-[240px] flex-col border-b md:static md:z-auto md:h-auto md:min-h-0 md:border-b-0"
     >
       <ReactFlowProvider>
-        <div className="z-10 flex items-center justify-between gap-2 p-2">
+        <div className="z-10 flex flex-wrap items-center justify-between gap-2 p-2">
           {showSolo ? (
             <Segmented<Solo>
               label="Agent shown"
@@ -150,7 +150,7 @@ export function FailureMap() {
           ) : (
             <span />
           )}
-          <div className="flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1">
             {(isMd || explore) && (
               <MapControls
                 follow={follow}

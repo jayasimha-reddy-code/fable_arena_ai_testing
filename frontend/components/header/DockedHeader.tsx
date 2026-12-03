@@ -43,17 +43,25 @@ export function RouteNav({ className = '', onNavigate }: { className?: string; o
 }
 
 /**
- * The docked header mark. It shares `name="fable-mark"` with the lattice slot in the expanded
- * Command Header, so a launch navigation collapses the lattice into this mark.
+ * The docked header mark. It shares `name="fable-mark"` with the lattice in the expanded Command
+ * Header, so a launch navigation collapses the lattice into this mark. `morph` is false while the
+ * live lattice band holds the name, since two mounted elements may not share it.
  */
-export function HeaderMark({ children }: { children?: ReactNode }) {
+export function HeaderMark({ children, morph = true }: { children?: ReactNode; morph?: boolean }) {
+  const link = (
+    <Link href="/" aria-label="FABLE, back to the command header" className="grid size-8 place-items-center">
+      <QuadrantMark size={16} />
+    </Link>
+  );
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <ViewTransition name="fable-mark" share="fable-mark-morph" default="none">
-        <Link href="/" aria-label="FABLE, back to the command header" className="grid size-8 place-items-center">
-          <QuadrantMark size={16} />
-        </Link>
-      </ViewTransition>
+      {morph ? (
+        <ViewTransition name="fable-mark" share="fable-mark-morph" default="none">
+          {link}
+        </ViewTransition>
+      ) : (
+        link
+      )}
       {children}
     </div>
   );
@@ -76,7 +84,7 @@ export function DockedHeaderFrame({ children, detail, compact }: FrameProps) {
   const [menu, setMenu] = useState(false);
   return (
     <header className="bg-obsidian-1 border-hairline sticky top-0 z-20 border-b md:static">
-      <div className="flex h-12 items-center gap-3 px-3 md:h-14 md:px-4">
+      <div className="flex h-[47px] items-center gap-3 px-3 md:h-[55px] md:px-4">
         {children}
         <div className="ml-auto flex items-center gap-2 lg:hidden">
           {compact}

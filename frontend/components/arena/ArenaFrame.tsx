@@ -23,7 +23,7 @@ interface ArenaFrameProps {
  */
 export function ArenaFrame({ header, rail, map, panel, track }: ArenaFrameProps) {
   return (
-    <div className="bg-obsidian-0 relative flex min-h-svh flex-col md:grid md:h-svh md:grid-cols-[minmax(0,1fr)] md:grid-rows-[auto_44px_minmax(0,1fr)_9rem] md:overflow-hidden lg:grid-rows-[auto_minmax(0,1fr)_168px]">
+    <div className="bg-obsidian-0 relative flex min-h-svh flex-col md:grid md:h-svh md:grid-cols-[minmax(0,1fr)] md:grid-rows-[auto_44px_minmax(0,1fr)_144px] md:overflow-hidden lg:grid-rows-[auto_minmax(0,1fr)_168px]">
       {header}
       <div className="contents lg:grid lg:min-h-0 lg:grid-cols-[72px_minmax(0,1fr)_auto]">
         {rail}

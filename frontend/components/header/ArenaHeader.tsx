@@ -4,6 +4,7 @@ import { m } from 'motion/react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useArena, useArenaUi } from '@/components/arena/ArenaContext';
+import { useArenaLattice, useHeaderMarkMorph } from '@/components/lattice/ArenaLattice';
 import { Message } from '@/components/ui/Message';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import { useLaunch } from '@/hooks/useLaunch';
@@ -65,6 +66,8 @@ export function ArenaHeader() {
   const ui = useArenaUi();
   const { launch, status, error } = useLaunch();
   const isMd = useIsMd();
+  const lattice = useArenaLattice();
+  const morph = useHeaderMarkMorph();
   const [open, setOpen] = useState<OpenChip>(null);
   const toggle = (id: OpenChip) => setOpen((current) => (current === id ? null : id));
 
@@ -125,9 +128,9 @@ export function ArenaHeader() {
         </button>
       }
     >
-      <HeaderMark>
+      <HeaderMark morph={morph}>
         <span className="hidden md:block">
-          <StrainStrip strain={state.strain} />
+          <StrainStrip state={lattice.state} />
         </span>
         <span className="type-title hidden lg:block">FABLE</span>
       </HeaderMark>

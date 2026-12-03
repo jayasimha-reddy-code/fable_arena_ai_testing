@@ -5,9 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArenaUrl, type PanelTab, type Solo } from '@/hooks/useArenaUrl';
 import { useFableArena } from '@/hooks/useFableArena';
 import { useIsLg, useIsMd } from '@/hooks/useMediaQuery';
-import { useSuite } from '@/hooks/useSuite';
 import { ArenaHeader } from '@/components/header/ArenaHeader';
-import { StressLatticeSlot } from '@/components/header/StressLattice';
+import { ArenaLatticeBand, ArenaLatticeProvider } from '@/components/lattice/ArenaLattice';
 import { SPEEDS } from '@/lib/playhead';
 import { ArenaFrame } from './ArenaFrame';
 import { ArenaProviders, useArena, useArenaUi, type ArenaUi, type LedgerRequest } from './ArenaContext';
@@ -135,22 +134,6 @@ function SkipToLedger() {
   );
 }
 
-function LatticeBand() {
-  const { state } = useArena();
-  const ui = useArenaUi();
-  const { scenarios } = useSuite();
-  if (!ui.latticeOpen) return null;
-  return (
-    <div className="border-hairline hidden h-60 border-t md:block">
-      <StressLatticeSlot
-        scenarios={scenarios.status === 'ready' ? scenarios.data.scenarios : null}
-        strain={state.strain}
-        className="h-full !border-0"
-      />
-    </div>
-  );
-}
-
 function ArenaEmpty({ runId }: { runId: string }) {
   return (
     <div className="grid min-h-svh place-items-center p-6">
@@ -167,10 +150,12 @@ function ArenaEmpty({ runId }: { runId: string }) {
 function ArenaBody() {
   const { state } = useArena();
   const header = (
-    <div className="sticky top-0 z-20 md:static">
-      <ArenaHeader />
-      <LatticeBand />
-    </div>
+    <ArenaLatticeProvider>
+      <div className="sticky top-0 z-20 md:static">
+        <ArenaHeader />
+        <ArenaLatticeBand />
+      </div>
+    </ArenaLatticeProvider>
   );
   if (state.lifecycle === 'unknown_run') {
     return (

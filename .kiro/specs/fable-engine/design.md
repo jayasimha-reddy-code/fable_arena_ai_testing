@@ -461,7 +461,7 @@ Deterministic runs are not paced, so a paired run can finish in well under a sec
 
 ### Motion contract (summary)
 
-Micro-interactions use interruptible springs or `cubic-bezier(0.2, 0.8, 0.2, 1)` and finish within 260ms; only `transform`, `opacity`, and `clip-path` animate; nothing loops; `prefers-reduced-motion` gets instant state and the lattice poster. Signature one-shots: a 240ms expanding ring (`scale` + `opacity`, iteration count 1) on the node struck by `fault.injected` or a blocked/violation check, and a signal dot that travels the current 2.5px edge by `transform` once per playhead step (skipped at 16×). `stroke-dashoffset` marching ants are banned. The lattice renders on demand (`frameloop="demand"`, two draw calls) only while visible, and falls back to a static SVG poster under reduced motion, in a hidden tab, or without WebGL2. All views must hold 60 fps at 390/1024/1440 px.
+Micro-interactions use interruptible springs or `cubic-bezier(0.2, 0.8, 0.2, 1)` and finish within 260ms; only `transform`, `opacity`, and `clip-path` animate; nothing loops; `prefers-reduced-motion` gets instant state and the lattice poster. Signature one-shots: a 240ms expanding ring (`scale` + `opacity`, iteration count 1) on the node struck by `fault.injected` or a blocked/violation check, and a signal dot that travels the current 2.5px edge by `transform` once per playhead step (skipped at 16×). `stroke-dashoffset` marching ants are banned. The lattice renders on demand (`frameloop="demand"`, two draw calls) only while visible, and falls back to a static SVG poster under reduced motion, in a hidden tab, without WebGL2, with Save-Data, or on a coarse pointer at sm. All views must hold 60 fps at 390/1024/1440 px.
 
 ---
 

@@ -27,40 +27,51 @@ export interface ScenarioStrain extends VariantStrain {
   baselineOnlyFailed: boolean;
 }
 
-const EMPTY: VariantStrain = { faults: 0, blocked: 0, violations: 0, recovered: false, outcome: null };
+export const EMPTY_STRAIN: Readonly<VariantStrain> = {
+  faults: 0,
+  blocked: 0,
+  violations: 0,
+  recovered: false,
+  outcome: null,
+};
+const EMPTY = EMPTY_STRAIN;
+
+/** Folds one event into a scenario's strain. Shared by the rail, the track and the lattice. */
+export function applyStrainEvent(out: VariantStrain, event: TraceEvent): void {
+  switch (event.type) {
+    case 'fault.injected':
+      out.faults += 1;
+      break;
+    case 'constraint.check':
+      if (event.result.verdict === 'blocked') out.blocked += 1;
+      if (event.result.verdict === 'violation') out.violations += 1;
+      break;
+    case 'recovery.attempt':
+      if (event.recovered) out.recovered = true;
+      break;
+    case 'scenario.finished':
+      out.outcome =
+        event.outcome === 'invariant_breach'
+          ? 'breach'
+          : event.score.task_success.normalized >= 1
+            ? 'success'
+            : 'failure';
+      break;
+    default:
+      break;
+  }
+}
 
 function strainOf(events: readonly TraceEvent[], scenarioId: string, upToSeq: number): VariantStrain {
   const out = { ...EMPTY };
   for (const event of events) {
     if (event.seq > upToSeq) break;
-    if (event.scenario_id !== scenarioId) continue;
-    switch (event.type) {
-      case 'fault.injected':
-        out.faults += 1;
-        break;
-      case 'constraint.check':
-        if (event.result.verdict === 'blocked') out.blocked += 1;
-        if (event.result.verdict === 'violation') out.violations += 1;
-        break;
-      case 'recovery.attempt':
-        if (event.recovered) out.recovered = true;
-        break;
-      case 'scenario.finished':
-        out.outcome =
-          event.outcome === 'invariant_breach'
-            ? 'breach'
-            : event.score.task_success.normalized >= 1
-              ? 'success'
-              : 'failure';
-        break;
-      default:
-        break;
-    }
+    if (event.scenario_id === scenarioId) applyStrainEvent(out, event);
   }
   return out;
 }
 
-const magnitude = (s: VariantStrain): number => s.faults + s.blocked + s.violations * 2;
+export const magnitude = (s: VariantStrain): number => s.faults + s.blocked + s.violations * 2;
 
 /**
  * Lattice and strain-strip state as a pure function of the buffers and the revealed `seq` per

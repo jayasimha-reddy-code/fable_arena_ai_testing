@@ -79,6 +79,9 @@
 }
 
 @theme {
+  /* DESIGN.md sizes are px on a 4px grid; the root is 14px, so rem-based steps would render 12.5% small. */
+  --spacing: 4px;
+
   /* sm is the unprefixed default (0-767px), so Tailwind's own sm/xl/2xl steps are removed. */
   --breakpoint-*: initial;
   --breakpoint-md: 48rem;
@@ -135,10 +138,10 @@
     cursor: not-allowed;
   }
 
-  /* The page scrolls at sm; focused ledger rows must clear the sticky bars and the transport. */
+  /* The page scrolls at sm; focused ledger rows must clear the sticky bars, the pinned map, the 36px sticky group header and the transport. */
   @media (max-width: 47.99rem) {
     html {
-      scroll-padding-top: calc(92px + 42svh);
+      scroll-padding-top: calc(92px + 42svh + 36px);
       scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
   }

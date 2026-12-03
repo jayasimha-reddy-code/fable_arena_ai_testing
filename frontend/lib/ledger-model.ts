@@ -65,6 +65,34 @@ function outcomeOf(event: Extract<TraceEvent, { type: 'scenario.finished' }>): O
   return event.score.task_success.normalized >= 1 ? 'success' : 'failure';
 }
 
+/**
+ * Rows are rebuilt from the buffers on every frame, so a row's identity would change every frame
+ * and defeat memo on the row view: all ~40 rendered rows re-rendered per playhead step, which
+ * cost ~10% of frames at 4x (measured: 54 fps with the ledger open, 60 closed). A row whose fields
+ * are unchanged keeps the object it had.
+ */
+const rowCache = new Map<string, LedgerRow>();
+const ROW_CACHE_LIMIT = 20_000;
+
+function reuseRow(row: LedgerRow): LedgerRow {
+  const prior = rowCache.get(row.key);
+  if (
+    prior &&
+    prior.event === row.event &&
+    prior.runId === row.runId &&
+    prior.variant === row.variant &&
+    prior.turn === row.turn &&
+    prior.node === row.node &&
+    prior.unlisted === row.unlisted &&
+    prior.current === row.current
+  ) {
+    return prior;
+  }
+  if (rowCache.size >= ROW_CACHE_LIMIT) rowCache.clear();
+  rowCache.set(row.key, row);
+  return row;
+}
+
 export function buildLedger({ streams, revealed, solo, scenarioOrder }: LedgerInput): Ledger {
   const groups = new Map<string, LedgerRow[]>();
   const titles = new Map<string, string>();
@@ -145,7 +173,7 @@ export function buildLedger({ streams, revealed, solo, scenarioOrder }: LedgerIn
     });
     for (const row of rows) {
       const current = currentKeys.has(row.key);
-      const marked = current ? { ...row, current } : row;
+      const marked = reuseRow(current ? { ...row, current } : row);
       if (current) {
         const rank = variantRank(row.variant);
         if (rank >= followRank) {

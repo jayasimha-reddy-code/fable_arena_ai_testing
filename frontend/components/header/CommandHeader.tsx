@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ViewTransition, useState } from 'react';
+import { ViewTransition, useMemo, useRef, useState } from 'react';
+import { selectLattice } from '@/components/lattice/latticeModel';
+import { StressLattice, useLatticeGrid } from '@/components/lattice/StressLattice';
 import { Message } from '@/components/ui/Message';
 import { IconMenu, QuadrantMark } from '@/components/ui/Icons';
 import { useLaunch } from '@/hooks/useLaunch';
@@ -11,7 +13,6 @@ import type { HealthResponse } from '@/lib/api-types';
 import { healthBlocker } from '@/lib/api';
 import { arenaHref, groupLaunches, HISTORY_LABEL, type Launch } from '@/lib/history';
 import { RouteNav } from './DockedHeader';
-import { StressLatticeSlot } from './StressLattice';
 
 const fixed = (value: number | undefined): string => (value === undefined ? '…' : value.toFixed(3));
 
@@ -80,6 +81,9 @@ export function CommandHeader() {
   const history = useRunHistory();
   const { launch, status, error, clearError } = useLaunch();
   const [menu, setMenu] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const grid = useLatticeGrid(scenarios.status === 'ready' ? scenarios.data.scenarios : null);
+  const rest = useMemo(() => selectLattice(grid, null), [grid]);
 
   const count = health.status === 'ready' ? health.data.scenario_count : null;
   const blocker = health.status === 'ready' ? healthBlocker(health.data) : null;
@@ -90,6 +94,7 @@ export function CommandHeader() {
 
   return (
     <section
+      ref={section}
       aria-label="Command header"
       className="border-hairline bg-obsidian-1 flex min-h-svh flex-col border-b md:min-h-[440px] lg:min-h-[560px]"
     >
@@ -170,8 +175,11 @@ export function CommandHeader() {
 
         <div className="order-1 md:order-2 md:col-span-3 lg:col-span-7">
           <ViewTransition name="fable-mark" share="fable-mark-morph" default="none">
-            <StressLatticeSlot
-              scenarios={scenarios.status === 'ready' ? scenarios.data.scenarios : null}
+            <StressLattice
+              grid={grid}
+              state={rest}
+              interactive
+              pointerRegion={section}
               className="h-[220px] md:h-full"
             />
           </ViewTransition>

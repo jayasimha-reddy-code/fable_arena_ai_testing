@@ -491,7 +491,7 @@ Touch sizing switches on `@media (pointer: coarse)`, not on width, so a touch la
 With the ledger open at 1440 the map is about 1008px wide, roughly 68% of the viewport after gutters. Collapsing the ledger gives it about 1368px, about 95%.
 
 ### Sticky stacks and focus visibility
-- `sm` stacks a 48px header, a 44px chip bar, and the `42svh` map at the top, and a 92px transport (plus the safe-area inset) at the bottom. The page sets `scroll-padding-top: calc(92px + 42svh)` and `scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom))`, so a focused ledger row is never hidden behind sticky UI (WCAG 2.4.11).
+- `sm` stacks a 48px header, a 44px chip bar, and the `42svh` map at the top, and a 92px transport (plus the safe-area inset) at the bottom. The page sets `scroll-padding-top: calc(92px + 42svh + 36px)` (the extra 36px is the ledger's sticky group header) and `scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom))`, so a focused ledger row is never hidden behind sticky UI (WCAG 2.4.11).
 - The ledger virtualizer receives the same offsets as `scrollPaddingStart` and `scrollPaddingEnd`, so `scrollToIndex` lands rows in the visible band.
 - Pages set `viewport-fit=cover` and pad sticky bottom bars with `env(safe-area-inset-bottom)`.
 

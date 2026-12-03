@@ -1,56 +1,47 @@
-import type { ScenarioStrain } from '@/lib/strain';
+import { COLS, type LatticeState, type LatticeTone } from '@/components/lattice/latticeModel';
 
-const TICKS = 20;
 const TICK_W = 3;
 const GAP = 1;
+/** A wider gap between bands, so the strip reads as the lattice's four rows of five. */
+const BAND_GAP = 4;
 const HEIGHT = 20;
+const BAND_W = COLS * (TICK_W + GAP) - GAP;
+const WIDTH = 4 * BAND_W + 3 * BAND_GAP;
 
-function fillFor(s: ScenarioStrain | undefined): string {
-  if (!s) return 'fill-ink-tertiary';
-  if (s.outcome === 'success') return 'fill-recovery-emerald';
-  if (s.outcome === 'failure' || s.outcome === 'breach') return 'fill-fault-crimson';
-  if (s.faults > 0 || s.blocked > 0 || s.violations > 0) return 'fill-fault-amber';
-  return 'fill-ink-tertiary';
-}
+const FILL: Record<LatticeTone, string> = {
+  rest: 'fill-ink-primary',
+  amber: 'fill-fault-amber',
+  crimson: 'fill-fault-crimson',
+  emerald: 'fill-recovery-emerald',
+};
 
 /**
- * The docked header's 20-tick strain strip, the SVG twin of the WebGL lattice: both read the same
- * selector of lattice state at the playhead. Height carries strain, a notch carries a baseline-only
- * failure, and the label spells out the counts so colour is never the only signal.
+ * The docked header's 20-tick strain strip: the SVG twin of the WebGL lattice, reading the same
+ * selector at the playhead, in the same band-by-band order. Height carries strain, a crimson cap
+ * carries a baseline-only failure, and the label spells out the counts so color is never the only
+ * signal.
  */
-export function StrainStrip({ strain }: { strain: readonly ScenarioStrain[] }) {
-  const failed = strain.filter((s) => s.outcome === 'failure' || s.outcome === 'breach').length;
-  const succeeded = strain.filter((s) => s.outcome === 'success').length;
-  const struck = strain.filter((s) => s.faults + s.blocked + s.violations > 0).length;
-  const label = `Strain per scenario at the playhead: ${struck} struck, ${succeeded} succeeded, ${failed} failed`;
+export function StrainStrip({ state }: { state: LatticeState }) {
+  const label = `Strain per scenario at the playhead: ${state.struck} struck, ${state.succeeded} succeeded, ${state.failed} failed`;
   return (
-    <svg
-      role="img"
-      aria-label={label}
-      viewBox={`0 0 ${TICKS * (TICK_W + GAP)} ${HEIGHT}`}
-      width={TICKS * (TICK_W + GAP)}
-      height={HEIGHT}
-      className="shrink-0"
-    >
+    <svg role="img" aria-label={label} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH} height={HEIGHT} className="shrink-0">
       <title>{label}</title>
-      {Array.from({ length: TICKS }, (_, i) => {
-        const s = strain[i];
-        const level = s ? Math.min(3, s.faults + s.blocked + s.violations * 2) : 0;
-        const h = 8 + level * 4;
-        const x = i * (TICK_W + GAP);
+      {state.nodes.map((node) => {
+        const row = Math.floor(node.index / COLS);
+        const col = node.index % COLS;
+        const h = 8 + node.level * 4;
+        const x = row * (BAND_W + BAND_GAP) + col * (TICK_W + GAP);
         return (
-          <g key={s?.scenarioId ?? i}>
+          <g key={node.index}>
             <rect
               x={x}
               y={HEIGHT - h}
               width={TICK_W}
               height={h}
-              className={fillFor(s)}
-              opacity={s?.outcome || level > 0 ? 1 : 0.5}
+              className={FILL[node.tone]}
+              opacity={node.tone === 'rest' ? 0.4 : 1}
             />
-            {s?.baselineOnlyFailed && (
-              <rect x={x} y={HEIGHT - h} width={TICK_W} height="2" className="fill-fault-crimson" />
-            )}
+            {node.notch && <rect x={x} y={HEIGHT - h} width={TICK_W} height="2" className="fill-fault-crimson" />}
           </g>
         );
       })}
