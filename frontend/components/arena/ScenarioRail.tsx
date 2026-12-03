@@ -110,10 +110,10 @@ export function ScenarioRail() {
                     aria-label={`${scenario.scenario_id}: ${scenario.title}`}
                     title={scenario.title}
                     onClick={() => actions.selectScenario(scenario.scenario_id)}
-                    className={`type-data relative flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-sm px-3 transition-colors duration-[140ms] ease-[var(--ease-snap)] md:h-9 md:w-11 md:justify-center md:gap-1 md:rounded-xs md:px-0 lg:h-[26px] lg:w-14 lg:justify-start lg:px-1.5 ${
+                    className={`type-data relative flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-sm px-3 hover-surface [--hover-bg:var(--slate-3)] md:h-9 md:w-11 md:justify-center md:gap-1 md:rounded-xs md:px-0 lg:h-[26px] lg:w-14 lg:justify-start lg:px-1.5 ${
                       selected
                         ? 'bg-slate-3 text-ink-primary'
-                        : 'bg-slate-2 text-ink-secondary hover:bg-slate-3 md:bg-obsidian-1 lg:bg-obsidian-1'
+                        : 'bg-slate-2 text-ink-secondary md:bg-obsidian-1 lg:bg-obsidian-1'
                     }`}
                   >
                     {selected && (

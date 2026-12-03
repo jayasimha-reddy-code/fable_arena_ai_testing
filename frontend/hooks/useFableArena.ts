@@ -258,14 +258,16 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
   }));
 
   // `?s=S04` with no `step`: start at that scenario once its first step has arrived.
-  const scenarioApplied = useRef(initialScenario === null || initialStep !== null);
+  // Read once: the URL sync rewrites `s` as the playhead moves, so the live prop is not the request.
+  const wantedScenario = useRef(initialStep === null ? initialScenario : null);
   useEffect(() => {
-    if (scenarioApplied.current || initialScenario === null) return;
-    const step = firstStepOfScenario(steps, initialScenario);
+    const wanted = wantedScenario.current;
+    if (wanted === null) return;
+    const step = firstStepOfScenario(steps, wanted);
     if (step === null) return;
-    scenarioApplied.current = true;
+    wantedScenario.current = null;
     setPlayhead((p) => ({ ...p, step, reveal: p.playing ? 0 : Infinity }));
-  }, [steps, initialScenario]);
+  }, [steps]);
 
   // Under prefers-reduced-motion the playhead opens at End with every state shown.
   useEffect(() => {

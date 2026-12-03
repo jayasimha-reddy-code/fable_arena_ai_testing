@@ -70,7 +70,7 @@ export function Segmented<T extends string | number>({
             tabIndex={selected ? 0 : -1}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
-            className={`type-caption relative h-7 rounded-xs px-2.5 transition-colors duration-[140ms] ease-[var(--ease-snap)] disabled:opacity-60 pointer-coarse:min-h-11 ${
+            className={`type-caption relative h-7 rounded-xs px-2.5 disabled:opacity-60 pointer-coarse:min-h-11 ${
               selected ? 'text-ink-primary' : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >

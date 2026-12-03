@@ -40,7 +40,8 @@ function ArenaShortcuts() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || isTextTarget(event.target)) return;
+      // The ledger handles Esc first (collapsing an open row) and marks the event handled.
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTextTarget(event.target)) return;
       const { state, actions, ui, isMd, isLg } = latest.current;
       const onControl =
         event.target instanceof HTMLElement && ['BUTTON', 'A', 'SUMMARY'].includes(event.target.tagName);

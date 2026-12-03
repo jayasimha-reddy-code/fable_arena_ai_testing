@@ -301,6 +301,32 @@
     }
   }
 
+  /*
+   * Hover and focus surfaces fade the opacity of a background layer, never a colour: only
+   * transform, opacity and clip-path animate. The layer's colour comes from --hover-bg.
+   */
+  .hover-surface {
+    position: relative;
+    isolation: isolate;
+  }
+  .hover-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--hover-bg, var(--slate-2));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-micro) var(--ease-snap);
+  }
+  .hover-surface:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+  .hover-surface:hover:not(:disabled) {
+    color: var(--ink-primary);
+  }
+
   .skeleton {
     background: var(--slate-2);
     border-radius: var(--radius-xs);
@@ -510,11 +536,6 @@
       transition:
         transform var(--dur-short) var(--ease-exit),
         visibility 0s linear var(--dur-short);
-    }
-  }
-  @media (min-width: 80rem) {
-    .ledger-drawer[data-open='false'] {
-      display: none;
     }
   }
 }

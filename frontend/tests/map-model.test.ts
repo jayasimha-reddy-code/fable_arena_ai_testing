@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { State, TraceEvent } from '@/lib/events';
 import { ALLOWED } from '@/lib/fsm';
-import { collectEffects, deriveMap, type StreamInput } from '@/lib/map-model';
+import { collectEffects, deriveMap, edgeSignature, nodeSignature, type StreamInput } from '@/lib/map-model';
 
 interface Fixture {
   runs: { run_id: string; variant: 'baseline' | 'hardened'; frames: { data: TraceEvent }[] }[];
@@ -285,5 +285,50 @@ describe('collectEffects', () => {
     const stream = synth([transition('PLANNING', 'TOOL_CALL', 'S02'), fault('S02')]);
     const fx = collectEffects({ streams: [stream], scenarioId: 'S01', from: { 'run-x': 0 }, to: { 'run-x': 2 }, solo: 'both' });
     expect(fx).toEqual({ strikes: [], hops: [] });
+  });
+});
+
+describe('change signatures', () => {
+  const stream = real[0]!;
+  const at = (seqLimit: number) =>
+    deriveMap({
+      streams: [stream],
+      revealed: { [stream.runId]: seqLimit },
+      scenarioId: 'S04',
+      solo: 'both',
+      stepFrom: {},
+    });
+
+  it('keeps the signature of a node while nothing it draws has changed', () => {
+    const seqs = stream.events.filter((e) => e.scenario_id === 'S04').map((e) => e.seq);
+    let unchanged = 0;
+    let changed = 0;
+    for (let i = 1; i < seqs.length; i += 1) {
+      const a = at(seqs[i - 1]!);
+      const b = at(seqs[i]!);
+      for (const state of Object.keys(a.nodes) as State[]) {
+        const same = nodeSignature(a.nodes[state], null, null) === nodeSignature(b.nodes[state], null, null);
+        // Equal signatures must mean equal drawing: the views agree on every drawn field.
+        if (same) {
+          expect(b.nodes[state].visits).toEqual(a.nodes[state].visits);
+          expect(b.nodes[state].occupants).toEqual(a.nodes[state].occupants);
+          expect(b.nodes[state].tone).toBe(a.nodes[state].tone);
+          expect(b.nodes[state].badges).toEqual(a.nodes[state].badges);
+          unchanged += 1;
+        } else changed += 1;
+      }
+    }
+    // One event touches one or two of the 14 nodes, so most nodes keep their object between ticks.
+    expect(unchanged).toBeGreaterThan(changed * 5);
+  });
+
+  it('changes when a ring or a pop is owed, and when an edge gains a variant or a dot', () => {
+    const view = at(stream.events[stream.events.length - 1]!.seq).nodes.PLANNING;
+    expect(nodeSignature(view, 'k1', null)).not.toBe(nodeSignature(view, null, null));
+    expect(nodeSignature(view, null, 'p1')).not.toBe(nodeSignature(view, null, null));
+    expect(edgeSignature(undefined, null, null)).not.toBe(edgeSignature(undefined, 'run:5', null));
+    const traversed = [...at(stream.events[stream.events.length - 1]!.seq).traversed.values()][0]!;
+    expect(edgeSignature(traversed, null, null)).not.toBe(edgeSignature({ ...traversed, hardened: !traversed.hardened }, null, null));
+    expect(edgeSignature(traversed, null, null)).not.toBe(edgeSignature({ ...traversed, currentBaseline: !traversed.currentBaseline }, null, null));
   });
 });

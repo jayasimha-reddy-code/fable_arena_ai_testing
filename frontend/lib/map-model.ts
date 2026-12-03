@@ -232,6 +232,40 @@ export function deriveMap({ streams, revealed, scenarioId, solo, stepFrom }: Map
   return { nodes, traversed, positions };
 }
 
+/* ------------------------------------------------------------------ change signatures */
+
+/**
+ * A string that is equal exactly when two views of one node draw the same thing. The map reuses
+ * the previous node object when the signature is unchanged, so xyflow skips the node entirely:
+ * of the 14 nodes, only the one or two an event touched are re-rendered per frame.
+ */
+export function nodeSignature(view: NodeView, ring: string | null, pop: string | null): string {
+  const badges = view.badges.map((b) => `${b.property}${b.verdict[0]}${b.attempted ? '!' : ''}`).join(',');
+  return [
+    view.visits.baseline,
+    view.visits.hardened,
+    view.occupants.join('+'),
+    view.visited ? 1 : 0,
+    view.tone ?? '-',
+    view.struck ?? '-',
+    badges,
+    ring ?? '-',
+    pop ?? '-',
+  ].join('|');
+}
+
+export function edgeSignature(view: EdgeView | undefined, dotBaseline: string | null, dotHardened: string | null): string {
+  if (!view) return `-|${dotBaseline ?? '-'}|${dotHardened ?? '-'}`;
+  return [
+    view.baseline ? 1 : 0,
+    view.hardened ? 1 : 0,
+    view.currentBaseline ? 1 : 0,
+    view.currentHardened ? 1 : 0,
+    dotBaseline ?? '-',
+    dotHardened ?? '-',
+  ].join('|');
+}
+
 /* ------------------------------------------------------------------ one-shot effects */
 
 export interface Strike {

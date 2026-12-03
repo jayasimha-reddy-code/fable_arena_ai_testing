@@ -58,7 +58,7 @@ function RecentRuns({ launches }: { launches: Launch[] }) {
               <Link
                 href={arenaHref(launch)}
                 transitionTypes={['launch']}
-                className="type-micro text-ink-secondary hover:bg-slate-2 hover:text-ink-primary flex min-h-8 items-center truncate rounded-sm px-1 transition-colors duration-[140ms] ease-[var(--ease-snap)] pointer-coarse:min-h-11"
+                className="type-micro text-ink-secondary hover-surface flex min-h-8 items-center truncate rounded-sm px-1 pointer-coarse:min-h-11"
               >
                 seed {primary.seed} · {partner ? 'paired' : primary.variant} · {primary.mode} · {scores}
               </Link>

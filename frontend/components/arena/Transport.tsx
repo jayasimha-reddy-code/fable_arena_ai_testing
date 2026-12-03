@@ -12,7 +12,7 @@ import { SPEEDS, speedLabel, type Speed } from '@/lib/playhead';
 import { useArena } from './ArenaContext';
 
 const KEY =
-  'bg-slate-2 text-ink-primary border-control-edge shadow-etched hover:bg-slate-3 grid size-9 shrink-0 place-items-center rounded-sm border transition-[transform,background-color] duration-[90ms] ease-[var(--ease-snap)] active:scale-[0.97] disabled:opacity-60 pointer-coarse:size-11';
+  'bg-slate-2 text-ink-primary border-control-edge shadow-etched hover-surface [--hover-bg:var(--slate-3)] grid size-9 shrink-0 place-items-center rounded-sm border transition-transform duration-[90ms] ease-[var(--ease-snap)] active:scale-[0.97] disabled:opacity-60 pointer-coarse:size-11';
 
 const SPEED_OPTIONS = SPEEDS.map((speed) => ({
   value: speed,

@@ -134,7 +134,9 @@ export function FailureMapSlot() {
     <section
       aria-label="Failure Map"
       data-slot="failure-map"
-      className="bg-obsidian-0 border-hairline sticky top-[92px] z-10 flex h-[42svh] min-h-[240px] flex-col border-b md:static md:z-auto md:h-auto md:min-h-0 md:border-b-0"
+      // Its own layer and size-contained: at sm the page scrolls under this sticky map to follow the
+      // ledger, and sharing a layer with that scroll re-rasterised the map on every tick.
+      className="bg-obsidian-0 border-hairline contain-strict will-change-transform sticky top-[92px] z-10 flex h-[42svh] min-h-[240px] flex-col border-b md:static md:z-auto md:h-auto md:min-h-0 md:border-b-0"
     >
       <ReactFlowProvider>
         <div className="z-10 flex items-center justify-between gap-2 p-2">

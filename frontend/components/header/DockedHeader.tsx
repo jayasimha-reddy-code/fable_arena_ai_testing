@@ -28,7 +28,7 @@ export function RouteNav({ className = '', onNavigate }: { className?: string; o
                 href={route.href}
                 aria-current={current ? 'page' : undefined}
                 onClick={onNavigate}
-                className={`hover:bg-slate-2 hover:text-ink-primary inline-flex h-8 items-center rounded-sm px-2 text-sm transition-colors duration-[140ms] ease-[var(--ease-snap)] pointer-coarse:min-h-11 ${
+                className={`hover-surface inline-flex h-8 items-center rounded-sm px-2 text-sm pointer-coarse:min-h-11 ${
                   current ? 'bg-slate-2 text-ink-primary' : 'text-ink-secondary'
                 }`}
               >

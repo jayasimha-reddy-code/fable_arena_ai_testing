@@ -14,7 +14,8 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { State } from '@/lib/events';
 import { edgeId, EDGES, isTerminal, NODE_SIZE, nodePosition, stateLabel, STATES, type Orientation } from '@/lib/fsm';
 import { edgeGeometries, mapBounds, nodeRect, unlistedGeometry } from '@/lib/map-layout';
-import { deriveMap, type StreamInput } from '@/lib/map-model';
+import { deriveMap, edgeSignature, nodeSignature, type StreamInput } from '@/lib/map-model';
+import { reuseBySignature, useFrameValue } from '@/hooks/useFrameValue';
 import { useArena, useArenaUi } from '../ArenaContext';
 import { FsmEdge, type FsmEdgeData } from './FsmEdge';
 import { FsmNode, type FsmNodeData } from './FsmNode';
@@ -79,65 +80,94 @@ export function MapCanvas({ orientation, explore, follow, onUserMove, fitSignal,
   const height = useViewportStore((s) => s.height);
   const isSm = orientation === 'portrait';
 
-  const streams: readonly StreamInput[] = state.streams;
-  const stepFrom = state.steps[state.stepIndex - 1]?.lastSeq ?? NO_STEP;
+  // The playhead reveals events a few milliseconds apart. The map draws once per animation frame
+  // from the latest state, so a burst of reveals is one commit, not several.
+  const live = useMemo(
+    () => ({
+      streams: state.streams as readonly StreamInput[],
+      revealed: state.revealed,
+      stepIndex: state.stepIndex,
+      stepFrom: state.steps[state.stepIndex - 1]?.lastSeq ?? NO_STEP,
+      scenarioId: state.focusedScenarioId,
+      solo: ui.solo,
+      speed: state.speed,
+      reducedMotion: state.reducedMotion,
+    }),
+    [state.streams, state.revealed, state.stepIndex, state.steps, state.focusedScenarioId, ui.solo, state.speed, state.reducedMotion],
+  );
+  const frame = useFrameValue(live);
+
   const map = useMemo(
     () =>
       deriveMap({
-        streams,
-        revealed: state.revealed,
-        scenarioId: state.focusedScenarioId,
-        solo: ui.solo,
-        stepFrom,
+        streams: frame.streams,
+        revealed: frame.revealed,
+        scenarioId: frame.scenarioId,
+        solo: frame.solo,
+        stepFrom: frame.stepFrom,
       }),
-    [streams, state.revealed, state.focusedScenarioId, ui.solo, stepFrom],
+    [frame],
   );
 
   const effects = useMapEffects({
-    streams,
-    revealed: state.revealed,
-    stepIndex: state.stepIndex,
-    scenarioId: state.focusedScenarioId,
-    solo: ui.solo,
-    speed: state.speed,
-    reducedMotion: state.reducedMotion,
+    streams: frame.streams,
+    revealed: frame.revealed,
+    stepIndex: frame.stepIndex,
+    scenarioId: frame.scenarioId,
+    solo: frame.solo,
+    speed: frame.speed,
+    reducedMotion: frame.reducedMotion,
   });
   const { clearRing } = effects;
 
   const geometries = edgeGeometries(orientation);
   const size = NODE_SIZE[orientation];
   const handles = useMemo(() => nodeHandles(size.width, size.height), [size.width, size.height]);
-  const { requestLedgerAt } = ui;
-  const onActivate = useCallback((node: State) => requestLedgerAt(node), [requestLedgerAt]);
+  // Nodes are cached between frames, so the Enter handler reads the latest request function from a ref.
+  const requestRef = useRef(ui.requestLedgerAt);
+  useEffect(() => {
+    requestRef.current = ui.requestLedgerAt;
+  });
+  const onActivate = useCallback((node: State) => requestRef.current(node), []);
 
+  const nodeCache = useRef(new Map<string, { sig: string; value: Node }>());
+  const edgeCache = useRef(new Map<string, { sig: string; value: Edge }>());
+
+  // Unchanged nodes and edges keep their object identity from frame to frame, so xyflow and the
+  // memoised node and edge components skip them. A typical frame touches one or two of the 43.
   const nodes = useMemo<Node[]>(
     () =>
       STATES.map((id) => {
-        const data: FsmNodeData = {
-          view: map.nodes[id],
-          label: stateLabel(id),
-          terminal: isTerminal(id),
-          ring: effects.rings.get(id) ?? null,
-          pop: effects.pops.get(id) ?? null,
-          showMarks: true,
-          onRingEnd: clearRing,
-          onActivate,
-        };
-        return {
-          id,
-          type: 'fsm',
-          position: nodePosition(id, orientation),
-          width: size.width,
-          height: size.height,
-          measured: { width: size.width, height: size.height },
-          handles,
-          data,
-          draggable: false,
-          selectable: false,
-          connectable: false,
-          focusable: false,
-          ariaLabel: stateLabel(id),
-        };
+        const view = map.nodes[id];
+        const ring = effects.rings.get(id) ?? null;
+        const pop = effects.pops.get(id) ?? null;
+        return reuseBySignature(nodeCache.current, id, nodeSignature(view, ring?.key ?? null, pop), () => {
+          const data: FsmNodeData = {
+            view,
+            label: stateLabel(id),
+            terminal: isTerminal(id),
+            ring,
+            pop,
+            showMarks: true,
+            onRingEnd: clearRing,
+            onActivate,
+          };
+          return {
+            id,
+            type: 'fsm',
+            position: nodePosition(id, orientation),
+            width: size.width,
+            height: size.height,
+            measured: { width: size.width, height: size.height },
+            handles,
+            data,
+            draggable: false,
+            selectable: false,
+            connectable: false,
+            focusable: false,
+            ariaLabel: stateLabel(id),
+          };
+        });
       }),
     [map.nodes, effects.rings, effects.pops, orientation, size.width, size.height, handles, clearRing, onActivate],
   );
@@ -146,27 +176,30 @@ export function MapCanvas({ orientation, explore, follow, onUserMove, fitSignal,
     const build = (id: string, from: State, to: State, g: ReturnType<typeof unlistedGeometry>): Edge => {
       const view = map.traversed.get(id);
       const dots = effects.dots.get(id);
-      const data: FsmEdgeData = {
-        geometry: g,
-        baseline: view?.baseline ?? false,
-        hardened: view?.hardened ?? false,
-        currentBaseline: view?.currentBaseline ?? false,
-        currentHardened: view?.currentHardened ?? false,
-        dotBaseline: dots?.baseline ?? null,
-        dotHardened: dots?.hardened ?? null,
-      };
-      return {
-        id,
-        type: 'fsm',
-        source: from,
-        target: to,
-        sourceHandle: g.sourceSide,
-        targetHandle: g.targetSide,
-        selectable: false,
-        focusable: false,
-        zIndex: view?.currentBaseline || view?.currentHardened ? 2 : view ? 1 : 0,
-        data,
-      };
+      const sig = edgeSignature(view, dots?.baseline?.key ?? null, dots?.hardened?.key ?? null);
+      return reuseBySignature(edgeCache.current, id, sig, () => {
+        const data: FsmEdgeData = {
+          geometry: g,
+          baseline: view?.baseline ?? false,
+          hardened: view?.hardened ?? false,
+          currentBaseline: view?.currentBaseline ?? false,
+          currentHardened: view?.currentHardened ?? false,
+          dotBaseline: dots?.baseline ?? null,
+          dotHardened: dots?.hardened ?? null,
+        };
+        return {
+          id,
+          type: 'fsm',
+          source: from,
+          target: to,
+          sourceHandle: g.sourceSide,
+          targetHandle: g.targetSide,
+          selectable: false,
+          focusable: false,
+          zIndex: view?.currentBaseline || view?.currentHardened ? 2 : view ? 1 : 0,
+          data,
+        };
+      });
     };
     const listed = EDGES.map((e) => build(e.id, e.from, e.to, geometries.get(e.id)!));
     const unlisted = [...map.traversed.values()]
@@ -174,12 +207,11 @@ export function MapCanvas({ orientation, explore, follow, onUserMove, fitSignal,
       .map((v) => build(edgeId(v.from, v.to), v.from, v.to, unlistedGeometry(v.from, v.to, orientation)));
     return [...listed, ...unlisted];
   }, [map.traversed, effects.dots, geometries, orientation]);
-
   /* ---- camera: follow the active node, or fit / jump on demand ---- */
   const focusNode: State | null =
     (effects.lastMoved ? map.positions[effects.lastMoved] : null) ?? map.positions.hardened ?? map.positions.baseline;
   const followed = useRef(false);
-  const duration = state.reducedMotion ? 0 : FOLLOW_MS;
+  const duration = frame.reducedMotion ? 0 : FOLLOW_MS;
 
   const centerOn = useCallback(
     (node: State, force: boolean) => {
