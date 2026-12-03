@@ -9,6 +9,8 @@ import { useArena } from './ArenaContext';
 
 type Band = Scenario['band'];
 
+const SPRING_LAYOUT = { type: 'spring', stiffness: 520, damping: 44, mass: 1 } as const;
+
 const BANDS: readonly { band: Band; short: string }[] = [
   { band: 'budget_collisions', short: 'BUD' },
   { band: 'tool_failures', short: 'TOOL' },
@@ -124,7 +126,13 @@ export function ScenarioRail() {
                         className="bg-ink-primary absolute inset-y-0 left-0 w-0.5"
                       />
                     )}
-                    <span className="type-micro lg:text-[12px]">{scenario.scenario_id}</span>
+                    {selected ? (
+                      <m.span layoutId="scenario-id" transition={SPRING_LAYOUT} className="type-micro lg:text-[12px]">
+                        {scenario.scenario_id}
+                      </m.span>
+                    ) : (
+                      <span className="type-micro lg:text-[12px]">{scenario.scenario_id}</span>
+                    )}
                     <span className="flex items-center gap-0.5 md:hidden lg:flex">
                       <VariantMark variant="baseline" outcome={strain?.baseline ?? null} />
                       <VariantMark variant="hardened" outcome={strain?.hardened ?? null} />

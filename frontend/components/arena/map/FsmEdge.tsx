@@ -2,7 +2,7 @@
 
 import type { Edge, EdgeProps } from '@xyflow/react';
 import { animate } from 'motion/mini';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { samplePolyline, type EdgeGeometry } from '@/lib/map-layout';
 
 export interface Dot {
@@ -24,7 +24,29 @@ export interface FsmEdgeData extends Record<string, unknown> {
 export type FsmEdgeType = Edge<FsmEdgeData, 'fsm'>;
 
 const DOT_RADIUS = 3;
-const TRAVEL_POINTS = 8;
+/** Eight intervals, so nine points along the route. */
+const TRAVEL_INTERVALS = 8;
+
+/**
+ * Nine points along the edge's own path, read with getPointAtLength. The geometry is committed
+ * data, so where an engine cannot measure a detached path the same points come from the polyline.
+ */
+function sampleRoute(d: string, points: EdgeGeometry['points']): { x: number; y: number }[] {
+  try {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    const total = path.getTotalLength();
+    if (total > 0) {
+      return Array.from({ length: TRAVEL_INTERVALS + 1 }, (_, i) => {
+        const p = path.getPointAtLength((total * i) / TRAVEL_INTERVALS);
+        return { x: p.x, y: p.y };
+      });
+    }
+  } catch {
+    // Fall through to the polyline.
+  }
+  return samplePolyline(points, TRAVEL_INTERVALS);
+}
 
 /**
  * The signal dot: a 6px circle in the variant's colour with a 1px obsidian outline, no glow. It
@@ -32,22 +54,25 @@ const TRAVEL_POINTS = 8;
  * pans and zooms with the map. One run per transition; a new key cancels the old run.
  */
 function EdgeDot({
+  d,
   points,
   dot,
   className,
 }: {
+  d: string;
   points: EdgeGeometry['points'];
   dot: Dot | null;
   className: string;
 }) {
   const ref = useRef<SVGGElement>(null);
-  const samples = useMemo(() => samplePolyline(points, TRAVEL_POINTS), [points]);
   const key = dot?.key ?? null;
   const ms = dot?.ms ?? 0;
 
   useEffect(() => {
     const el = ref.current;
     if (!el || key === null) return;
+    // Measured once per transition, when the dot starts, not on every render of the edge.
+    const samples = sampleRoute(d, points);
     const controls = animate(
       el,
       {
@@ -57,7 +82,7 @@ function EdgeDot({
       { duration: ms / 1000, ease: 'linear' },
     );
     return () => controls.cancel();
-  }, [key, ms, samples]);
+  }, [key, ms, d, points]);
 
   if (key === null) return null;
   return (
@@ -128,8 +153,8 @@ function FsmEdgeImpl({ data }: EdgeProps<FsmEdgeType>) {
           data-current={currentHardened}
         />
       )}
-      <EdgeDot points={g.baseline.points} dot={dotBaseline} className="fill-fault-crimson" />
-      <EdgeDot points={g.hardened.points} dot={dotHardened} className="fill-recovery-emerald" />
+      <EdgeDot d={g.baseline.d} points={g.baseline.points} dot={dotBaseline} className="fill-fault-crimson" />
+      <EdgeDot d={g.hardened.d} points={g.hardened.points} dot={dotHardened} className="fill-recovery-emerald" />
     </g>
   );
 }

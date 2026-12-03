@@ -13,7 +13,7 @@ import { useIsMd } from '@/hooks/useMediaQuery';
 import { useSuite } from '@/hooks/useSuite';
 import { buildLedger, latestRowAt, type Ledger } from '@/lib/ledger-model';
 import type { Solo } from '@/lib/map-model';
-import { useArena, useArenaUi, type LedgerRequest } from '../ArenaContext';
+import { useArena, useArenaUi, type LedgerRequest } from './ArenaContext';
 import { GroupHeader, LedgerRowView } from './LedgerItems';
 
 const GROUP_HEIGHT = 36;

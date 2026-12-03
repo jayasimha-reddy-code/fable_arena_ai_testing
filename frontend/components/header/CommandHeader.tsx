@@ -142,17 +142,7 @@ export function CommandHeader() {
                   onClick={() => void launch({})}
                   className="btn btn-primary btn-lg min-w-[19rem] justify-center"
                 >
-                  {status === 'starting' ? (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="border-obsidian-0 size-3 rounded-full border-2 border-t-transparent motion-safe:animate-spin"
-                      />
-                      Starting…
-                    </>
-                  ) : (
-                    label
-                  )}
+                  {status === 'starting' ? 'Starting…' : label}
                 </button>
                 <Link href="/designer" className="btn btn-secondary btn-lg justify-center">
                   Design a run

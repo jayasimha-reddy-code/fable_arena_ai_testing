@@ -109,7 +109,7 @@ function Legend() {
  * render on an xyflow canvas, and the agents' positions, traversed edges, rings and dots are pure
  * functions of the event buffers and the playhead.
  */
-export function FailureMapSlot() {
+export function FailureMap() {
   const { state } = useArena();
   const ui = useArenaUi();
   const isMd = useIsMd();

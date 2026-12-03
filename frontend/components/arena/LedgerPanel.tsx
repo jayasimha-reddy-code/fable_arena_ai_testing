@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { Message } from '@/components/ui/Message';
 import { Segmented } from '@/components/ui/Segmented';
 import type { PanelTab } from '@/hooks/useArenaUrl';
 import { useArena, useArenaUi } from './ArenaContext';
-import { EventLedger } from './ledger/EventLedger';
+import { EventLedger } from './EventLedger';
+import { FaultInjectorTab } from './FaultInjectorTab';
 
 const TABS = [
   { value: 'ledger', label: 'Ledger' },
@@ -96,15 +96,7 @@ export function LedgerPanel() {
           <EventLedger />
         </section>
       ) : (
-        <section id="ledger" tabIndex={-1} className="flex flex-col gap-3 p-3">
-          <p className="type-body-prose text-ink-secondary">
-            The fault injector configures the next run; the API cannot change a run that has
-            already started. Faults are set through mutation operators and the chaos rate.
-          </p>
-          <Link href="/designer" className="btn btn-secondary self-start">
-            Open the Designer
-          </Link>
-        </section>
+        <FaultInjectorTab />
       )}
     </aside>
   );

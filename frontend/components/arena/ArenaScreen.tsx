@@ -11,10 +11,10 @@ import { StressLatticeSlot } from '@/components/header/StressLattice';
 import { SPEEDS } from '@/lib/playhead';
 import { ArenaFrame } from './ArenaFrame';
 import { ArenaProviders, useArena, useArenaUi, type ArenaUi, type LedgerRequest } from './ArenaContext';
-import { FailureMapSlot } from './FailureMapSlot';
+import { FailureMap } from './FailureMap';
 import { LedgerPanel } from './LedgerPanel';
 import { ScenarioRail } from './ScenarioRail';
-import { TrackSlot } from './TrackSlot';
+import { TimelineTrack } from './TimelineTrack';
 
 const URL_SYNC_MS = 400;
 
@@ -180,7 +180,7 @@ function ArenaBody() {
       </>
     );
   }
-  return <ArenaFrame header={header} rail={<ScenarioRail />} map={<FailureMapSlot />} panel={<LedgerPanel />} track={<TrackSlot />} />;
+  return <ArenaFrame header={header} rail={<ScenarioRail />} map={<FailureMap />} panel={<LedgerPanel />} track={<TimelineTrack />} />;
 }
 
 interface ArenaScreenProps {

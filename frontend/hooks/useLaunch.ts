@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import type { StartRunRequest, StartRunResponse } from '@/lib/api-types';
+import type { MutationGenerateResponse, StartRunRequest, StartRunResponse } from '@/lib/api-types';
 import { startRun } from '@/lib/api';
 import { FableApiError } from '@/lib/errors';
 import { entriesFromStart, recordRuns } from '@/lib/history';
@@ -26,12 +26,18 @@ export function useLaunch() {
   const [error, setError] = useState<FableApiError | null>(null);
 
   const launch = useCallback(
-    async (request: StartRunRequest = {}) => {
+    async (request: StartRunRequest = {}, generateResponse?: MutationGenerateResponse) => {
       setStatus('starting');
       setError(null);
       try {
         const response = await startRun(request);
-        recordRuns(entriesFromStart(request, response));
+        // The Designer's preview is stored with the runs, so the Diff Theater and the P6 chip can
+        // show the applied flags without asking the generator again.
+        recordRuns(
+          entriesFromStart(request, response).map((entry) =>
+            generateResponse ? { ...entry, generate_response: generateResponse } : entry,
+          ),
+        );
         router.push(arenaUrl(response), { transitionTypes: ['launch'] });
       } catch (caught) {
         setError(caught instanceof FableApiError ? caught : new FableApiError('unexpected', String(caught)));

@@ -332,6 +332,95 @@
     border-radius: var(--radius-xs);
   }
 
+  .type-body {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .type-metric {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+  }
+
+  /* Number input: 36px (44px on coarse pointers), 16px on sm so iOS does not zoom on focus. */
+  .input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--control-edge);
+    border-radius: var(--radius-sm);
+    background: var(--slate-2);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-size: 16px;
+    line-height: 20px;
+  }
+  @media (min-width: 48rem) {
+    .input {
+      font-size: 13px;
+    }
+  }
+  @media (pointer: coarse) {
+    .input {
+      height: 44px;
+    }
+  }
+  .input:focus-visible {
+    border-color: var(--ink-primary);
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--fault-crimson);
+  }
+  .input:disabled {
+    background: var(--obsidian-1);
+    color: var(--ink-tertiary);
+  }
+
+  /* Range: a 4px hairline-strong track in a 24px hit area, a 16px ink-primary thumb. */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    background: transparent;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hairline-strong);
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink-primary);
+  }
+  .range::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--hairline-strong);
+  }
+  .range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink-primary);
+  }
+  @media (pointer: coarse) {
+    .range {
+      height: 44px;
+    }
+  }
+
   /* Skip link: first focusable element in the arena, layer 50. */
   .skip-link {
     position: absolute;
