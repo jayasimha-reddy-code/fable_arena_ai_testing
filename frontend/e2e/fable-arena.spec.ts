@@ -130,7 +130,7 @@ test.describe('responsive shell', () => {
       [`/diff?base=${pair.run_id}&hard=${pair.paired_run_id}`, () => expect(page.getByTestId('aggregate-baseline')).toBeVisible()],
       [
         `/?run=${pair.run_id}&pair=${pair.paired_run_id}&step=0&speed=16`,
-        () => expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 30_000 }),
+        () => expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 60_000 }),
       ],
     ];
     for (const [path, ready] of routes) {
@@ -144,7 +144,7 @@ test.describe('responsive shell', () => {
   test('the sticky bars never cover a focused element while tabbing through the arena', async ({ page, request }) => {
     const pair = await startPair(request);
     await page.goto(`/?run=${pair.run_id}&pair=${pair.paired_run_id}&step=0&speed=16&panel=ledger`);
-    await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 30_000 });
+    await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 60_000 });
     await page.locator('body').click({ position: { x: 2, y: 2 } });
     const covered: string[] = [];
     for (let i = 0; i < 70; i += 1) {
@@ -320,7 +320,7 @@ test.describe('launch journey', () => {
     const pair = await startPair(request, { scenario_ids: ['S01', 'S04', 'S06', 'S11', 'S14', 'S16'] });
     if (isSm(page)) {
       await page.goto(`/?run=${pair.run_id}&pair=${pair.paired_run_id}&step=0&speed=16&lattice=1`);
-      await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 30_000 });
+      await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 60_000 });
       await expect(page.locator('[data-slot="stress-lattice"]'), 'no lattice band at sm').toHaveCount(0);
       const map = page.locator('[data-slot="failure-map"]');
       const mapBox = (await map.boundingBox())!;

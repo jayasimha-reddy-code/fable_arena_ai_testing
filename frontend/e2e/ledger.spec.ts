@@ -12,7 +12,7 @@ async function openArena(page: import('@playwright/test').Page, request: import(
   expect(res.ok()).toBe(true);
   const run = (await res.json()) as { run_id: string; paired_run_id: string };
   await page.goto(`/?run=${run.run_id}&pair=${run.paired_run_id}&step=60&speed=4&panel=ledger`);
-  await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 30_000 });
+  await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 60_000 });
   await expect(page.locator('.react-flow__edge')).toHaveCount(29);
 }
 

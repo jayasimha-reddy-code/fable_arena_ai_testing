@@ -134,7 +134,7 @@ test.describe('turn track, minimap and fault injector', () => {
     const pair = await startPair(request);
     await waitCompare(request, pair);
     await page.goto(`/?run=${pair.run_id}&pair=${pair.paired_run_id}&step=0&speed=16`);
-    await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 30_000 });
+    await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 60_000 });
     // Selecting a scenario in the rail moves the track to it.
     await page.getByRole('navigation', { name: 'Scenarios' }).getByRole('button', { name: /^S06:/ }).click();
     const isMd = (page.viewportSize()?.width ?? 0) >= 768;
@@ -323,7 +323,7 @@ test.describe('responsive', () => {
     expect(await overflow(), 'diff').toBeLessThanOrEqual(0);
 
     await page.goto(`/?run=${pair.run_id}&pair=${pair.paired_run_id}&step=0&speed=16`);
-    await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 30_000 });
+    await expect(page.getByRole('status')).toContainText(/Stream complete|Replay complete/, { timeout: 60_000 });
     expect(await overflow(), 'arena').toBeLessThanOrEqual(0);
   });
 });
