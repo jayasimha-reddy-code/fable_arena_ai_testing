@@ -232,8 +232,6 @@ export function deriveMap({ streams, revealed, scenarioId, solo, stepFrom }: Map
   return { nodes, traversed, positions };
 }
 
-/* ------------------------------------------------------------------ change signatures */
-
 /**
  * A string that is equal exactly when two views of one node draw the same thing. The map reuses
  * the previous node object when the signature is unchanged, so xyflow skips the node entirely:
@@ -266,7 +264,7 @@ export function edgeSignature(view: EdgeView | undefined, dotBaseline: string | 
   ].join('|');
 }
 
-/* ------------------------------------------------------------------ one-shot effects */
+// One-shot effects
 
 export interface Strike {
   key: string;

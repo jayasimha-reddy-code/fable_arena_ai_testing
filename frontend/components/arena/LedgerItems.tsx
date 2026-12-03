@@ -6,8 +6,6 @@ import { inspectorFields, summarize, type Field, type LedgerGroup, type LedgerRo
 import { VERDICT_GLYPH } from '@/lib/ledger';
 import type { Variant } from '@/lib/map-model';
 
-/* ------------------------------------------------------------------ small parts */
-
 const OUTCOME: Record<Outcome, { glyph: string; text: string; tone: string }> = {
   success: { glyph: '\u2713', text: 'succeeded', tone: 'text-recovery-emerald' },
   failure: { glyph: '\u2715', text: 'failed', tone: 'text-fault-crimson-ink' },
@@ -49,8 +47,6 @@ function VerdictBadge({ row }: { row: LedgerRow }) {
   );
 }
 
-/* ------------------------------------------------------------------ group header */
-
 export function GroupHeader({ group, showVariants }: { group: LedgerGroup; showVariants: boolean }) {
   return (
     <h3 className="bg-obsidian-1 border-hairline flex h-9 items-center gap-2 border-b px-3">
@@ -75,8 +71,6 @@ export function GroupHeader({ group, showVariants }: { group: LedgerGroup; showV
     </h3>
   );
 }
-
-/* ------------------------------------------------------------------ inspector */
 
 const FIELD_TONE = {
   amber: 'text-fault-amber',
@@ -160,8 +154,6 @@ function Inspector({ id, row, currency, instant }: InspectorProps) {
     </m.div>
   );
 }
-
-/* ------------------------------------------------------------------ row */
 
 interface RowProps {
   row: LedgerRow;

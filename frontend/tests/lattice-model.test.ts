@@ -79,7 +79,7 @@ const suite: Scenario[] = Object.entries(SCHEDULE).map(([id, [faults, injections
 
 const grid = buildLatticeGrid(suite);
 
-/* ---- synthetic events, minimal but typed by `type` ---- */
+// Synthetic events, minimal but typed by `type`
 let seq = 0;
 const base = (runId: string, scenarioId: string) => ({ seq: ++seq, run_id: runId, scenario_id: scenarioId, turn: 1 });
 const fault = (runId: string, scenarioId: string) =>

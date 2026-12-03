@@ -22,7 +22,7 @@ const real: StreamInput[] = fixture.runs.map((r) => ({
 const lastSeq = (streams: readonly StreamInput[]) =>
   Object.fromEntries(streams.map((s) => [s.runId, s.events[s.events.length - 1]!.seq]));
 
-/* ---------------------------------------------------------------- synthetic events */
+// Synthetic events
 
 let seq = 0;
 const base = (scenario = 'S01', turn: number | null = 1) => ({

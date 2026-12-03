@@ -31,8 +31,6 @@ const delta = (value: number): { glyph: string; word: string; tone: string } =>
       ? { glyph: '\u25bc', word: 'down', tone: 'text-fault-crimson-ink' }
       : { glyph: '\u00b7', word: 'unchanged', tone: 'text-ink-tertiary' };
 
-/* ------------------------------------------------------------------ verdict strip */
-
 function VerdictStrip({ report }: { report: DiffReport }) {
   const d = delta(report.delta_aggregate);
   return (
@@ -63,8 +61,6 @@ function VerdictStrip({ report }: { report: DiffReport }) {
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ reliability breakdown */
 
 const pct = (v: number): string => `${Math.min(100, Math.max(0, v * 100))}%`;
 
@@ -163,8 +159,6 @@ function ReliabilityBreakdown({ baseline, hardened }: BreakdownProps) {
   );
 }
 
-/* ------------------------------------------------------------------ run picker */
-
 function Picker({ launches }: { launches: Launch[] }) {
   const router = useRouter();
   const [base, setBase] = useState('');
@@ -215,8 +209,6 @@ function Picker({ launches }: { launches: Launch[] }) {
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ the theater */
 
 function CompareNotice({ compare }: { compare: CompareState }) {
   if (compare.status === 'waiting') {

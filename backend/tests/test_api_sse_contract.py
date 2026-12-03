@@ -163,7 +163,7 @@ def scores(events: list[TraceEvent]) -> dict[str, MultiObjectiveScore]:
     }
 
 
-# --------------------------------------------------------------------------- ordering
+# Ordering
 
 
 async def test_stream_is_gapless_typed_and_scenario_ordered(tmp_path: Path) -> None:
@@ -238,7 +238,7 @@ async def test_caught_up_reconnect_after_the_run_ends_closes_without_waiting(
     assert resumed == []
 
 
-# --------------------------------------------------------------------------- persistence
+# Persistence
 
 
 async def test_streamed_events_and_duckdb_rows_reconcile_one_to_one(tmp_path: Path) -> None:
@@ -345,7 +345,7 @@ async def test_ledger_file_stays_readable_by_duckdb_1_5_tooling(tmp_path: Path) 
     assert row[0]["storage_version"] == "v1.5.0+"
 
 
-# --------------------------------------------------------------------------- diff math
+# Diff math
 
 
 async def test_compare_report_is_exactly_the_streamed_score_arithmetic(tmp_path: Path) -> None:
@@ -414,7 +414,7 @@ async def test_every_attribution_is_a_real_check_and_guard_deltas_are_explained(
             assert diff["attribution"], diff
 
 
-# --------------------------------------------------------------------------- request contract
+# Request contract
 
 
 async def test_health_reports_degraded_when_the_ledger_is_unreachable(tmp_path: Path) -> None:

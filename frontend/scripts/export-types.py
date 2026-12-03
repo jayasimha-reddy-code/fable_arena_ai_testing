@@ -70,7 +70,7 @@ def event_models() -> list[type[BaseModel]]:
     return members
 
 
-# --------------------------------------------------------------------------- schema -> TS
+# Schema -> TS
 
 
 def ref_name(ref: str) -> str:
@@ -172,7 +172,7 @@ def build_schema() -> tuple[dict[str, Any], set[str], set[str], set[str]]:
     return defs, event_defs, api_defs, {m.__name__ for m in REQUEST_MODELS}
 
 
-# --------------------------------------------------------------------------- emitters
+# Emitters
 
 
 def emit_events(defs: dict[str, Any], names: set[str]) -> str:
@@ -235,7 +235,7 @@ def write_if_changed(path: Path, text: str) -> None:
     sys.stdout.write(f"wrote {path.relative_to(ROOT)}\n")
 
 
-# --------------------------------------------------------------------------- fixture
+# Fixture
 
 
 def record_fixture(path: Path) -> None:

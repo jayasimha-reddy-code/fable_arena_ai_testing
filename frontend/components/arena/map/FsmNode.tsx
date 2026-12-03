@@ -55,19 +55,22 @@ function describe(view: NodeView, label: string): string {
 function FsmNodeImpl({ data }: NodeProps<FsmNodeType>) {
   const { view, label, terminal, ring, pop, showMarks, onRingEnd, onActivate } = data;
   const bodyRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<Animation | null>(null);
   const visits = view.visits.baseline + view.visits.hardened;
 
-  // The activation pop: scale 1 -> 1.04 -> 1 over 180ms. A new arrival restarts it from the
-  // current transform, so it never queues.
+  // The activation pop: scale 1 -> 1.04 -> 1 over 180ms. A new arrival starts from wherever the
+  // running pop is, so a rapid re-arrival retargets instead of snapping back to scale(1).
   useEffect(() => {
     const el = bodyRef.current;
     if (!el || pop === null) return;
-    const animation = el.animate(
-      [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+    const from = popRef.current?.playState === 'running' ? getComputedStyle(el).transform : 'none';
+    popRef.current?.cancel();
+    popRef.current = el.animate(
+      [{ transform: from }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
       { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     );
-    return () => animation.cancel();
   }, [pop]);
+  useEffect(() => () => popRef.current?.cancel(), []);
 
   return (
     <>

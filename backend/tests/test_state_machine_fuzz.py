@@ -112,7 +112,7 @@ class HardenedAgentUnderFire(RuleBasedStateMachine):
         self.sandbox.scenario = self.scenario.model_copy(update={"faults": list(self.schedule)})
         self.stepper.advance()
 
-    # ---- one agent turn per rule
+    # One agent turn per rule
 
     @precondition(running)
     @rule()
@@ -158,7 +158,7 @@ class HardenedAgentUnderFire(RuleBasedStateMachine):
     def user_cancels(self) -> None:
         self._turn_with("cancellation")
 
-    # ---- after the run
+    # After the run
 
     @precondition(lambda self: self.stepper.done)
     @rule()
@@ -168,7 +168,7 @@ class HardenedAgentUnderFire(RuleBasedStateMachine):
             e.model_dump_json() for e in self.sandbox.events
         ]
 
-    # ---- invariants, checked after every step
+    # Invariants, checked after every step
 
     @invariant()
     def committed_world_is_valid(self) -> None:

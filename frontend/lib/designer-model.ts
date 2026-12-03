@@ -134,7 +134,7 @@ export function startRequest(
   };
 }
 
-/* ------------------------------------------------------------------ fault schedule overlay */
+// Fault schedule overlay
 
 export type Change = 'base' | 'added' | 'swapped' | 'amplified';
 
@@ -219,7 +219,7 @@ export function hasOverlay(view: ScheduleView): boolean {
   );
 }
 
-/* ------------------------------------------------------------------ operator parameters */
+// Operator parameters
 
 export const OP_NAMES: readonly OpName[] = [
   'tighten_budget',

@@ -159,7 +159,7 @@ void main() {
 }
 `;
 
-/* ---------------------------------------------------------------- palette from the CSS tokens */
+// Palette from the CSS tokens
 
 type RGB = [number, number, number];
 
@@ -196,7 +196,7 @@ function readPalette(): Palette {
   };
 }
 
-/* ---------------------------------------------------------------- GPU objects */
+// GPU objects
 
 function buildObjects(palette: Palette, live: Float32Array) {
   const uLive = { value: live };
@@ -256,8 +256,6 @@ function aimCamera(camera: Camera, yaw: number, pitch: number) {
   else camera.lookAt(cx, cy, 0);
   camera.updateMatrixWorld();
 }
-
-/* ---------------------------------------------------------------- the scene */
 
 export interface LatticeControls {
   /** Pointer offset from the lattice centre, -1..1 each way, or null to return to rest. */
@@ -500,8 +498,6 @@ function LatticeScene({ grid, state, playhead, palette, controls, active, chip, 
   );
 }
 
-/* ---------------------------------------------------------------- the host */
-
 interface StressLatticeCanvasProps {
   grid: LatticeGrid;
   state: LatticeState;
@@ -695,7 +691,7 @@ export default function StressLatticeCanvas({
           data-visible={shown !== null ? 'true' : 'false'}
           data-below={labelSlot?.row === 0 ? 'true' : 'false'}
           data-align={labelSlot?.col === 0 ? 'start' : labelSlot?.col === COLS - 1 ? 'end' : 'center'}
-          className="type-micro bg-slate-2 border-hairline-strong text-ink-primary absolute top-0 left-0 -translate-x-1/2 -translate-y-[calc(100%_+_10px)] rounded-xs border px-1.5 py-0.5 whitespace-nowrap opacity-0 transition-opacity duration-[105ms] ease-[var(--ease-exit)] data-[align=end]:-translate-x-[calc(100%_-_8px)] data-[align=start]:-translate-x-2 data-[below=true]:translate-y-[10px] data-[visible=true]:opacity-100 data-[visible=true]:duration-[140ms] data-[visible=true]:ease-[var(--ease-snap)]"
+          className="type-micro bg-slate-2 border-hairline-strong text-ink-primary absolute top-0 left-0 -translate-x-1/2 -translate-y-[calc(100%_+_10px)] rounded-xs border px-1.5 py-0.5 whitespace-nowrap opacity-0 transition-opacity duration-[105ms] ease-[var(--ease-snap)] data-[align=end]:-translate-x-[calc(100%_-_8px)] data-[align=start]:-translate-x-2 data-[below=true]:translate-y-[10px] data-[visible=true]:opacity-100 data-[visible=true]:duration-[140ms]"
         >
           {labelSlot ? chipLabel(labelSlot) : null}
         </span>

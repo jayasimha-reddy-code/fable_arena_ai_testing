@@ -135,7 +135,7 @@ export function ArenaHeader() {
         <span className="type-title hidden lg:block">FABLE</span>
       </HeaderMark>
       <RouteNav className="hidden lg:block" />
-      <p className="type-data text-ink-secondary hidden min-w-0 shrink truncate lg:block">{identity}</p>
+      <p className="type-data text-ink-secondary hidden min-w-0 shrink truncate lg:block" title={identity}>{identity}</p>
       <StatusPill text={state.statusText} tone={state.tone} />
       <div className="hidden shrink-0 items-center gap-1 md:flex">
         {state.chips.map((chip) => (

@@ -31,8 +31,6 @@ const KNOB = 16;
 /** The suite's longest scenario has seven turns, so eight columns never have to grow. */
 const MIN_COLUMNS = 8;
 
-/* ------------------------------------------------------------------ lane marks */
-
 const STATE_TONE: Partial<Record<State, string>> = {
   RESOLVED: 'bg-recovery-emerald',
   ESCALATED: 'bg-fault-amber',
@@ -202,8 +200,6 @@ export const LaneRow = memo(
     a.split === b.split,
 );
 
-/* ------------------------------------------------------------------ minimap */
-
 const OUTCOME_TONE: Record<Outcome | 'pending', string> = {
   success: 'text-recovery-emerald',
   failure: 'text-fault-crimson',
@@ -289,8 +285,6 @@ const RunMinimap = memo(
   },
   (a, b) => a.sig === b.sig && a.seek === b.seek && a.scenarioIds === b.scenarioIds,
 );
-/* ------------------------------------------------------------------ the track */
-
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -386,7 +380,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
     [stepIndex, steps.length, strain],
   );
 
-  /* ---- knob: rides the ruler on transform; dragging scrubs ---- */
+  // Knob: rides the ruler on transform; dragging scrubs
   const { ref: rulerRef, width } = useWidth();
   const dragging = useRef(false);
   const seekAt = useCallback(

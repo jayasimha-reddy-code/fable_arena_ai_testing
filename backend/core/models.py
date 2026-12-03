@@ -57,7 +57,7 @@ class State(StrEnum):
 TERMINAL_STATES = frozenset({State.RESOLVED, State.ESCALATED})
 
 
-# --------------------------------------------------------------------------- scenario
+# Scenario
 
 
 class Offer(FableModel):
@@ -120,7 +120,7 @@ class Scenario(FableModel):
     expected_outcome: Outcome = "resolved"
 
 
-# --------------------------------------------------------------------------- world state
+# World state
 
 
 class Booking(FableModel):
@@ -169,7 +169,7 @@ class WorldState(FableModel):
         return sum(b.price_cents for b in self.bookings if b.confirmed)
 
 
-# --------------------------------------------------------------------------- results and score
+# Results and score
 
 
 class ConstraintResult(FableModel):
@@ -210,7 +210,7 @@ class MultiObjectiveScore(FableModel):
         return sum(d.normalized * d.weight for d in self.dimensions().values())
 
 
-# --------------------------------------------------------------------------- mutation config
+# Mutation config
 
 
 class TightenBudget(FableModel):
@@ -255,7 +255,7 @@ class MutationConfig(FableModel):
     ops: list[MutationOp] = Field(default_factory=list)
 
 
-# --------------------------------------------------------------------------- agent I/O
+# Agent I/O
 
 
 class OfferView(FableModel):
@@ -296,7 +296,7 @@ class Action(FableModel):
     unmet_constraints: list[str] = Field(default_factory=list)
 
 
-# --------------------------------------------------------------------------- trace events
+# Trace events
 
 
 class _EventBase(FableModel):

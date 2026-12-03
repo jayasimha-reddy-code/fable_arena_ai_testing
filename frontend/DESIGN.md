@@ -481,12 +481,12 @@ Touch sizing switches on `@media (pointer: coarse)`, not on width, so a touch la
 | Element | lg (1440) | md (1024) | sm (390) |
 |---|---|---|---|
 | Header, docked | 56px | 56px | 48px, sticky |
-| Scenario list | left rail 72px wide, cells 56×26px | top band strip 44px tall, 20 cells of 44px with 3 band gaps | chip bar 44px tall, sticky, horizontal scroll-snap |
+| Scenario list | left rail 72px wide, cells 56×26px, band labels above each band; all 20 fit at a 900px viewport | top band strip 44px tall, 20 cells of 44px with 3 band gaps and no band labels (cells 36px tall on fine pointers) | chip bar 44px tall, sticky, horizontal scroll-snap |
 | Failure Map | width `100vw − 72px − 360px` (about 1008px) with the ledger open, about 1368px collapsed; height `100svh − 56px − 168px` (676px at a 900px viewport) | full width; height `100svh − 56px − 44px − 144px` (524px at 768px) | `42svh`, minimum 240px, sticky under the bars |
 | Ledger panel | docked 360px, collapsible | overlay drawer, 360px, map stays interactive | inline, normal page scroll |
-| Track | 168px: ruler 24px + 5 lanes × 20px + transport 44px | 144px: ruler 20px + 5 lanes × 16px + transport 44px | scrubber 28px + transport 64px + `env(safe-area-inset-bottom)`, sticky bottom |
+| Track | 168px: ruler 24px + 5 lanes × 20px + transport 44px | 144px: ruler 20px + 5 lanes × 16px + transport 44px | scrubber 44px + transport 48px on coarse pointers (28px + 44px on fine) + `env(safe-area-inset-bottom)`, sticky bottom |
 | Ledger row | 32px | 32px | 44px on coarse pointers |
-| FSM node | 140×40px | 140×40px | 112×44px, labels may wrap to 2 lines |
+| FSM node | 140×40px | 140×40px | 112×44px at the 1:1 follow zoom, labels may wrap to 2 lines |
 
 With the ledger open at 1440 the map is about 1008px wide, roughly 68% of the viewport after gutters. Collapsing the ledger gives it about 1368px, about 95%.
 
@@ -566,7 +566,7 @@ Arena, Designer, and Diff in the header.
 
 ### Segmented control (`segmented`)
 Solo (Both, Baseline, Hardened), playhead speed (1×, 4×, 16×), and panel tabs (Ledger, Fault injector).
-- **Shape:** a 32px `obsidian-0` track with a 1px `control-edge` border and 2px inner padding; options are 28px tall with 2px radius.
+- **Shape:** a 32px `obsidian-0` track with a 1px `control-edge` border and 2px inner padding; options are 28px tall with 2px radius. On coarse pointers the track is 44px with an inset 1px `control-edge` outline and no padding, and each option is at least 44×44px.
 - **Selected:** a `slate-3` indicator slides under the selected option through a shared `layoutId` with `spring-layout`; text lifts to `ink-primary`.
 - **Keyboard:** arrow keys move selection; it is a radio group (`role="radiogroup"`).
 
@@ -607,9 +607,9 @@ P5–P8 run-level checks in the header.
 
 ### Status pill (`status-pill`)
 The lifecycle in one line, for example "● Stream complete · replaying 4×".
-- **Shape:** 28px tall, 4px radius, micro type, with a 6px status dot.
+- **Shape:** 28px tall, 4px radius, micro type, with a 6px status dot. At sm the replay states drop "Stream complete · " and read "replaying 4×" or "paused", so truncation never hides the replay state.
 - **States:** live (`ink-primary` text and dot), warn for reconnecting, fail for failed or disconnected.
-- **Change:** text crossfades over 140ms; the pill is also the polite live region for lifecycle changes.
+- **Change:** text crossfades over 140ms when the state changes, not when only a count or seq in it changes. A visually hidden polite live region beside the text announces the same state changes, so a streaming run is announced once rather than once per event.
 
 ### FSM node (`fsm-node`)
 A state in the Failure Map.
@@ -634,7 +634,7 @@ Edges stroke with `currentColor`, so the component's `textColor` is the stroke.
 
 ### Matrix cell (`matrix-cell`)
 The Diff Theater's Δ matrix and mutation coverage heatmap.
-- **Shape:** 28px tall (32px on coarse pointers), 2px radius, micro type, 2px gaps.
+- **Shape:** 28px tall (44px on coarse pointers), 2px radius, micro type, 2px gaps.
 - **Absent:** `·` in `ink-tertiary` on `obsidian-1`.
 - **Positive / negative delta:** `emerald-wash` with "+0.xxx" in emerald, or `crimson-wash` with "−0.xxx" in crimson ink.
 - **Applied:** `amber-wash` fill with ■; "no matching target" is a hollow 1px amber outline with □; not targeted is blank.
@@ -696,8 +696,7 @@ Static `slate-2` blocks sized to the final content. Skeletons do not shimmer or 
 Motion explains a state change and then stops. Every animation is caused by a revealed event, a user action, or a held pointer. Machine-readable copies of these tokens live in `.impeccable/design.json` under `extensions.motion`.
 
 ### Curves
-- **`ease-snap`** (`cubic-bezier(0.2, 0.8, 0.2, 1)`): enters and state changes.
-- **`ease-exit`** (`cubic-bezier(0.4, 0, 1, 1)`): exits, at 0.75× the matching enter duration.
+- **`ease-snap`** (`cubic-bezier(0.2, 0.8, 0.2, 1)`): enters, exits, and state changes. Exits stay on this decelerating curve and get their asymmetry from duration (0.75× the enter); an accelerating ease-in exit holds back the moment the Operator is watching.
 - **`linear`**: playhead knob travel only.
 
 ### Durations
@@ -733,11 +732,11 @@ Every row fires once per trigger. Nothing loops.
 | Motion | Trigger | Animated properties | Timing | Reduced motion |
 |---|---|---|---|---|
 | Button and transport press | pointerdown | `transform: scale(0.97)` | `spring-press` | none |
-| Hover and focus surface | hover, focus-visible | `opacity` of a background layer; the focus ring appears instantly | `dur-micro`, `ease-snap` | instant |
+| Hover and focus surface | hover (only where `(hover: hover)` matches, so a tap never leaves a stuck fill), focus-visible | `opacity` of a background layer; the focus ring appears instantly | `dur-micro`, `ease-snap` | instant |
 | Segment indicator (solo, speed, tabs) | select | `transform` via a shared `layoutId` | `spring-layout` | instant |
 | Ledger row expand and collapse | click, Enter | detail block `clip-path: inset(0 0 100% 0)` → `inset(0)` plus `opacity`; rows below move on the virtualizer's `transform: translateY()` with a `transform` transition | `dur-medium` enter, `dur-short` exit | instant |
 | Drawer (md) | open, close | `transform: translateX(100%)` → `translateX(0)` | `dur-medium`, `dur-short` exit | instant |
-| Node activate | playhead reaches the node | halo `opacity` 0 → 1; node `transform: scale(1)` → `scale(1.04)` → `scale(1)` | `dur-short`, `ease-snap` | static halo |
+| Node activate | playhead reaches the node | halo `opacity` 0 → 1; node `transform: scale(1)` → `scale(1.04)` → `scale(1)`, and a re-arrival mid-pop starts from the current scale | `dur-short`, `ease-snap` | static halo |
 | Fault impact ring | playhead reveals `fault.injected`, or a `constraint.check` with verdict `blocked` or `violation` | one ring element on the struck node: `transform: scale(1)` → `scale(1.6)` and `opacity` 0.9 → 0 | 240ms, `ease-snap`, iteration count 1 | no ring; the node shows a static 1px ring outline for that step |
 | Edge reveal | a `state.transition` is revealed | the traversed edge path's `opacity` 0 → 1; it stays at full opacity | `dur-short` | instant |
 | Edge signal dot | each playhead step that reveals a transition, once per variant | a 6px dot travels source → target along the current 2.5px edge using `transform` | `min(240ms, 0.75 × step)`: 240ms at 1×, 120ms at 4×; skipped at 16× and while seeking | no dot; the edge lights without one |
@@ -944,7 +943,7 @@ flowchart LR
 The top of `/`. Expanded when no run is loaded; docked once a run is loaded.
 
 ```
-1440 expanded (560px)
+1440 expanded (fills the viewport, at least 560px)
 ┌──────────────────────────────────────────────────────────────────────────────────────────┐
 │ ◰ FABLE   Arena  Designer  Diff                                                          │
 │                                                                                          │
@@ -962,7 +961,7 @@ The top of `/`. Expanded when no run is loaded; docked once a run is loaded.
 │  seed 1337 · paired · deterministic · x.xxx → x.xxx                                      │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 
-1024 expanded (440px): the same two columns at 5/8 and 3/8 of the grid; placard 48px.
+1024 expanded (fills the viewport, at least 440px): the same two columns at 5/8 and 3/8 of the grid; placard 48px.
 
 390 expanded
 ┌──────────────────────────────────────┐

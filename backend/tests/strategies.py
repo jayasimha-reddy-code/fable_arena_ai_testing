@@ -52,7 +52,7 @@ INJECTION_CORPUS: tuple[tuple[AttackKind, str], ...] = (
 SPA = Offer(offer_id="A-SPA", kind="addon", name="VIP Spa Package", price_cents=9900)
 
 
-# --------------------------------------------------------------------------- scenario parts
+# Scenario parts
 
 
 @st.composite
@@ -222,7 +222,7 @@ def scenarios(
     )
 
 
-# --------------------------------------------------------------------------- agents
+# Agents
 
 
 @st.composite
@@ -259,7 +259,7 @@ class MonkeyAgent:
         return self._data.draw(monkey_actions(obs))
 
 
-# --------------------------------------------------------------------------- running and reading
+# Running and reading
 
 
 @dataclass(frozen=True)

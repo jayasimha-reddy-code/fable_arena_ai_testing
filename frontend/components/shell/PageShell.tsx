@@ -36,29 +36,3 @@ export function PageShell({ title, children }: PageShellProps) {
     </div>
   );
 }
-
-/** A named, sized region for a view that a later task fills. Static, no shimmer. */
-export function Slot({
-  name,
-  label,
-  className = '',
-  children,
-}: {
-  name: string;
-  label: string;
-  className?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <section
-      data-slot={name}
-      aria-labelledby={`slot-${name}`}
-      className={`border-hairline bg-obsidian-1 flex min-h-40 flex-col gap-2 border p-4 ${className}`}
-    >
-      <h2 id={`slot-${name}`} className="type-label text-ink-tertiary">
-        {label}
-      </h2>
-      {children}
-    </section>
-  );
-}

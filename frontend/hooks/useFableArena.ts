@@ -60,7 +60,7 @@ import { selectStrain, type AgentVariant, type ScenarioStrain } from '@/lib/stra
 import { usePrefersReducedMotion } from './useMediaQuery';
 import { useRunHistory } from './useRunHistory';
 
-/* ------------------------------------------------------------------ buffers (immutable) */
+// Buffers (immutable)
 
 export type HashState = 'pending' | 'ok' | 'mismatch' | 'unavailable';
 
@@ -138,8 +138,6 @@ export function streamsReducer(state: readonly StreamState[], action: StreamsAct
   }
 }
 
-/* ------------------------------------------------------------------ playhead */
-
 interface PlayheadState {
   step: number;
   /** Events of the current step already revealed. `Infinity` means all of them. */
@@ -191,7 +189,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
   const pending = useRef(new Map<string, TraceEvent[]>());
   const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /* ---- streams: one EventSource per run, batched into one immutable append per tick ---- */
+  // Streams: one EventSource per run, batched into one immutable append per tick
   useEffect(() => {
     dispatch({ type: 'reset', runIds });
     const map = streamRefs.current;
@@ -238,7 +236,6 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     };
   }, [runIds]);
 
-  /* ---- steps and playhead ---- */
   const steps = useMemo(
     () => buildSteps(streams.map((s) => ({ runId: s.runId, events: s.events }))),
     [streams],
@@ -380,7 +377,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
   const scenarioIds = runStarted?.scenario_ids ?? [];
   const focusedScenarioId = steps[stepIndex]?.scenarioId ?? scenarioIds[0] ?? null;
 
-  /* ---- P7: client-side SHA-256 of the control graph against run.finished.trace_hash ---- */
+  // P7: client-side SHA-256 of the control graph against run.finished.trace_hash
   const hashing = useRef(new Set<string>());
   useEffect(() => {
     for (const s of streams) {
@@ -397,7 +394,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     }
   }, [streams]);
 
-  /* ---- history: remember each finished run's hash so replays can be compared (P5) ---- */
+  // History: remember each finished run's hash so replays can be compared (P5)
   useEffect(() => {
     for (const s of streams) {
       const first = s.events[0];
@@ -424,7 +421,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     return p5Chip({ runs });
   }, [streams, history]);
 
-  /* ---- P6: stored MutationGenerateResponse, or an exact-match recovery from the API ---- */
+  // P6: stored MutationGenerateResponse, or an exact-match recovery from the API
   const [p6, setP6] = useState<P6Input>({ state: 'pending' });
   const mutation = runStarted?.mutation ?? null;
   const mutationKey = runStarted ? JSON.stringify([mutation, runStarted.scenario_ids]) : null;
@@ -476,7 +473,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mutationKey, runIds]);
 
-  /* ---- P8: /compare attribution, retried on every run.finished while the server says 409 ---- */
+  // P8: /compare attribution, retried on every run.finished while the server says 409
   const [p8, setP8] = useState<P8Input>({ state: 'waiting' });
   const [report, setReport] = useState<DiffReport | null>(null);
   const finishedCount = streams.filter((s) => s.finished).length;
@@ -540,7 +537,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     [p5Chips, p6, streams, p8],
   );
 
-  /* ---- notices from the error catalog ---- */
+  // Notices from the error catalog
   const notices = useMemo(() => {
     const out: Notice[] = [];
     for (const s of streams) {
@@ -585,7 +582,7 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     [streams, revealed, scenarioIds],
   );
 
-  /* ---- verify replay: new runs with identical parameters, compared when they finish ---- */
+  // Verify replay: new runs with identical parameters, compared when they finish
   const [verify, setVerify] = useState<VerifyState>({ status: 'idle' });
   const watchers = useRef<RunStream[]>([]);
   useEffect(() => {
@@ -643,7 +640,6 @@ export function useFableArena({ runId, pairId, initialStep, initialSpeed, initia
     receivingRef.current = receiving;
   }, [receiving]);
 
-  /* ---- actions ---- */
   const actions = useMemo(
     () => ({
       play: () =>

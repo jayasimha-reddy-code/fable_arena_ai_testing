@@ -61,8 +61,6 @@ const LIVE_REASON = 'Live LLM needs FABLE_LLM_MODEL on the server';
 const SAMPLING = (count: number): string =>
   `${count} operators applied to ${count} scenarios sampled from the pool.`;
 
-/* ------------------------------------------------------------------ layout */
-
 interface SectionProps {
   n: number;
   title: string;
@@ -107,8 +105,6 @@ function Section({ n, title, summary, open, onToggle, isMd, className = '', chil
   );
 }
 
-/* ------------------------------------------------------------------ picker */
-
 function ScenarioRow({
   scenario,
   checked,
@@ -143,7 +139,7 @@ function ScenarioRow({
           type="button"
           onClick={onFocus}
           aria-pressed={focused}
-          className="type-body text-ink-secondary hover:text-ink-primary min-w-0 flex-1 truncate text-left"
+          className="type-body text-ink-secondary hover:text-ink-primary min-w-0 flex-1 self-stretch truncate text-left"
         >
           {scenario.title}
         </button>
@@ -174,8 +170,6 @@ function PickerSkeleton({ count }: { count: number }) {
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ the designer */
 
 interface Edits {
   /** The preview this edit was made against; changing seed, count or targets drops the edit. */
@@ -247,7 +241,6 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
   const toggleSection = (n: number) => (value: boolean) => setOpen((o) => ({ ...o, [n]: value }));
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  /* ---- selection ---- */
   const setSelection = (ids: string[]) =>
     patch({ ids: ids.length === suiteIds.length ? null : ids });
   const toggleScenario = (id: string) =>
@@ -258,7 +251,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
     setSelection(suiteIds.filter((id) => (inBand.includes(id) ? !full : selected.includes(id))));
   };
 
-  /* ---- what a launch would send ---- */
+  // What a launch would send
   const previewShown = !edited && response !== null;
   const mutation = useMemo(
     () => (response ? editedMutation(response.config, ops) : null),
@@ -298,7 +291,6 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
   const skeletonCount = health.status === 'ready' ? health.data.scenario_count : 20;
   const currency = base?.currency ?? 'USD';
 
-  /* ---- panes ---- */
   const picker = (
     <Section
       n={1}
@@ -408,7 +400,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
         helper="The same seed gives the same trace."
       />
       <div className="flex flex-col gap-1">
-        <span className="type-body text-ink-primary" id="agent-label">Agent</span>
+        <span className="type-body text-ink-primary">Agent</span>
         <Segmented<Agent> label="Agent" value={config.agent} options={AGENT_OPTIONS} onChange={(agent) => patch({ agent })} />
       </div>
       <div className="flex flex-col gap-1">

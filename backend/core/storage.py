@@ -56,7 +56,7 @@ class RunRecord(BaseModel):
     error: str | None
 
 
-# --------------------------------------------------------------------------- trace hash
+# Trace hash
 
 
 def control_tuple(event: TraceEvent) -> list[Any]:
@@ -92,7 +92,7 @@ def trace_hash(events: Sequence[TraceEvent]) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-# --------------------------------------------------------------------------- store
+# Store
 
 
 class Store:
@@ -135,7 +135,7 @@ class Store:
             return int(self._query(f"SELECT count(*) FROM {table}")[0][0])
         return int(self._query(f"SELECT count(*) FROM {table} WHERE run_id = ?", [run_id])[0][0])
 
-    # ---- runs
+    # Runs
 
     def create_run(
         self,
@@ -247,7 +247,7 @@ class Store:
         )
         return [Scenario.model_validate_json(r[0]) for r in rows]
 
-    # ---- events
+    # Events
 
     def insert_event(self, event: TraceEvent) -> None:
         """Durably append one event plus its derived constraint/booking rows, atomically."""
@@ -397,7 +397,7 @@ class Store:
         return last if isinstance(last, RunFinished) else None
 
 
-# --------------------------------------------------------------------------- ledger
+# Ledger
 
 
 class TraceLedger:

@@ -22,8 +22,6 @@ export interface IntegrityChip {
 const GLYPH: Record<ChipTone, IntegrityChip['glyph']> = { pending: '', ok: '✓', warn: '!', fail: '✕' };
 const prefix = (hash: string | null): string => (hash ? hash.slice(0, 8) : '…');
 
-/* ---------------------------------------------------------------- P5 */
-
 export interface P5Input {
   /** One result per run, baseline first. */
   runs: { label: string; result: P5Result }[];
@@ -56,8 +54,6 @@ export function p5Chip({ runs }: P5Input): IntegrityChip {
   return { id: 'P5', tone, glyph: GLYPH[tone], value, summary, detail };
 }
 
-/* ---------------------------------------------------------------- P6 */
-
 export type P6Input =
   | { state: 'pending' }
   | { state: 'none' }
@@ -87,8 +83,6 @@ export function p6Chip(input: P6Input): IntegrityChip {
     }
   }
 }
-
-/* ---------------------------------------------------------------- P7 */
 
 export interface P7Stream {
   label: string;
@@ -123,8 +117,6 @@ export function p7Chip(streams: readonly P7Stream[]): IntegrityChip {
   }
   return chip('P7', 'pending', `counting ${streams.reduce((n, s) => n + s.events, 0)}`, 'Counting events and checking seq continuity.', detail);
 }
-
-/* ---------------------------------------------------------------- P8 */
 
 export type P8Input =
   | { state: 'na'; reason: string }

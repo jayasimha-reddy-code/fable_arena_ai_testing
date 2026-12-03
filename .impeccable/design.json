@@ -337,12 +337,7 @@
       {
         "name": "ease-snap",
         "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "Enters and state changes."
-      },
-      {
-        "name": "ease-exit",
-        "value": "cubic-bezier(0.4, 0, 1, 1)",
-        "purpose": "Exits, at 0.75x the enter duration."
+        "purpose": "Enters, exits and state changes. Exits run at 0.75x the enter duration on this curve; there is no ease-in exit curve."
       },
       {
         "name": "linear",

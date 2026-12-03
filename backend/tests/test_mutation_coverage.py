@@ -96,7 +96,7 @@ def turns(scenario_id: str, variant: AgentVariant) -> int:
     return plain_run(scenario_id, variant).world.turn
 
 
-# --------------------------------------------------------------------------- operator contract
+# Operator contract
 
 
 @settings(max_examples=300, deadline=None, suppress_health_check=[HealthCheck.too_slow])
@@ -124,7 +124,7 @@ def test_mutated_scenarios_survive_strict_revalidation(
     )
 
 
-# --------------------------------------------------------------------------- mutants are killed
+# Mutants are killed
 
 
 @MUTATION
@@ -205,7 +205,7 @@ def test_amplified_injection_is_an_equivalent_mutant_for_scripted_agents(scenari
     assert not killed(scenario_id, mutant)
 
 
-# --------------------------------------------------------------------------- generated configs
+# Generated configs
 
 
 @settings(max_examples=100, deadline=None)
@@ -222,7 +222,7 @@ def test_generated_config_covers_every_operator_family_before_repeating(
     assert len(config.scenario_ids or []) == min(count, len(SUITE))
 
 
-# --------------------------------------------------------------------------- coverage
+# Coverage
 
 
 SCENARIO_LISTS = st.lists(st.sampled_from(SUITE) | scenarios(), max_size=8)

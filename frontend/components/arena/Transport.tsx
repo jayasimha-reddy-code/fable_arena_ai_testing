@@ -49,7 +49,7 @@ export const Transport = memo(function Transport({ playing, speed, atBufferEdge,
     <div
       role="group"
       aria-label="Playhead transport"
-      className="bg-obsidian-1 flex h-11 shrink-0 items-center gap-1 px-3 py-1 md:h-11 pointer-coarse:h-14"
+      className="bg-obsidian-1 flex h-11 shrink-0 items-center gap-1 px-3 py-1 md:h-11 pointer-coarse:h-12 pointer-coarse:px-2"
     >
       <m.button type="button" className={KEY} aria-label="Start" disabled={empty} onClick={actions.seekHome} {...PRESS}>
         <IconStart />
@@ -71,7 +71,7 @@ export const Transport = memo(function Transport({ playing, speed, atBufferEdge,
       <m.button type="button" className={KEY} aria-label="Step forward" disabled={empty} onClick={() => actions.stepBy(1)} {...PRESS}>
         <IconStepForward />
       </m.button>
-      <span className="ml-1">
+      <span className="ml-1 pointer-coarse:ml-0">
         <Segmented<Speed>
           label="Playhead speed"
           value={speed}
@@ -112,7 +112,7 @@ export const Scrubber = memo(function Scrubber({ steps, stepIndex, streams, seek
   const text = step ? `${step.scenarioId} \u00b7 t${step.turn}` : 'No steps yet';
   const faults = useMemo(() => faultStepIndexes(steps, streams), [steps, streams]);
   return (
-    <div className="flex h-7 items-center gap-3 px-3">
+    <div className="flex h-7 items-center gap-3 px-3 pointer-coarse:h-11">
       <div className="relative flex min-w-0 flex-1 items-center">
         {last > 0 &&
           faults.map((index) => (
@@ -120,7 +120,7 @@ export const Scrubber = memo(function Scrubber({ steps, stepIndex, streams, seek
               key={index}
               aria-hidden="true"
               data-fault-mark={index}
-              className="bg-fault-amber pointer-events-none absolute top-0.5 size-1.5 -translate-x-1/2 rotate-45"
+              className="bg-fault-amber pointer-events-none absolute top-[calc(50%-10px)] size-1.5 -translate-x-1/2 rotate-45"
               style={{ left: `${(index / last) * 100}%` }}
             />
           ))}

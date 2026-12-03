@@ -48,7 +48,6 @@ export function useDiffRun(baseId: string | null, hardId: string | null) {
   const [tick, setTick] = useState(0);
   const pending = useRef(new Map<string, TraceEvent[]>());
 
-  /* ---- streams ---- */
   useEffect(() => {
     setStreams(ids.map(emptyStream));
     setCompare({ status: 'loading' });
@@ -101,7 +100,6 @@ export function useDiffRun(baseId: string | null, hardId: string | null) {
     };
   }, [ids]);
 
-  /* ---- compare ---- */
   const finishedCount = streams.filter((s) => s.finished).length;
   const retries = useRef(0);
   useEffect(() => {
@@ -133,7 +131,7 @@ export function useDiffRun(baseId: string | null, hardId: string | null) {
     // `finishedCount` and `tick` re-run the request on every run.finished and on the retry timer.
   }, [baseId, hardId, finishedCount, tick]);
 
-  /* ---- the run's mutation: stored response, or an exact-match re-derivation ---- */
+  // The run's mutation: stored response, or an exact-match re-derivation
   const runStarted: RunStarted | null = useMemo(() => {
     for (const stream of streams) {
       const first = stream.events[0];

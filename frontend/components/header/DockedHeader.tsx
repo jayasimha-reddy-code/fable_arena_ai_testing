@@ -49,7 +49,7 @@ export function RouteNav({ className = '', onNavigate }: { className?: string; o
  */
 export function HeaderMark({ children, morph = true }: { children?: ReactNode; morph?: boolean }) {
   const link = (
-    <Link href="/" aria-label="FABLE, back to the command header" className="grid size-8 place-items-center">
+    <Link href="/" aria-label="FABLE, back to the command header" className="grid size-8 place-items-center pointer-coarse:size-11">
       <QuadrantMark size={16} />
     </Link>
   );
@@ -94,7 +94,7 @@ export function DockedHeaderFrame({ children, detail, compact }: FrameProps) {
             aria-expanded={menu}
             aria-controls="primary-menu"
             onClick={() => setMenu((open) => !open)}
-            className="btn btn-ghost size-8 !p-0"
+            className="btn btn-ghost size-8 !p-0 pointer-coarse:size-11"
           >
             <IconMenu />
           </button>
@@ -123,24 +123,41 @@ const PILL: Record<PillTone, string> = {
   fail: 'bg-crimson-wash text-fault-crimson-ink',
 };
 
-/** The lifecycle in one line, and the one polite live region for lifecycle changes. */
+/** Numbers stripped: a count or seq ticking up is the same lifecycle state, not a new one. */
+const phaseOf = (text: string): string => text.replace(/\d+/g, '#');
+/** At sm the replay states drop this clause, as in the docked sm wireframe ("● replaying 4×"). */
+const SM_HIDDEN_LEAD = 'Stream complete \u00b7 ';
+
+/**
+ * The lifecycle in one line, and the one polite live region for lifecycle changes. The visible
+ * text tracks every count; the live region and the fade change only when the state itself does,
+ * so a streaming run is announced once rather than once per event. At sm the replay states show
+ * only "replaying 4×" or "paused", so truncation never hides whether the playhead is replaying.
+ */
 export function StatusPill({ text, tone }: { text: string; tone: PillTone }) {
+  const phase = phaseOf(text);
+  const [spoken, setSpoken] = useState({ phase, text });
+  if (spoken.phase !== phase) setSpoken({ phase, text });
+  const lead = text.startsWith(SM_HIDDEN_LEAD) ? SM_HIDDEN_LEAD : '';
   return (
     <div
-      role="status"
-      aria-live="polite"
       className={`type-micro inline-flex h-7 min-w-0 shrink items-center gap-2 rounded-sm px-2.5 md:shrink-0 ${PILL[tone]}`}
     >
       <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${DOT[tone]}`} />
       <m.span
-        key={text}
+        key={phase}
+        aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.14 }}
+        transition={{ duration: 0.14, ease: [0.2, 0.8, 0.2, 1] }}
         className="min-w-0 truncate"
       >
-        {text}
+        {lead && <span className="hidden md:inline">{lead}</span>}
+        {text.slice(lead.length)}
       </m.span>
+      <span role="status" aria-live="polite" className="sr-only">
+        {spoken.text}
+      </span>
     </div>
   );
 }
@@ -171,7 +188,7 @@ export function IntegrityChipButton({
       aria-controls="integrity-detail"
       aria-label={`${chip.id} ${chip.glyph} ${chip.value}. ${chip.summary}`}
       onClick={onToggle}
-      className={`type-micro inline-flex h-7 shrink-0 items-center gap-1 rounded-sm px-2 transition-transform duration-[90ms] ease-[var(--ease-snap)] active:scale-[0.97] pointer-coarse:min-h-11 ${CHIP_TONE[chip.tone]} ${
+      className={`type-micro inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-sm px-2 transition-transform duration-[90ms] ease-[var(--ease-snap)] active:scale-[0.97] pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${CHIP_TONE[chip.tone]} ${
         expanded ? 'outline-ink-secondary outline outline-1 -outline-offset-1' : ''
       }`}
     >

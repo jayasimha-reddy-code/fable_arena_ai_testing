@@ -30,9 +30,9 @@ const BAND_SHORT: Record<Scenario['band'], string> = {
   adversarial: 'ADV',
 };
 
-/** The clip-path reveal of the ledger row, reused: 240ms in, 180ms out, `ease-snap` / `ease-exit`. */
+/** The clip-path reveal of the ledger row, reused: 240ms in, 180ms out, both on `ease-snap`. */
 const REVEAL = { duration: 0.24, ease: [0.2, 0.8, 0.2, 1] } as const;
-const HIDE = { duration: 0.18, ease: [0.4, 0, 1, 1] } as const;
+const HIDE = { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 /** One cell. `\u00b7` is "no change"; a 6px amber notch marks a nonzero delta nothing explains. */
 function MatrixCell({
@@ -71,7 +71,7 @@ function MatrixCell({
       aria-label={label}
       onFocus={onFocus}
       onClick={onActivate}
-      className={`type-micro relative h-7 min-w-0 rounded-xs pointer-coarse:h-8 ${tone}`}
+      className={`type-micro relative h-7 min-w-0 rounded-xs pointer-coarse:h-11 ${tone}`}
     >
       {cell ? signed(cell.delta) : '\u00b7'}
       {cell?.unattributed && (
@@ -328,7 +328,7 @@ export function DeltaMatrix({ rows, scenarios, streams, steps, base, hard, expan
       onKeyDown={onKeyDown}
       className="flex flex-col"
     >
-      <div role="row" className="grid grid-cols-[3rem_2.75rem_repeat(5,minmax(0,1fr))] gap-0.5 pb-1 md:grid-cols-[3rem_3rem_repeat(5,minmax(0,1fr))]">
+      <div role="row" className="grid grid-cols-[3rem_3.25rem_repeat(5,minmax(0,1fr))] gap-0.5 pb-1">
         <span role="presentation" />
         <span role="columnheader" className="type-micro text-ink-tertiary">id</span>
         {DIMENSIONS.map((dimension) => (
@@ -350,7 +350,7 @@ export function DeltaMatrix({ rows, scenarios, streams, steps, base, hard, expan
                   role="row"
                   aria-rowindex={index + 2}
                   aria-expanded={open}
-                  className="grid grid-cols-[3rem_2.75rem_repeat(5,minmax(0,1fr))] items-center gap-0.5 md:grid-cols-[3rem_3rem_repeat(5,minmax(0,1fr))]"
+                  className="grid grid-cols-[3rem_3.25rem_repeat(5,minmax(0,1fr))] items-center gap-0.5"
                 >
                   <span role="presentation" className="type-band text-ink-tertiary">
                     {indexInGroup === 0 && group.band ? BAND_SHORT[group.band] : ''}
@@ -365,7 +365,7 @@ export function DeltaMatrix({ rows, scenarios, streams, steps, base, hard, expan
                     aria-label={`${row.scenarioId}${titles.get(row.scenarioId) ? `: ${titles.get(row.scenarioId)!.title}` : ''}. ${open ? 'Collapse' : 'Expand'} details`}
                     onFocus={() => setFocus({ row: index, col: 0 })}
                     onClick={() => onExpand(open ? null : row.scenarioId)}
-                    className={`type-data hover-surface h-7 rounded-xs text-left pointer-coarse:h-8 ${open ? 'text-ink-primary' : 'text-ink-secondary'}`}
+                    className={`type-data hover-surface h-7 rounded-xs text-left pointer-coarse:h-11 ${open ? 'text-ink-primary' : 'text-ink-secondary'}`}
                   >
                     {row.scenarioId}
                     {row.hasUnattributed && <span className="sr-only"> has unattributed changes</span>}

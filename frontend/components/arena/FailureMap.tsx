@@ -15,7 +15,7 @@ const SOLO_OPTIONS = [
   { value: 'hardened', label: 'Hardened', ariaLabel: 'Hardened only' },
 ] as const;
 
-const TOOL = 'btn btn-ghost px-2 type-micro';
+const TOOL = 'btn btn-ghost px-2 type-micro pointer-coarse:min-w-11';
 
 /** Fit, zoom, and Follow. Inside the provider, so they reach the canvas instance. */
 function MapControls({
@@ -81,7 +81,7 @@ function MapControls({
 function Legend() {
   return (
     <p
-      className="type-micro text-ink-tertiary pointer-events-none absolute right-2 bottom-1 flex items-center gap-3"
+      className="type-micro text-ink-tertiary bg-obsidian-0 pointer-events-none absolute right-2 bottom-1 flex items-center gap-3 rounded-xs px-1.5"
       aria-hidden="true"
     >
       <span className="flex items-center gap-1.5">

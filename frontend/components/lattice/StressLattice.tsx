@@ -18,7 +18,7 @@ import { StressLatticePoster } from './StressLatticePoster';
 /** three and R3F load only on clients that will actually draw the canvas. */
 const StressLatticeCanvas = dynamic(() => import('./StressLatticeCanvas'), { ssr: false, loading: () => null });
 
-/* ---------------------------------------------------------------- poster or canvas */
+// Poster or canvas
 
 export type PosterReason = 'server' | 'reduced-motion' | 'hidden' | 'save-data' | 'coarse-sm' | 'no-webgl2';
 
@@ -103,8 +103,6 @@ class CanvasBoundary extends Component<{ onError: () => void; children: ReactNod
   }
 }
 
-/* ---------------------------------------------------------------- grid hook */
-
 const NO_IDS: readonly string[] = [];
 
 /** The grid for a suite, stable for as long as the suite's slots and schedules are the same. */
@@ -118,8 +116,6 @@ export function useLatticeGrid(scenarios: readonly Scenario[] | null, fallbackId
   }
   return grid;
 }
-
-/* ---------------------------------------------------------------- the lattice */
 
 /**
  * The view box keeps the world box's aspect, so the poster, the canvas and the band labels share

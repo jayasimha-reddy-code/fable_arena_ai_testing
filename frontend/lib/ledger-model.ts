@@ -197,8 +197,6 @@ export function latestRowAt(ledger: Ledger, node: State): number | null {
   return null;
 }
 
-/* ------------------------------------------------------------------ text */
-
 const formatters = new Map<string, Intl.NumberFormat | null>();
 
 /** One `Intl.NumberFormat` per currency: building one per row render was visible in the profile. */
@@ -246,8 +244,6 @@ export function summarize(event: TraceEvent, currency = 'USD'): string {
       return '';
   }
 }
-
-/* ------------------------------------------------------------------ inspector */
 
 export interface Field {
   label: string;

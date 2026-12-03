@@ -54,7 +54,7 @@ export const STRUTS: readonly Strut[] = (() => {
   return out;
 })();
 
-/* ---------------------------------------------------------------- grid and rest pose */
+// Grid and rest pose
 
 export interface LatticeSlot {
   index: number;
@@ -120,7 +120,7 @@ export function buildLatticeGrid(
   return { key: latticeGridKey(scenarios, fallbackIds), slots, indexOf };
 }
 
-/* ---------------------------------------------------------------- live state at the playhead */
+// Live state at the playhead
 
 export type LatticeTone = 'rest' | 'amber' | 'crimson' | 'emerald';
 
@@ -267,7 +267,7 @@ export function selectLattice(grid: LatticeGrid, trace: LatticeTrace | null): La
   return { nodes, struck, succeeded, failed, key: `${grid.key}#${key}` };
 }
 
-/* ---------------------------------------------------------------- one-shot impulses */
+// One-shot impulses
 
 export type ImpulseKind = 'recover' | 'fault' | 'kink';
 
@@ -340,7 +340,7 @@ export function collectLatticeImpulses(
 export const isPlayheadTick = (fromStep: number, toStep: number): boolean =>
   toStep === fromStep || toStep === fromStep + 1;
 
-/* ---------------------------------------------------------------- framing, shared by canvas and poster */
+// Framing, shared by canvas and poster
 
 /** The world-space box both renderings frame exactly: x right, y up. */
 export const VIEW = { left: -0.45, top: 0.35, width: 5, height: 3.3 } as const;

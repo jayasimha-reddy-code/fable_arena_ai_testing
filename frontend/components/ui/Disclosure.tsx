@@ -16,7 +16,7 @@ interface DisclosureProps {
 }
 
 const REVEAL = { duration: 0.24, ease: [0.2, 0.8, 0.2, 1] } as const;
-const HIDE = { duration: 0.18, ease: [0.4, 0, 1, 1] } as const;
+const HIDE = { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 /**
  * A 32px row (44px on coarse pointers) with a chevron that turns 90 degrees by transform. The

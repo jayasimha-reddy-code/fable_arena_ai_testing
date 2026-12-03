@@ -31,7 +31,7 @@ export const DIMENSION_SHORT: Readonly<Record<DimensionName, string>> = {
 /** The sum of weight x mean must equal the recorded aggregate within this. */
 export const AGGREGATE_TOLERANCE = 1e-9;
 
-/* ------------------------------------------------------------------ scores from the streams */
+// Scores from the streams
 
 export interface RunScores {
   /** `scenario.finished` score per scenario, in arrival order. */
@@ -121,7 +121,7 @@ export function checkAggregate(
   };
 }
 
-/* ------------------------------------------------------------------ the delta matrix */
+// The delta matrix
 
 export interface DeltaCell {
   dimension: DimensionName;
@@ -247,7 +247,7 @@ export function arenaLink(opts: {
   return `/?${params.toString()}`;
 }
 
-/* ------------------------------------------------------------------ mutation coverage */
+// Mutation coverage
 
 export type OpName = MutationConfig['ops'][number]['op'];
 

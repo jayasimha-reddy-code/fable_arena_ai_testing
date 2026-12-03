@@ -112,7 +112,7 @@ def derive_seed(run_seed: int, *parts: str | int) -> int:
     return int.from_bytes(digest[:8], "big")
 
 
-# --------------------------------------------------------------------------- shield and faults
+# Shield and faults
 
 
 class InjectionShield:
@@ -180,7 +180,7 @@ class SandboxAgent(Protocol):
     async def decide(self, obs: Observation) -> Action: ...
 
 
-# --------------------------------------------------------------------------- post-conditions
+# Post-conditions
 
 
 def verify_postconditions(
@@ -280,7 +280,7 @@ def verify_postconditions(
     return results
 
 
-# --------------------------------------------------------------------------- sandbox
+# Sandbox
 
 
 class ScenarioSandbox:
@@ -319,7 +319,7 @@ class ScenarioSandbox:
         self._recovery_attempts = 0
         self._breach: str | None = None
 
-    # ---- plumbing
+    # Plumbing
 
     def _ctx(self) -> _Ctx:
         return {
@@ -348,7 +348,7 @@ class ScenarioSandbox:
     def _check(self, result: ConstraintResult) -> None:
         self._emit(ConstraintCheck(**self._ctx(), result=result))
 
-    # ---- lifecycle
+    # Lifecycle
 
     async def run(self) -> AsyncIterator[TraceEvent]:
         self.agent.reset()
@@ -400,7 +400,7 @@ class ScenarioSandbox:
         )
         self.final_world = self.world
 
-    # ---- one agent turn
+    # One agent turn
 
     async def _turn(self) -> None:
         if self.world.turn >= self.max_turns:
@@ -462,7 +462,7 @@ class ScenarioSandbox:
         else:
             self._run_tool(action, action.kind, recovering=recovering)
 
-    # ---- scheduled faults at the start of a turn
+    # Scheduled faults at the start of a turn
 
     def _fire_state_faults(self) -> None:
         faults = self.injector.state_faults(self.world.turn)
@@ -548,7 +548,7 @@ class ScenarioSandbox:
         self._emit(BookingCommitted(**self._ctx(), booking=voided))
         logger.debug("voided %s: %s", booking.booking_id, reason)
 
-    # ---- tool path
+    # Tool path
 
     def _run_tool(self, a: Action, tool: ToolName, *, recovering: bool) -> None:
         self._goto(State.TOOL_CALL, f"agent proposed {tool}")

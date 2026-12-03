@@ -24,7 +24,8 @@ const SPRING_LAYOUT = { type: 'spring', stiffness: 520, damping: 44, mass: 1 } a
 
 /**
  * A radio group styled as a 32px segmented control. Arrow keys move the selection; the selected
- * option's indicator slides under it through a shared `layoutId`.
+ * option's indicator slides under it through a shared `layoutId`. On coarse pointers the options
+ * are 44px squares or wider, and the track edge becomes an inset outline so the group stays 44px.
  */
 export function Segmented<T extends string | number>({
   label,
@@ -52,7 +53,7 @@ export function Segmented<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className="bg-obsidian-0 border-control-edge inline-flex h-8 shrink-0 items-center gap-0.5 rounded-sm border p-0.5"
+      className="bg-obsidian-0 border-control-edge inline-flex h-8 shrink-0 items-center gap-0.5 rounded-sm border p-0.5 pointer-coarse:h-11 pointer-coarse:gap-0 pointer-coarse:border-0 pointer-coarse:p-0 pointer-coarse:outline pointer-coarse:outline-1 pointer-coarse:-outline-offset-1 pointer-coarse:outline-control-edge"
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -70,7 +71,7 @@ export function Segmented<T extends string | number>({
             tabIndex={selected ? 0 : -1}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
-            className={`type-caption relative h-7 rounded-xs px-2.5 disabled:opacity-60 pointer-coarse:min-h-11 ${
+            className={`type-caption relative h-7 rounded-xs px-2.5 disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:min-w-11 ${
               selected ? 'text-ink-primary' : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >

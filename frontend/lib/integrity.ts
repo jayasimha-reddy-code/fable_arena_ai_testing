@@ -2,7 +2,7 @@ import type { AppliedMutation, DiffReport, MutationGenerateResponse } from './ap
 import type { MutationConfig, TraceEvent } from './events';
 import type { RunHistoryEntry } from './history';
 
-/* ------------------------------------------------------------------ P7: trace hash */
+// P7: trace hash
 
 /** Event types `trace_hash` excludes (backend/core/storage.py `trace_hash`). */
 const UNHASHED: ReadonlySet<string> = new Set(['heartbeat', 'run.finished']);
@@ -68,7 +68,7 @@ export function hashAvailable(): boolean {
   return typeof crypto !== 'undefined' && typeof crypto.subtle?.digest === 'function';
 }
 
-/* ------------------------------------------------------------------ P7: seq continuity */
+// P7: seq continuity
 
 export interface SeqGap {
   from: number;
@@ -89,7 +89,7 @@ export function findSeqGap(events: readonly TraceEvent[], after = 0): SeqGap | n
   return null;
 }
 
-/* ------------------------------------------------------------------ P5: replay hash */
+// P5: replay hash
 
 /** Runs are replays of one another only when everything that feeds the hash is identical. */
 export function replayKey(entry: RunHistoryEntry): string {
@@ -129,7 +129,7 @@ export function evaluateP5(
   return { state, hash, replays: others.length, agreeing };
 }
 
-/* ------------------------------------------------------------------ P6: mutation */
+// P6: mutation
 
 /** Key-order-independent JSON, so two equal configs compare equal however they were built. */
 export function canonicalJson(value: unknown): string {
@@ -179,7 +179,7 @@ export function acceptsMutationResponse(
   return mutationConfigsEqual(config, response.config);
 }
 
-/* ------------------------------------------------------------------ P8: attribution */
+// P8: attribution
 
 export interface AttributionSummary {
   /** Nonzero deltas, and how many of them carry at least one attribution row. */

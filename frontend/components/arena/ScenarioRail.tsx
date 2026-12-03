@@ -83,7 +83,7 @@ export function ScenarioRail() {
   return (
     <nav
       aria-label="Scenarios"
-      className="bg-obsidian-1 border-hairline scrollbar-none sticky top-12 z-20 flex h-11 snap-x snap-mandatory items-center gap-1 overflow-x-auto border-b px-2 md:static md:z-auto md:px-3 lg:h-full lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-2 lg:py-2"
+      className="bg-obsidian-1 border-hairline scrollbar-none sticky top-12 z-20 flex h-11 snap-x snap-mandatory items-center gap-1 overflow-x-auto border-b px-2 md:static md:z-auto md:px-3 lg:h-full lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-2 lg:py-1.5"
     >
       {scenarios.status !== 'ready' ? (
         <SkeletonCells count={skeletonCount} />
@@ -93,9 +93,9 @@ export function ScenarioRail() {
             key={band}
             role="group"
             aria-label={band.replace('_', ' ')}
-            className="flex items-center gap-1 pr-2 md:pr-3 lg:flex-col lg:items-stretch lg:gap-0.5 lg:pr-0 lg:pb-3"
+            className="flex items-center gap-1 pr-2 last:pr-0 md:pr-3 md:last:pr-0 lg:flex-col lg:items-stretch lg:gap-0.5 lg:pr-0 lg:pb-2 lg:last:pb-0"
           >
-            <span className="type-band text-ink-tertiary hidden md:inline-block lg:block md:pr-1 lg:pt-1 lg:pb-0.5">
+            <span className="type-band text-ink-tertiary hidden lg:block">
               {short}
             </span>
             {scenarios.data.scenarios
@@ -112,7 +112,7 @@ export function ScenarioRail() {
                     aria-label={`${scenario.scenario_id}: ${scenario.title}`}
                     title={scenario.title}
                     onClick={() => actions.selectScenario(scenario.scenario_id)}
-                    className={`type-data relative flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-sm px-3 hover-surface [--hover-bg:var(--slate-3)] md:h-9 md:w-11 md:justify-center md:gap-1 md:rounded-xs md:px-0 lg:h-[26px] lg:w-14 lg:justify-start lg:px-1.5 ${
+                    className={`type-data relative flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-sm px-3 hover-surface [--hover-bg:var(--slate-3)] md:h-9 md:w-11 md:justify-center md:gap-1 md:rounded-xs md:px-0 md:max-lg:pointer-coarse:h-11 lg:h-[26px] lg:w-14 lg:justify-start lg:px-1.5 ${
                       selected
                         ? 'bg-slate-3 text-ink-primary'
                         : 'bg-slate-2 text-ink-secondary md:bg-obsidian-1 lg:bg-obsidian-1'

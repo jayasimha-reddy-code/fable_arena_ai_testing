@@ -104,7 +104,7 @@ def is_reliable(events: Sequence[TraceEvent]) -> bool:
     )
 
 
-# --------------------------------------------------------------------------- diff
+# Diff
 
 
 class _Frozen(BaseModel):

@@ -20,7 +20,7 @@ export function HomeRoute() {
 /** Shown while the search params resolve: sized like the idle header, static, no shimmer. */
 export function HomeFallback() {
   return (
-    <div className="bg-obsidian-1 min-h-svh md:min-h-[440px] lg:min-h-[560px]">
+    <div className="bg-obsidian-1 min-h-svh md:min-h-[max(100svh,440px)] lg:min-h-[max(100svh,560px)]">
       <div className="border-hairline h-12 border-b md:h-14" />
       <div className="flex flex-col gap-4 p-4 lg:p-8">
         <div className="skeleton h-14 w-64 max-w-full" />

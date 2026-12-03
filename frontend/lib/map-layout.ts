@@ -77,7 +77,7 @@ const LANDSCAPE_ROUTES: Readonly<Record<string, readonly Pt[]>> = {
   'ROLLBACK->RESOLVED': [[680, 284], [887, 284], [887, 150], [920, 150], [920, 128]],
 };
 
-/* ------------------------------------------------------------------ axis maps */
+// Axis maps
 
 const LANDSCAPE = { col: { pitch: 180, node: 140 }, row: { pitch: 88, node: 40 } } as const;
 const PORTRAIT = { col: { pitch: 64, node: 44 }, row: { pitch: 124, node: 112 } } as const;
@@ -106,7 +106,7 @@ function toOrientation(point: Pt, orientation: Orientation): Point {
   };
 }
 
-/* ------------------------------------------------------------------ polylines */
+// Polylines
 
 export type Side = 't' | 'r' | 'b' | 'l';
 
@@ -223,8 +223,6 @@ function sideOf(from: Point, to: Point): Side {
 }
 
 const OPPOSITE: Record<Side, Side> = { t: 'b', b: 't', l: 'r', r: 'l' };
-
-/* ------------------------------------------------------------------ geometry */
 
 /** Distance of each variant's traversed line from the topology line, in pixels. */
 export const VARIANT_OFFSET: Readonly<Record<Orientation, number>> = { landscape: 5, portrait: 2 };

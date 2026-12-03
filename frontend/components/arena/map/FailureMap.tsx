@@ -51,7 +51,8 @@ function nodeHandles(width: number, height: number): NodeHandle[] {
 const EDGE_TYPES = { fsm: FsmEdge };
 const FOLLOW_MS = 240;
 const NO_STEP: Readonly<Record<string, number>> = {};
-const SM_FOLLOW_ZOOM = 0.9;
+/** The phone view follows at 1:1, so the 112x44 portrait nodes keep their 44px touch height. */
+const SM_FOLLOW_ZOOM = 1;
 
 const ARIA = {
   'node.a11yDescription.default': 'Press Enter to show this state\u2019s latest event in the ledger.',
@@ -207,7 +208,7 @@ export function MapCanvas({ orientation, explore, follow, onUserMove, fitSignal,
       .map((v) => build(edgeId(v.from, v.to), v.from, v.to, unlistedGeometry(v.from, v.to, orientation)));
     return [...listed, ...unlisted];
   }, [map.traversed, effects.dots, geometries, orientation]);
-  /* ---- camera: follow the active node, or fit / jump on demand ---- */
+  // Camera: follow the active node, or fit / jump on demand
   const focusNode: State | null =
     (effects.lastMoved ? map.positions[effects.lastMoved] : null) ?? map.positions.hardened ?? map.positions.baseline;
   const followed = useRef(false);

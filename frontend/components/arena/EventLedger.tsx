@@ -24,7 +24,7 @@ const OVERSCAN = 8;
 const SETTLE_MS = 300;
 /** At sm the page scrolls: sticky headers sit under the 48px header, 44px chip bar and the pinned map. */
 const STICKY_TOP_INLINE = 'calc(var(--sm-bars) + var(--sm-map))';
-/** The sm sticky bottom bar: a 28px scrubber and the 64px transport. */
+/** The sm sticky bottom bar on coarse pointers: a 44px scrubber and the 48px transport. */
 const INLINE_BOTTOM_INSET = 92;
 
 /** Rows are 32px (44px on coarse pointers) and group headers 36px by design. */
@@ -289,8 +289,6 @@ function EmptyLedger({ core }: { core: Core }) {
     </p>
   );
 }
-
-/* ------------------------------------------------------------------ placements */
 
 /** Docked panel at lg and the drawer at md: the panel scrolls, `useVirtualizer` windows it. */
 function PanelLedger({ core }: { core: Core }) {

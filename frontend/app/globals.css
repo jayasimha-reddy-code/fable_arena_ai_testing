@@ -36,13 +36,13 @@
 
   /* Motion tokens (design.json extensions.motion). */
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --dur-press: 90ms;
   --dur-micro: 140ms;
   --dur-short: 180ms;
   --dur-medium: 240ms;
 
-  /* Sticky stacks at sm: 48px header + 44px chip bar, then the pinned map. */
+  /* Sticky stacks at sm: 48px header + 44px chip bar, then the pinned map; at the bottom a 44px
+     scrubber and the 48px transport on coarse pointers. */
   --sm-bars: 92px;
   --sm-map: 42svh;
   --sm-transport: 92px;
@@ -255,8 +255,11 @@
     opacity: 0;
     transition: opacity var(--dur-micro) var(--ease-snap);
   }
-  .btn:hover:not(:disabled)::before {
-    opacity: 1;
+  /* Hover states apply only where hover exists, so a tap on a phone never leaves a stuck fill. */
+  @media (hover: hover) {
+    .btn:hover:not(:disabled)::before {
+      opacity: 1;
+    }
   }
   .btn:disabled {
     background: var(--slate-3);
@@ -294,8 +297,10 @@
   .btn-ghost::before {
     background: var(--slate-2);
   }
-  .btn-ghost:hover:not(:disabled) {
-    color: var(--ink-primary);
+  @media (hover: hover) {
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--ink-primary);
+    }
   }
   @media (pointer: coarse) {
     .btn,
@@ -323,11 +328,13 @@
     pointer-events: none;
     transition: opacity var(--dur-micro) var(--ease-snap);
   }
-  .hover-surface:hover:not(:disabled)::before {
-    opacity: 1;
-  }
-  .hover-surface:hover:not(:disabled) {
-    color: var(--ink-primary);
+  @media (hover: hover) {
+    .hover-surface:hover:not(:disabled)::before {
+      opacity: 1;
+    }
+    .hover-surface:hover:not(:disabled) {
+      color: var(--ink-primary);
+    }
   }
 
   .skeleton {
@@ -452,11 +459,12 @@
     --xy-node-border-radius: var(--radius-sm);
     background: transparent;
   }
+  /* Opaque, so edges routed behind it never cross the text; 12px is the smallest size on screen. */
   .fsm-map .react-flow__attribution {
-    background: transparent;
+    background: var(--obsidian-0);
     color: var(--ink-tertiary);
-    font-size: 10px;
-    line-height: 14px;
+    font-size: 12px;
+    line-height: 16px;
     padding: 0 6px;
   }
   .fsm-map .react-flow__attribution a {
@@ -500,8 +508,10 @@
     text-align: left;
     white-space: nowrap;
   }
-  .fsm-node:hover {
-    color: var(--ink-primary);
+  @media (hover: hover) {
+    .fsm-node:hover {
+      color: var(--ink-primary);
+    }
   }
   .fsm-node[data-visited='true'] {
     background: var(--slate-3);
@@ -613,8 +623,8 @@
 
   /*
    * The ledger drawer (md only): transform and visibility, no scrim. It enters in 240ms and leaves
-   * in 180ms (0.75x). Closed, it is removed from the tab order. At lg the panel docks and
-   * collapses with display; at sm it is inline and always present.
+   * in 180ms (0.75x), both on ease-snap. Closed, it is removed from the tab order. At lg the panel
+   * docks and collapses with display; at sm it is inline and always present.
    */
   @media (min-width: 48rem) and (max-width: 79.999rem) {
     .ledger-drawer {
@@ -626,7 +636,7 @@
       transform: translateX(100%);
       visibility: hidden;
       transition:
-        transform var(--dur-short) var(--ease-exit),
+        transform var(--dur-short) var(--ease-snap),
         visibility 0s linear var(--dur-short);
     }
   }
@@ -638,7 +648,7 @@
   animation-timing-function: var(--ease-snap);
 }
 ::view-transition-old(.fable-fade) {
-  animation: fable-fade-out var(--dur-short) var(--ease-exit) both;
+  animation: fable-fade-out var(--dur-short) var(--ease-snap) both;
 }
 ::view-transition-new(.fable-fade) {
   animation: fable-fade-in var(--dur-medium) var(--ease-snap) both;

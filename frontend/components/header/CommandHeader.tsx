@@ -72,9 +72,10 @@ function RecentRuns({ launches }: { launches: Launch[] }) {
 }
 
 /**
- * The expanded Command Header (idle `/`): 560px at lg, 440px at md, stacked at sm. Launch posts
- * `{}` so every server default applies. The lattice slot and the docked header mark share
- * `name="fable-mark"`, so a successful launch collapses one into the other.
+ * The expanded Command Header (idle `/`): it fills the viewport (at least 560px at lg, 440px at
+ * md), so the idle page has no dead band under it, and stacks at sm. Launch posts `{}` so every
+ * server default applies. The lattice slot and the docked header mark share `name="fable-mark"`,
+ * so a successful launch collapses one into the other.
  */
 export function CommandHeader() {
   const { health, scenarios, retry } = useSuite();
@@ -96,7 +97,7 @@ export function CommandHeader() {
     <section
       ref={section}
       aria-label="Command header"
-      className="border-hairline bg-obsidian-1 flex min-h-svh flex-col border-b md:min-h-[440px] lg:min-h-[560px]"
+      className="border-hairline bg-obsidian-1 flex min-h-svh flex-col border-b md:min-h-[max(100svh,440px)] lg:min-h-[max(100svh,560px)]"
     >
       <div className="flex h-12 items-center gap-3 px-4 md:h-14 lg:px-8">
         <span className="flex items-center gap-2">
@@ -110,7 +111,7 @@ export function CommandHeader() {
           aria-expanded={menu}
           aria-controls="idle-menu"
           onClick={() => setMenu((open) => !open)}
-          className="btn btn-ghost ml-auto size-8 !p-0 lg:hidden"
+          className="btn btn-ghost ml-auto size-8 !p-0 pointer-coarse:size-11 lg:hidden"
         >
           <IconMenu />
         </button>
@@ -121,7 +122,7 @@ export function CommandHeader() {
         </div>
       )}
 
-      <div className="grid flex-1 grid-cols-1 items-stretch gap-6 px-4 pb-6 md:grid-cols-8 md:gap-4 md:px-6 lg:grid-cols-12 lg:gap-6 lg:px-8 lg:pb-8">
+      <div className="grid flex-1 grid-cols-1 content-start items-stretch gap-6 px-4 pb-6 md:grid-cols-8 md:content-stretch md:gap-4 md:px-6 lg:grid-cols-12 lg:gap-6 lg:px-8 lg:pb-8">
         <ViewTransition
           enter={{ launch: 'fable-fade', default: 'none' }}
           exit={{ launch: 'fable-fade', default: 'none' }}
@@ -173,14 +174,14 @@ export function CommandHeader() {
           </div>
         </ViewTransition>
 
-        <div className="order-1 md:order-2 md:col-span-3 lg:col-span-7">
+        <div className="order-1 md:order-2 md:col-span-3 md:self-center lg:col-span-7">
           <ViewTransition name="fable-mark" share="fable-mark-morph" default="none">
             <StressLattice
               grid={grid}
               state={rest}
               interactive
               pointerRegion={section}
-              className="h-[220px] md:h-full"
+              className="h-[220px] md:h-[360px] lg:h-[472px]"
             />
           </ViewTransition>
         </div>

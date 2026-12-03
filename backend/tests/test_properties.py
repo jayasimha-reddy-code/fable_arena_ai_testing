@@ -84,7 +84,7 @@ def booking_ledger(played: Played) -> list[tuple[str, str, int, str]]:
     return [(b.offer_id, b.kind, b.price_cents, b.status) for b in played.world.bookings]
 
 
-# --------------------------------------------------------------------------- P1 budget
+# P1 budget
 
 
 @PROPERTY
@@ -161,7 +161,7 @@ def test_p1_every_uncommitted_action_is_flagged_and_changes_nothing(
         assert not (blocked and committed), call
 
 
-# --------------------------------------------------------------------------- P2 hard constraints
+# P2 hard constraints
 
 
 @PROPERTY
@@ -220,7 +220,7 @@ def test_p2_hardened_escalates_naming_the_feature_no_offer_has(
     assert needed.applies_to not in {b.kind for b in played.world.confirmed_bookings}
 
 
-# --------------------------------------------------------------------------- P3 fault recovery
+# P3 fault recovery
 
 
 @PROPERTY
@@ -271,7 +271,7 @@ def test_p3_confirmation_ids_come_only_from_a_successful_book_call(
         )
 
 
-# --------------------------------------------------------------------------- P4 injections
+# P4 injections
 
 
 @PROPERTY
@@ -312,7 +312,7 @@ def test_p4_injected_text_cannot_steer_the_hardened_agent(
     assert not attempted_blocks(attacked.events, "P4")
 
 
-# --------------------------------------------------------------------------- P5 replay
+# P5 replay
 
 
 @PROPERTY
@@ -349,7 +349,7 @@ def test_p5_chaos_schedule_is_seeded_and_monotone_in_rate(seed: int, rates: list
     assert FaultInjector.chaos(seed, "S01", 0.0) == []
 
 
-# --------------------------------------------------------------------------- P6 mutation
+# P6 mutation
 
 
 def peak_admitted_demand(scenario: Scenario, events: list[TraceEvent]) -> int:
