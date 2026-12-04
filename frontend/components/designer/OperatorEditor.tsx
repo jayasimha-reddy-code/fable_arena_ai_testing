@@ -3,7 +3,7 @@
 import { NumberField, SelectField, Switch, TextField } from '@/components/ui/Fields';
 import { OP_PARAMS, setParam, validateOp, type EditableOp } from '@/lib/designer-model';
 
-export const NO_PREVIEW = 'No preview \u2014 the effect appears in the trace.';
+export const NO_PREVIEW = 'Manual edits preview in trace';
 
 interface OperatorEditorProps {
   ops: readonly EditableOp[];

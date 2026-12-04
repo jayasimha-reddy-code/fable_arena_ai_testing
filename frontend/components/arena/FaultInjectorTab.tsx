@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { NO_PREVIEW, OperatorEditor } from '@/components/designer/OperatorEditor';
-import { ScheduleRuler } from '@/components/designer/ScheduleRuler';
+import { FaultSchedule } from '@/components/designer/FaultSchedule';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { NumberField, RangeField } from '@/components/ui/Fields';
 import { Message } from '@/components/ui/Message';
@@ -116,7 +116,7 @@ export function FaultInjectorTab() {
   };
 
   return (
-    <section id="ledger" tabIndex={-1} aria-label="Fault injector" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3">
+    <section id="fault-injector" tabIndex={-1} aria-label="Quick fault injector" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
       <p className="type-caption text-ink-tertiary">
         This configures the next run. The API cannot change a run that has already started.
       </p>
@@ -182,7 +182,7 @@ export function FaultInjectorTab() {
                 <span className="type-data-strong text-ink-primary mr-2">{base.scenario_id}</span>
                 {base.title}
               </p>
-              <ScheduleRuler view={view} currency={base.currency} />
+              <FaultSchedule view={view} currency={base.currency} />
             </>
           )}
         </div>
@@ -202,7 +202,7 @@ export function FaultInjectorTab() {
           aria-describedby={blocker || launchError ? 'rerun-reason' : undefined}
           onClick={rerun}
         >
-          {status === 'starting' ? 'Starting\u2026' : 'Re-run with these faults'}
+          {status === 'starting' ? 'Starting\u2026' : 'Re-run with Faults'}
         </button>
         {(launchError || blocker) && (
           <p id="rerun-reason" role="status" className="type-caption text-ink-tertiary">

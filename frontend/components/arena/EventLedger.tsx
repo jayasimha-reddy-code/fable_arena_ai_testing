@@ -3,13 +3,11 @@
 import {
   defaultRangeExtractor,
   useVirtualizer,
-  useWindowVirtualizer,
   type Range,
   type VirtualItem,
 } from '@tanstack/react-virtual';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrameValue } from '@/hooks/useFrameValue';
-import { useIsMd } from '@/hooks/useMediaQuery';
 import { useSuite } from '@/hooks/useSuite';
 import { buildLedger, latestRowAt, type Ledger } from '@/lib/ledger-model';
 import type { Solo } from '@/lib/map-model';
@@ -17,17 +15,14 @@ import { useArena, useArenaUi, type LedgerRequest } from './ArenaContext';
 import { GroupHeader, LedgerRowView } from './LedgerItems';
 
 const GROUP_HEIGHT = 36;
-const ROW_HEIGHT = 32;
-const ROW_HEIGHT_COARSE = 44;
+/** Two lines: the plain-English summary, then seq, turn and the event type. */
+const ROW_HEIGHT = 56;
+const ROW_HEIGHT_COARSE = 64;
 const OVERSCAN = 8;
 /** Rows below an expanding row slide on `transform` for this long, then stop transitioning. */
 const SETTLE_MS = 300;
-/** At sm the page scrolls: sticky headers sit under the 48px header, 44px chip bar and the pinned map. */
-const STICKY_TOP_INLINE = 'calc(var(--sm-bars) + var(--sm-map))';
-/** The sm sticky bottom bar on coarse pointers: a 44px scrubber and the 48px transport. */
-const INLINE_BOTTOM_INSET = 92;
 
-/** Rows are 32px (44px on coarse pointers) and group headers 36px by design. */
+/** Rows are 56px (64px on coarse pointers) and group headers 36px by design. */
 const rowHeightForPointer = (): number =>
   typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? ROW_HEIGHT_COARSE : ROW_HEIGHT;
 
@@ -70,12 +65,30 @@ function useLedgerLocalState() {
     if (settleTimer.current) clearTimeout(settleTimer.current);
     settleTimer.current = setTimeout(() => setSettling(false), SETTLE_MS);
   }, []);
+  /** The row whose raw JSON is showing. Mirrored in a ref so the handlers below stay pure. */
+  const [rawKey, setRawKey] = useState<string | null>(null);
+  const rawRef = useRef<string | null>(null);
+  const setRaw = useCallback((key: string | null) => {
+    rawRef.current = key;
+    setRawKey(key);
+  }, []);
   const toggle = useCallback(
     (key: string) => {
       setExpandedKey((current) => (current === key ? null : key));
+      if (rawRef.current === key) setRaw(null);
       settle();
     },
-    [settle],
+    [settle, setRaw],
+  );
+  /** One click on a row's Raw JSON control opens the row with the raw event showing; a second closes it. */
+  const openRaw = useCallback(
+    (key: string) => {
+      const closing = rawRef.current === key;
+      setRaw(closing ? null : key);
+      setExpandedKey(closing ? null : key);
+      settle();
+    },
+    [settle, setRaw],
   );
   useEffect(
     () => () => {
@@ -92,13 +105,14 @@ function useLedgerLocalState() {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       setExpandedKey(null);
+      setRaw(null);
       settle();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [expandedKey, settle]);
 
-  return { rowHeight, expandedKey, setExpandedKey, toggle, settling, following, setFollowing };
+  return { rowHeight, expandedKey, setExpandedKey, toggle, rawKey, openRaw, settling, following, setFollowing };
 }
 
 interface BodyProps {
@@ -110,7 +124,6 @@ interface BodyProps {
   hasSteps: boolean;
   focusedScenarioId: string | null;
   request: LedgerRequest | null;
-  isMd: boolean;
 }
 
 type Core = BodyProps & ReturnType<typeof useLedgerLocalState>;
@@ -144,7 +157,7 @@ interface ListProps {
 
 /** The rows. Items sit at `transform: translateY()` from the virtualizer, never `top`. */
 function LedgerList({ core, virtualizer, activeSticky, scrollMargin, stickyTop, showVariants }: ListProps) {
-  const { ledger, currencies, rowHeight, expandedKey, toggle, settling, reducedMotion } = core;
+  const { ledger, currencies, rowHeight, expandedKey, toggle, rawKey, openRaw, settling, reducedMotion } = core;
   return (
     <div style={{ height: virtualizer.getTotalSize(), width: '100%', position: 'relative' }}>
       {virtualizer.getVirtualItems().map((virtual) => {
@@ -170,10 +183,12 @@ function LedgerList({ core, virtualizer, activeSticky, scrollMargin, stickyTop, 
               <LedgerRowView
                 row={item}
                 expanded={expandedKey === item.key}
+                raw={rawKey === item.key}
                 showVariants={showVariants}
                 currency={currencies.get(item.event.scenario_id ?? '') ?? 'USD'}
                 instant={reducedMotion}
                 onToggle={toggle}
+                onRaw={openRaw}
               />
             )}
           </div>
@@ -256,15 +271,13 @@ function useLedgerRequest(core: Core, virtualizer: AnyVirtualizer) {
   }, [request]);
 }
 
-function JumpToPlayhead({ core, virtualizer, inline }: { core: Core; virtualizer: AnyVirtualizer; inline: boolean }) {
+function JumpToPlayhead({ core, virtualizer }: { core: Core; virtualizer: AnyVirtualizer }) {
   const { ledger, following, setFollowing } = core;
   if (following || ledger.followIndex === null) return null;
   return (
     <button
       type="button"
-      className={`btn btn-secondary type-micro bg-surface left-1/2 z-30 !h-8 -translate-x-1/2 ${
-        inline ? 'fixed bottom-[calc(var(--sm-transport)+env(safe-area-inset-bottom)+var(--dev-inset)+8px)]' : 'absolute bottom-3'
-      }`}
+      className="btn btn-secondary type-micro bg-surface absolute bottom-3 left-1/2 z-30 !h-8 -translate-x-1/2"
       onClick={() => {
         setFollowing(true);
         virtualizer.scrollToIndex(ledger.followIndex!, { align: 'auto' });
@@ -290,7 +303,7 @@ function EmptyLedger({ core }: { core: Core }) {
   );
 }
 
-/** Docked panel at lg and the drawer at md: the panel scrolls, `useVirtualizer` windows it. */
+/** The Event Log tab of the trace drawer: the panel scrolls and `useVirtualizer` windows it. */
 function PanelLedger({ core }: { core: Core }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { ledger, rowHeight } = core;
@@ -331,65 +344,7 @@ function PanelLedger({ core }: { core: Core }) {
           />
         )}
       </div>
-      <JumpToPlayhead core={core} virtualizer={virtualizer} inline={false} />
-    </div>
-  );
-}
-
-/** sm: the ledger is part of the page, so the window scrolls and `useWindowVirtualizer` windows it. */
-function InlineLedger({ core }: { core: Core }) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const [scrollMargin, setScrollMargin] = useState(0);
-  const { ledger, rowHeight } = core;
-  const { active, rangeExtractor } = useStickyRange(ledger.stickyIndexes);
-  const empty = ledger.rowCount === 0;
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = listRef.current;
-      if (el) setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [empty]);
-
-  // The sticky chrome the page scrolls under: bars and the pinned map above, the transport below.
-  const insets = useCallback(
-    (): Insets => ({ top: 92 + 0.42 * window.innerHeight + GROUP_HEIGHT, bottom: INLINE_BOTTOM_INSET }),
-    [],
-  );
-
-  const virtualizer = useWindowVirtualizer({
-    count: ledger.items.length,
-    estimateSize: (i) => (ledger.items[i]?.kind === 'group' ? GROUP_HEIGHT : rowHeight),
-    measureElement: measureItem,
-    getItemKey: (i) => ledger.items[i]?.key ?? i,
-    overscan: OVERSCAN,
-    scrollMargin,
-    scrollPaddingStart: typeof window === 'undefined' ? 0 : insets().top,
-    scrollPaddingEnd: INLINE_BOTTOM_INSET,
-    rangeExtractor,
-  });
-  useFollow(core, virtualizer, () => (typeof window === 'undefined' ? null : window), insets);
-  useLedgerRequest(core, virtualizer);
-  const showVariants = core.paired && core.solo === 'both';
-
-  return (
-    <div ref={listRef} className="relative">
-      {empty ? (
-        <EmptyLedger core={core} />
-      ) : (
-        <LedgerList
-          core={core}
-          virtualizer={virtualizer}
-          activeSticky={active}
-          scrollMargin={scrollMargin}
-          stickyTop={STICKY_TOP_INLINE}
-          showVariants={showVariants}
-        />
-      )}
-      <JumpToPlayhead core={core} virtualizer={virtualizer} inline />
+      <JumpToPlayhead core={core} virtualizer={virtualizer} />
     </div>
   );
 }
@@ -397,7 +352,7 @@ function InlineLedger({ core }: { core: Core }) {
 const LedgerBody = memo(function LedgerBody(props: BodyProps) {
   const local = useLedgerLocalState();
   const core: Core = { ...props, ...local };
-  return props.isMd ? <PanelLedger core={core} /> : <InlineLedger core={core} />;
+  return <PanelLedger core={core} />;
 });
 
 /**
@@ -414,8 +369,6 @@ export function EventLedger() {
   const { state } = useArena();
   const ui = useArenaUi();
   const { scenarios } = useSuite();
-  const isMd = useIsMd();
-
   const live = useMemo(
     () => ({
       streams: state.streams,
@@ -444,7 +397,6 @@ export function EventLedger() {
       hasSteps={state.steps.length > 0}
       focusedScenarioId={state.focusedScenarioId}
       request={ui.ledgerRequest}
-      isMd={isMd}
     />
   );
 }

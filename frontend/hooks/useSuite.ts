@@ -25,17 +25,22 @@ const asError = (error: unknown): FableApiError =>
  */
 const cache: { health?: HealthResponse; scenarios?: ScenariosResponse } = {};
 
-const initial = <T,>(value: T | undefined): Loadable<T> =>
-  value === undefined ? { status: 'loading' } : { status: 'ready', data: value };
 
 /**
  * Health and the scenario suite, fetched in parallel. They are independent, so a failure of one
  * never blocks the other.
  */
 export function useSuite(): Suite {
-  const [health, setHealth] = useState<Loadable<HealthResponse>>(() => initial(cache.health));
-  const [scenarios, setScenarios] = useState<Loadable<ScenariosResponse>>(() => initial(cache.scenarios));
+  // The first render always matches the server (loading); the cache is applied right after mount,
+  // so a Suspense boundary that hydrates late never sees different text than the server sent.
+  const [health, setHealth] = useState<Loadable<HealthResponse>>({ status: 'loading' });
+  const [scenarios, setScenarios] = useState<Loadable<ScenariosResponse>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (cache.health) setHealth({ status: 'ready', data: cache.health });
+    if (cache.scenarios) setScenarios({ status: 'ready', data: cache.scenarios });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

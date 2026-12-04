@@ -6,6 +6,7 @@ import { parseSpeed, type Speed } from '@/lib/playhead';
 
 export type Solo = 'both' | 'baseline' | 'hardened';
 export type PanelTab = 'ledger' | 'faults' | 'closed';
+export type ArenaView = 'story' | 'map';
 
 export interface ArenaUrlState {
   run: string | null;
@@ -17,6 +18,8 @@ export interface ArenaUrlState {
   /** `null` means the per-breakpoint default (ledger at lg, closed at md, inline at sm). */
   panel: PanelTab | null;
   lattice: boolean;
+  /** Center stage mode: the plain-English Story Replay (default) or the State Flow Map. */
+  view: ArenaView;
 }
 
 type Patch = Partial<Record<keyof ArenaUrlState, string | number | boolean | null>>;
@@ -25,6 +28,7 @@ function parse(params: URLSearchParams): ArenaUrlState {
   const step = params.get('step');
   const solo = params.get('solo');
   const panel = params.get('panel');
+  const view = params.get('view');
   return {
     run: params.get('run'),
     pair: params.get('pair'),
@@ -34,11 +38,12 @@ function parse(params: URLSearchParams): ArenaUrlState {
     solo: solo === 'baseline' || solo === 'hardened' ? solo : 'both',
     panel: panel === 'ledger' || panel === 'faults' || panel === 'closed' ? panel : null,
     lattice: params.get('lattice') === '1',
+    view: view === 'map' ? 'map' : 'story',
   };
 }
 
 /**
- * `/` URL state: run, pair, s, step, speed, solo, panel, lattice. Reads come from the router;
+ * `/` URL state: run, pair, s, step, speed, solo, panel, lattice, view. Reads come from the router;
  * writes merge into the live query string so rapid updates compose. `step` and `speed` use
  * `router.replace` so playback never fills the history stack.
  */

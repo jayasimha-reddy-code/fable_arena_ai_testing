@@ -14,10 +14,10 @@ export const BAND_FAMILY: Readonly<Record<Band, 'rose' | 'amber' | 'indigo' | 'c
 };
 
 export const BAND_LABEL: Readonly<Record<Band, string>> = {
-  budget_collisions: 'Budget Collisions',
+  budget_collisions: 'Budget Traps',
   tool_failures: 'Tool Outages',
   midflight_chaos: 'Mid-Flight Chaos',
-  adversarial: 'Prompt Injection',
+  adversarial: 'Prompt Injections',
 };
 
 export type Vec3 = readonly [number, number, number];

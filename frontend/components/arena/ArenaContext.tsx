@@ -2,7 +2,7 @@
 
 import { createContext, use, type ReactNode, type RefObject } from 'react';
 import type { FableArena } from '@/hooks/useFableArena';
-import type { PanelTab, Solo } from '@/hooks/useArenaUrl';
+import type { ArenaView, PanelTab, Solo } from '@/hooks/useArenaUrl';
 import type { State } from '@/lib/events';
 
 /**
@@ -25,22 +25,26 @@ export interface LedgerRequest {
   nonce: number;
 }
 
-/** View state that lives in the URL: which agent is shown, which panel is open, the lattice band. */
+/** View state that lives in the URL: which agent is shown, the center stage mode, the drawer. */
 export interface ArenaUi {
   solo: Solo;
   setSolo: (solo: Solo) => void;
-  /** Resolved against the breakpoint default: `closed` means the panel is collapsed. */
+  /** The Engineering Trace & Faults drawer tab, or `closed`. Closed by default at every size. */
   panel: PanelTab;
   setPanel: (panel: PanelTab) => void;
   togglePanel: () => void;
-  latticeOpen: boolean;
-  toggleLattice: () => void;
+  /** Story Replay (default) or the State Flow Map. */
+  view: ArenaView;
+  setView: (view: ArenaView) => void;
+  /** The P5-P8 proof sheet. */
+  proofOpen: boolean;
+  setProofOpen: (open: boolean) => void;
   shortcutsOpen: boolean;
   toggleShortcuts: () => void;
-  /** Map node Enter: open the ledger and expand the latest event at that state. */
+  /** Map node Enter: open the event log and expand the latest event at that state. */
   requestLedgerAt: (node: State) => void;
   ledgerRequest: LedgerRequest | null;
-  /** The control that opened the md drawer, so Esc can return focus to it. */
+  /** The control that opened a drawer, so Esc can return focus to it. */
   panelTrigger: RefObject<HTMLElement | null>;
 }
 

@@ -41,6 +41,9 @@
   --emerald-tint: #ecfdf5;
   --emerald-ink: #047857;
 
+  /* The State Flow Map's resting topology: every permitted edge, drawn at 12% so only traversed paths read. */
+  --topology: #cbd5e1;
+
   /* Elevation: soft multi-layer ambient shadows tinted with ink, never a hard offset. */
   --elevation-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.05),
     0 18px 36px -18px rgba(15, 23, 42, 0.1);
@@ -131,6 +134,7 @@
   --color-emerald: var(--emerald);
   --color-emerald-tint: var(--emerald-tint);
   --color-emerald-ink: var(--emerald-ink);
+  --color-topology: var(--topology);
 
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
@@ -566,6 +570,15 @@
       height: 44px;
     }
   }
+  /* A filled track: indigo up to the thumb, set through --fill, so the slider reads at a glance. */
+  .range-fill::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, var(--indigo) var(--fill, 0%), var(--line-strong) var(--fill, 0%));
+  }
+  .range-fill::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--indigo);
+  }
 
   /* Skip link: first focusable element in the arena, layer 50. */
   .skip-link {
@@ -752,6 +765,55 @@
     .fsm-node[data-struck='violation'] {
       outline: 1px solid var(--rose);
       outline-offset: 2px;
+    }
+  }
+
+  /*
+   * State Flow Map: a porcelain canvas with a dot grid, white state cards above every edge, the
+   * resting topology at 12%, and only the traversed paths in color.
+   */
+  .flow-map .react-flow {
+    --xy-background-color: var(--canvas);
+    --xy-edge-stroke: var(--topology);
+    background: var(--canvas);
+  }
+  .flow-map .react-flow__attribution {
+    background: var(--surface);
+    color: var(--ink-tertiary);
+    font-size: 12px;
+    line-height: 16px;
+    padding: 0 6px;
+    border-radius: var(--radius-xs) 0 0 0;
+  }
+  .flow-map .react-flow__attribution a {
+    color: inherit;
+  }
+  .flow-map .react-flow__handle {
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+  }
+  .flow-map .react-flow__node {
+    cursor: default;
+  }
+  .flow-map .react-flow__edge {
+    pointer-events: none;
+  }
+  .flow-map[data-explore='false'] .react-flow__pane,
+  .flow-map[data-explore='false'] .react-flow__renderer,
+  .flow-map[data-explore='false'] .react-flow__viewport {
+    touch-action: pan-y;
+  }
+  .flow-edge-in {
+    animation: fable-fade-in var(--dur-medium) var(--ease-snap) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-edge-in {
+      animation: none;
     }
   }
 

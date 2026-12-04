@@ -28,6 +28,7 @@ colors:
   emerald: "#10B981"
   emerald-tint: "#ECFDF5"
   emerald-ink: "#047857"
+  topology: "#CBD5E1"
 typography:
   hero:
     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
@@ -229,6 +230,7 @@ All colors are CSS custom properties on `:root` in `frontend/app/globals.css`, m
 - **Surface strong** (`surface-strong`, #E8EBF3): pressed fills, skeletons, disabled buttons.
 - **Line** (`line`, #E6E8F0): the default 1px card and divider border.
 - **Line strong** (`line-strong`, #D3D8E4): secondary button borders, terminal-state rings, tracks.
+- **Topology** (`topology`, #CBD5E1): the resting edges of the State Flow Map, drawn at 12% opacity so only traversed paths read.
 - **Control edge** (`control-edge`, #8A93A6): input borders, the only border that must reach 3:1 against white.
 - **Ink primary** (`ink-primary`, #0F172A): headings, body, primary buttons.
 - **Ink strong** (`ink-strong`, #020617): reserved for maximum emphasis.
@@ -251,10 +253,10 @@ Each family has a bright **base** for fills, strokes, dots and the 3D scene, a *
 
 | Band | Label | Family | Icon |
 |---|---|---|---|
-| `budget_collisions` | Budget Collisions | rose | `Wallet` |
+| `budget_collisions` | Budget Traps | rose | `Wallet` |
 | `tool_failures` | Tool Outages | amber | `ServerCrash` |
 | `midflight_chaos` | Mid-Flight Chaos | indigo | `PlaneTakeoff` |
-| `adversarial` | Prompt Injection | cyan | `ShieldAlert` |
+| `adversarial` | Prompt Injections | cyan | `ShieldAlert` |
 
 ### Verified text pairings
 
@@ -332,11 +334,12 @@ The FABLE emblem is the one authored mark (`FableEmblem` in `components/ui/Icons
 - **Arena:** from md the arena frame is one white card, 12px (md) or 16px (lg) from the sides, `100svh - var(--nav-h) - 12px` tall, radius 20px. Inside, the rail, map, panel and track keep the frame dimensions below.
 - **Fault Lab and Comparison Report:** `PageShell`, max width 1440px, 16 / 24 / 32px gutters, a display title with an icon tile and a one-line lede.
 
-### Arena frame dimensions
+### Arena layout
 
-- **lg (1440):** run bar 56px, then rail 72px | map | panel 360px (collapsible), then a 168px track.
-- **md (1024):** run bar 56px, a 44px band strip, the full-width map with the 360px non-modal drawer over it, then a 144px track.
-- **sm (390):** a 48px sticky run bar, a 44px sticky chip bar, the pinned 42svh map, the inline ledger in normal page scroll, and a sticky bottom scrubber and transport.
+- **lg (1440):** a sticky race bar card under the nav (scoreboard and actions on the first row, the live/replay pill and the transport centered on the second), then a 280px sticky scenario sidebar beside the center stage. The sidebar starts under the measured bar height (`--arena-bar`).
+- **md (1024):** the same race bar, the scenario explorer as a horizontal pill strip, and the full-width center stage. Race cards sit side by side once the stage is 680px wide (a container query).
+- **sm (390):** the race bar stacks and scrolls away, the pill strip scrolls sideways, the stage is one column, and the transport is a floating pill fixed above the bottom inset.
+- **Drawers:** the Engineering Trace & Faults drawer and the P5–P8 proof sheet are non-modal 440px slide-overs on the right. From md they open under the race bar, so the transport and the report button stay reachable; at sm they fill the screen with a close button. They are closed by default at every size.
 
 ### Bottom breathing room
 
@@ -382,7 +385,7 @@ Emblem and wordmark, three route tabs with icons (Live Arena, Fault Lab, Compari
 
 ### Buttons
 
-- **Hero** (`.btn-hero`): 56px indigo gradient pill with `shadow-cta`, a 1px hover lift and a 0.97 press. Landing only.
+- **Hero** (`.btn-hero`): 56px indigo gradient pill with `shadow-cta`, a 1px hover lift and a 0.97 press. The landing launch, the Fault Lab launch and the empty Comparison Report only.
 - **Primary** (`.btn-primary`): ink pill with white text.
 - **Secondary** (`.btn-secondary`): white pill, `line-strong` border.
 - **Ghost** (`.btn-ghost`): text button with a sunken hover layer.
@@ -404,9 +407,9 @@ Full pills, 32px. Live is indigo tint; warn amber tint; fail rose tint; idle sun
 
 A 16px pill: the property number plus a 10px verdict icon (`Check`, `Ban`, `X`) on the verdict's tint; an outline when the agent attempted the action.
 
-### FSM node (`.fsm-node`)
+### State card (`FlowNode`)
 
-White, 10px radius, `line-strong` border, `shadow-control`. Fault is amber tint with an amber border and amber ink; violation rose; recovered emerald. The active node carries a 2px indigo halo 4px outside it. Baseline position marks are a dashed rose ring; hardened marks a solid emerald dot.
+A white 188×60 card (150×60 at sm), 24px radius, `shadow-card`, a 36px icon tile, the friendly state name and a mono line with the visit counts per agent ("v1 ×2 v2 ×1") or "Not visited". Badges live inside the card, so no edge can cross them. A fault tones the border and tile amber, a violation rose, a recovery emerald. The Naive agent's position is a dashed coral ring, the Hardened agent's a solid emerald ring.
 
 ### Inputs, range, switch
 
@@ -603,7 +606,8 @@ flowchart LR
 | `/` | `step` | 0, or End under reduced motion | playhead step index within the run |
 | `/` | `speed` | `4` | `1`, `4`, or `16` |
 | `/` | `solo` | `both` | `both`, `baseline`, or `hardened` |
-| `/` | `panel` | `ledger` at lg, `closed` at md, inline at sm | `ledger`, `faults`, or `closed` |
+| `/` | `panel` | `closed` | `ledger` (Event Log) or `faults` (Quick Fault Injector) opens the drawer |
+| `/` | `view` | `story` | `map` shows the State Flow Map |
 | `/` | `lattice` | `0` | `1` expands the docked header into a 240px live lattice band (md and lg only) |
 | `/diff` | `base`, `hard` | none | baseline and hardened run ids |
 | `/diff` | `s` | none | expanded scenario row |
@@ -621,7 +625,8 @@ flowchart LR
 | Home / End | first step / last buffered step |
 | 1 / 2 / 3 | speed 1× / 4× / 16× |
 | A / B / H | solo Both / Baseline / Hardened |
-| L | toggle the ledger |
+| M | switch Story Replay and State Flow Map |
+| L | open or close the Engineering Trace & Faults drawer |
 | F | open the fault injector tab |
 | Esc | collapse the expanded row, close the drawer, unpin a lattice label |
 | ? | toggle an inline shortcut list at the top of the panel |
@@ -689,76 +694,44 @@ The idle `/`: a full-viewport editorial hero, then "How FABLE works" and the fou
 | Launch result | `POST /api/runs/start` | `StartRunResponse.run_id`, `StartRunResponse.paired_run_id`, `StartRunResponse.runs` |
 | Latest report pill, proof hash | local history | `RunHistoryEntry.aggregate`, `RunHistoryEntry.trace_hash` from `localStorage["fable.runs.v1"]` |
 
-**Arena run bar.** Once a run is loaded the floating nav stays on top and the arena frame opens with a 56px run bar (48px at sm): the 20-tick strain strip, the run identity in data type, the status pill, the four integrity chips with an inline detail row, Lattice (`Orbit`), Ledger (`PanelRightOpen`, md only), Re-run (`RotateCcw`) and Compare (`ArrowRight`, enabled once both runs report `run.finished` completed). At sm an Integrity button (`ChevronDown`) expands the chips inline.
+**Race bar.** One card under the floating nav. Left, the head-to-head scoreboard: a coral "Naive v1" and an emerald "Hardened v2" badge, each with a bar that springs to its reliable share of the run, a spring counter of scenarios passed ("7/20 passed") and of blocked attempts ("25 blocked"). Both count only what the playhead has revealed. Passed means reliable, the rule of `backend/core/scoring.is_reliable`: the goal was met, nothing breached an invariant, and the agent never attempted a blocked or violating action. Center (second row), the honest pill ("Streaming Live" while a stream is delivering, "Replaying Recorded Run · 4×" after it finished, "Recorded Run · at the end") and the transport pill: step back, play or pause, step forward, the 1× 4× 16× speed pills on a shared `layoutId`, "Jump to End", and the position ("S03 of 20"). Right, one "Proof Verified (P5–P8)" pill that opens the proof sheet (an amber dot means a note such as S14), Re-run, and "View Full Report", enabled once both runs finished.
 
 ### V2 Live Arena
 
-The working surface of `/` once a run is loaded: one Failure Map, the scenario rail, the turn track with transport, and the event ledger.
-
 ```
 1440
-┌ ◰ FABLE │ seed 1337 · paired │ ● Stream complete · replaying 4× │ P5 P6 P7 P8 │ Re-run  Diff → ┐ 56
-├──────┬──────────────────────────────────────────────┬───────────────────────────────┤
-│ BUD  │ [Both|Baseline|Hardened]      Follow ⤢ + −   │ [Ledger] [Fault injector]   ⟩ │
-│ S01◌●│                                              │ S08 · scenario title          │
-│  ⋮   │            FAILURE MAP                       │ 041 t2 tool.call  search      │
-│ TOOL │   14 states · 29 edges (ALLOWED)             │ 043 t2 ▾ constraint.check     │
-│  ⋮   │   baseline ┄┄ rose, offset −5px           │    P3 · blocked · attempted   │
-│ ADV  │   hardened ── emerald, offset +5px           │    expected / actual / detail │
-├──────┴──────────────────────────────────────────────┴───────────────────────────────┤
-│ S08  turn 0 ── 1 ── 2◆ ── 3 ── 4      lanes: state · tool · fault · check · outcome   │ 168
-│ ⏮ ◀ ▶❚❚ ▶  [1×|4×|16×] [End]     ▕S01▕S02▕…▕S20▏ run minimap      ◉ playhead         │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-
-1024
-┌ ◰ FABLE ☰ │ seed 1337 · paired │ ● replaying 4× │ P5 ✓ P6 ✓ P7 ✓ P8 ! │ Ledger ⟨ │ Diff → ┐ 56
-├ BUD S01 S02 S03 S04 S05 │ TOOL S06 … S10 │ CHAOS S11 … S15 │ ADV S16 … S20      ┤ 44
-│                                                      ┌──────────────────────────┐ │
-│            FAILURE MAP (full width)                  │ LEDGER drawer 360, no    │ │
-│                                                      │ scrim; Esc closes        │ │
-│                                                      └──────────────────────────┘ │
-├──────────────────────────────────────────────────────────────────────────────────┤
-│ track 144: ruler · 5 lanes × 16 · transport                                      │
-└──────────────────────────────────────────────────────────────────────────────────┘
-
-390
-┌ ◰ FABLE  ● replaying 4×  [Integrity ▾] ┐ 48 sticky
-├ S01 S02 S03 S04 S05 · S06 …   →        ┤ 44 sticky, scroll-snap
-│ FAILURE MAP 42svh                       │ sticky; camera follows at zoom 0.9
-│ [Both|B|H]            [Tap to explore]  │
-├─────────────────────────────────────────┤
-│ [Ledger | Fault injector]               │ normal page scroll
-│ S08 · scenario title                    │
-│ 041 t2 tool.call      search            │
-│ 043 t2 ▾ constraint.check  P3 ■         │
-├─────────────────────────────────────────┤
-│ ━━━━◆━━━━◉━━━━  S08 · t2                │ 28 scrubber with fault marks
-│ ◀  ▶❚❚  ▶  [1×|4×|16×] [End]            │ 64 + safe area, sticky
-└─────────────────────────────────────────┘
+┌ race bar ─────────────────────────────────────────────────────────────────────────────────┐
+│ [v1] Naive v1   ███░░░░░  7/20 passed  25 blocked   (Proof Verified (P5–P8))  Re-run  Report │
+│ [v2] Hardened v2 ███████░ 19/20 passed  0 blocked                                          │
+│           (Replaying Recorded Run · 4×)  ( |◀  ▶  ▶|  1× 4× 16×  Jump to End  S03 of 20 )   │
+├──────────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ Budget Traps ◌1●4/5 │ [Story Replay | State Flow Map]                       [Trace & Faults] │
+│ S01  v1✕ v2✓     │ ┌ mission ───────────────────────────────────────────────────────────┐ │
+│ Resort fee …     │ │ title · [track] [S03] [Should end booked] · Budget cap · Goal      │ │
+│ S02  v1✕ v2✓     │ │ Fault alert · turn 2: HTTP 503 outage on the booking tool          │ │
+│ …                │ └─────────────────────────────────────────────────────────────────────┘ │
+│ Tool Outages     │ ┌ Naive Agent v1 ── Safety Check ┐ ┌ Hardened Agent v2 ── Booked ───┐ │
+│ …                │ │ spend $770 of $1,000 cap ███░   │ │ spend $330 of $1,000 cap ██░░   │ │
+│ Mid-Flight Chaos │ │ bubbles: search, book, Sandbox   │ │ bubbles: Injection Shield, …   │ │
+│ Prompt Injections│ │ Shield blocked, booked, audit    │ │                                 │ │
+│                  │ └──────────────────────────────────┘ └─────────────────────────────────┘ │
+│                  │ ┌ What just happened? (7/12) ──────┐ ┌ Turns t0 → t6, Whole run (5/12) ┐ │
+└──────────────────┴─────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Scenario rail.** Cells grouped under the sentence-case band labels Budget, Tools, Chaos and Adversarial, each in its family color. Selecting a cell focuses the map camera and the track on that scenario and moves the playhead to its first step. The cell's id and title share a `layoutId` with the track's scenario header.
+**Scenario explorer.** The run's scenarios in the four tracks (Budget Traps, Tool Outages, Mid-Flight Chaos, Prompt Injections), each with its icon, color and the passed count per agent. Items show the mono id, the full title (never truncated), and a v1 and a v2 outcome pill: `Check` reliable, `X` not reliable, `OctagonX` breach, a hollow ring while unfinished. Selecting one moves the playhead to its first step; the sidebar keeps the focused item in view inside its own scroll. Below lg it is a horizontal strip of colored pills.
 
-**Failure Map.**
-- `@xyflow/react` 13 with `nodesDraggable={false}`, `nodesConnectable={false}`, `elementsSelectable={false}`, `forceColorMode="dark"`, and the attribution moved to `bottom-left`. Stylesheets declare `@layer theme, base, xyflow, components, utilities;` so Tailwind utilities win over React Flow's layered CSS.
-- Two committed static layouts, never auto-laid-out at runtime, so the graph never reshuffles between runs. Landscape (lg, md) on a 180px column pitch and 88px row pitch:
+**Story Replay** (default, `view` absent). A pure view of the buffers and the playhead, committed once per frame.
+- **Mission banner:** the full title as a headline, then the track tag, the id and the expected outcome, then the plain-English brief from `Scenario.budget_cap_cents` (or `ScenarioStarted.budget_cap_cents` once revealed), `Scenario.goal` and the hard `Scenario.constraints` labels. The alert strip under it names what struck during the current step: injected faults (one per `fault_id`, with scheduled, mutation or chaos from the id prefix), quarantined tool text, and unsafe tool calls an injection asked for. With nothing, it says so, so its height never jumps.
+- **Race cards:** one per agent. The header shows the friendly current state (Planning, Calling Tool, Reading Results, Safety Check, Injection Shield, Committing, Blocked by Sandbox, Tool Outage, Recovering, Plan Changed, Cancelled, Rolling Back, Booked, Escalated). The budget meter shows confirmed spend (the latest status of every booking, then `ScenarioFinished.confirmed_total_cents`) against the cap. The timeline turns `tool.call`, `tool.result`, `fault.injected`, `constraint.check`, `booking.committed`, `recovery.attempt` and `escalation` into bubbles with a lucide icon, a human title, the recorded reason or detail, and a Sandbox Shield, Injection Shield or Violation badge. Postcondition checks fold into one "Final audit" bubble; `scenario.finished` closes with the verdict and the weighted scenario score. Turn dividers mark the steps; the list pins to the newest bubble unless the reader scrolls up.
+- **What just happened?** A headline from both verdicts ("Hardened v2 held where Naive v1 broke.") and one sentence per agent assembled from its attempts, shield hits, recoveries, bookings, escalation and confirmed total, then the scenario scores.
+- **Scrubber:** turn pills for the focused scenario on a shared `layoutId`, with `Zap` and `ShieldAlert` markers from the recorded events, then a track-colored segment per scenario and a range input across every step of the run.
 
-| Row | Col 0 | Col 1 | Col 2 | Col 3 | Col 4 | Col 5 |
-|---|---|---|---|---|---|---|
-| guard | | | | `INJECTION_DETECTED` | `BLOCKED` | |
-| main | `PLANNING` | `TOOL_CALL` | `OBSERVE` | `CONSTRAINT_CHECK` | `COMMIT` | `RESOLVED` |
-| fault | | | `TOOL_OUTAGE` | `RECOVER` | | `ESCALATED` |
-| chaos | | `CONFLICT_UPDATE` | `CANCELLED` | `ROLLBACK` | | |
-
-  Portrait (sm) transposes the grid: rows become columns on a 124px pitch, columns become rows on a 64px pitch.
-- Nodes, edges, rings, and dots follow the `fsm-node` and `fsm-edge` components and the Motion section.
-- Controls: Fit, zoom in, zoom out, and a Follow toggle, as ghost buttons in the top-right corner. Map keyboard handling stays on (arrow keys pan, + and − zoom).
-- sm: the map starts with `panOnDrag={false}`, `zoomOnPinch={false}`, and `preventScrolling={false}`, so the page scrolls through it. "Tap to explore" turns panning and pinch zoom on and shows "Done", which turns them off again.
-
-**Track.** The x-axis is the focused scenario's turn steps; the 20-segment run minimap below it scrubs the whole run. Lanes top to bottom: state (bars per state), tool (ticks with status), fault (◆ amber, labelled scheduled, mutation, or chaos from the `fault_id` prefix `mut-` or `chaos-`), check (▲ by verdict, pass neutral), and outcome (● emerald for a commit or recovery, ⤴ amber for escalation). In Both mode each lane splits into B (top, dashed) and H (bottom, solid).
+**State Flow Map** (`view=map`). `@xyflow/react` on a porcelain canvas with a dot grid, light color mode, nodes and edges not draggable, connectable or selectable, scroll zoom off so the page never scroll-hijacks. One committed grid (`lib/flow-layout.ts`): landscape on a 236px column pitch and 128px row pitch, portrait transposed on a 168 by 100 pitch; the canvas takes the layout's aspect ratio so the fitted map has no empty bands. Edges are smoothstep routes between declared handles: neighbours face to face, long forward hops loop under the row, backward hops over it. The resting topology is a 2px `topology` hairline at 12% opacity. Only traversed paths draw in color: Naive v1 coral and dashed, Hardened v2 emerald and solid, 3px apart in Both mode, each fading in once with an arrowhead, and the latest hop of each agent heavier with a one-shot travelling dot (none under reduced motion). The toolbar holds the [Both | Naive v1 | Hardened v2] toggle, the legend, and zoom out / fit / zoom in; at sm "Pan & zoom" turns panning and pinch on. Clicking a state opens its latest event in the Event Log.
 
 **Ledger.**
-- Virtualized with TanStack Virtual (`useVirtualizer` in the docked panel and drawer, `useWindowVirtualizer` inline at sm), dynamic `measureElement`, overscan 8.
+- The Event Log tab of the Engineering Trace & Faults drawer, virtualized with TanStack Virtual (`useVirtualizer`), dynamic `measureElement`, overscan 8.
+- Rows are 56px (64px on coarse pointers) and read in two lines: the plain-English summary, then seq, turn, the event type and its P badge. Raw JSON (`Braces`) and Copy (`Copy`) are one click away at the right of every row; the row at the playhead carries an indigo tint.
 - Rows are grouped by scenario under sticky headers. In Both mode, rows align by (scenario, turn): baseline rows first, then hardened, each in `seq` order, each with its B or H mark.
 - Follow mode keeps the current row in view; a manual scroll pauses it and shows "Jump to playhead".
 
@@ -779,7 +752,7 @@ The working surface of `/` once a run is loaded: one Failure Map, the scenario r
 
 Heartbeats never render as rows. Amounts in cents render as currency in data type, using `Scenario.currency`.
 
-**Fault injector tab.** It configures the next run; the API cannot change a run that has started.
+**Quick Fault Injector tab.** The second tab of the drawer, with the primary "Re-run with Faults". It configures the next run; the API cannot change a run that has started.
 - **Mutation count** (0–20): 0 means no mutation. For 1 or more, the tab calls `POST /api/mutations/generate`, which builds that many operators and applies them to that many scenarios sampled from the target pool, both seeded. The caption says so: "{count} operators applied to {count} scenarios sampled from the pool."
 - **Targets:** focused scenario, all running scenarios, or the rail selection; sent as `MutationGenerateRequest.scenario_ids`.
 - **Seed:** defaults to the loaded run's seed.
@@ -819,51 +792,16 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 
 **P1–P4 badge mapping.** `ConstraintResult.property_id` gives the number, `ConstraintResult.verdict` the icon (pass `Check`, blocked `Ban`, violation `X`), and `ConstraintResult.agent_attempted` the attempted outline. See `p-badge`.
 
-### V3 Diff Theater
+### V3 Comparison Report
 
-`/diff?base=&hard=&s=`. Baseline (v1) against Hardened (v2) on the same seed, with the reliability breakdown, a per-scenario Δ matrix, and mutation coverage.
+`/diff?base=&hard=&s=`. Naive v1 against Hardened v2 on the same seed.
 
-```
-1440
-┌ header (docked) ─────────────────────────────────────────────────────────────────────────┐
-│ DIFF THEATER                                                                             │
-│ BASELINE x.xxx  →  HARDENED x.xxx    Δ +x.xxx ▲     seed 1337 · fable-suite-v2 · fault   │
-│                                                     schedules match                      │
-├──────────────────────────────────┬───────────────────────────────────────────────────────┤
-│ RELIABILITY BREAKDOWN (5/12)     │ Δ MATRIX (7/12)   safety recov inject task  effic     │
-│ constraint_safety  w 0.30        │ BUD S01             ·    ·     ·     ·     ·          │
-│   ◌┄┄┄┄┄┄┄┄┄┄┄┄┄●  x.xxx → x.xxx │     S02          +x.xxx  ·     ·  +x.xxx   ·          │
-│ fault_recovery     w 0.20        │ TOOL S08            ·  +x.xxx  ·     ·   −x.xxx◤      │
-│   ◌┄┄┄┄┄┄┄┄●       x.xxx → x.xxx │ ▸ S16 expanded: B/H turn tracks · attribution list    │
-│ … 3 more rows                    │   Open in arena at turn 2 →                           │
-├──────────────────────────────────┴───────────────────────────────────────────────────────┤
-│ MUTATION COVERAGE   applied matrix (7/12)                │ coverage before → after (5/12) │
-│ S03  ■ tighten  □ latency  · ·                            │ P1 x → x   faults x → x  gaps │
-└──────────────────────────────────────────────────────────────────────────────────────────┘
-
-1024: verdict strip, then breakdown and Δ matrix at 1:1, then coverage stacked.
-
-390
-┌──────────────────────────────────────┐
-│ DIFF THEATER                         │
-│ BASELINE x.xxx                       │
-│ HARDENED x.xxx      Δ +x.xxx ▲       │
-│ seed 1337 · fable-suite-v2           │
-│ RELIABILITY BREAKDOWN                │
-│ constraint_safety  w 0.30            │
-│ ◌┄┄┄┄┄┄┄┄┄●   x.xxx → x.xxx          │
-│ Δ MATRIX  5 cols × 52px              │
-│ S02  +x.xxx ·  ·  +x.xxx ·           │
-│ MUTATION COVERAGE                    │
-└──────────────────────────────────────┘
-```
-
-- **Verdict strip** (120px at lg): the two aggregates and the signed delta in metric type with ▲ or ▼, plus the comparability line. A 200 response from `/compare` already proves seed, suite, mode, chaos rate, scenario list, mutation, and fault schedule match.
-- **Reliability breakdown:** five dumbbell rows, one per dimension in weight order. The baseline mean is a hollow dashed ring, the hardened mean a solid dot, on a 0–1 axis. Means are computed from every `scenario.finished` score in both runs' streams (completed streams backfill in full). Each row shows the weight and the weighted contribution. Integrity check: the sum of weight × mean must equal `RunFinished.aggregate` within 1e-9, or the row shows an amber "score mismatch".
-- **Δ matrix:** 20 scenario rows grouped by band × 5 dimension columns, from `DiffReport.dimensions`. Missing cells are `·` (no change). An unattributed nonzero delta gets the amber notch. Expanding a row (shared `layoutId` plus `clip-path`) shows the B and H turn tracks for that scenario side by side, the attribution list, and "Open in arena at turn {turn}", which deep-links to `/?run=&pair=&s=&step=`.
-- **Mutation coverage:** an applied matrix with one row per targeted scenario and one column per operator in the run's config: `SquareCheck` applied, `SquareDashed` no matching target, blank not targeted. Selecting a cell shows its `detail` below the grid. Beside it, a before → after table of property, fault-kind, attack-kind, band, and hard-feature counts with the Δ, plus the gaps list.
-- **sm:** one column; the Δ matrix uses 52px columns; with more than 8 operators, the coverage columns group by operator family. No horizontal scroll.
-- **States:** missing params show the run picker (paired runs from local history, plus run-id inputs); 409 not completed shows "Waiting for both runs to finish…" and retries on each `run.finished`; the other 404 and 409 cases use the catalog; zero deltas and no mutation use the empty states; if neither a stored nor a re-derived generate response exists, coverage shows "Applied flags are stored on the device that launched this run. Open it there or relaunch from the Designer."
+- **Opening:** without `base` and `hard` it opens the newest paired launch on this device whose two runs both recorded an aggregate (else the newest paired launch) and writes its ids into the URL with `router.replace`. With no paired launch it shows a launch card ("Launch a crash test", "Design one in the Fault Lab"), never an empty picker. "Switch Run Pair" (top right) lists every paired launch on this device with its aggregates and takes two run ids by hand.
+- **Verdict bento:** four cards. Overall reliability score (`DiffReport.baseline_aggregate` → `hardened_aggregate`, the delta as percentage points, "+18.5%", and on the 0 to 1 scale). Reliable scenarios ("7/20 → 19/20", "+12 saved") and Blocked dangerous actions ("25 → 0", "−25 eliminated"), both from the two recorded streams with the README's rule. Verification: seed, suite, the comparability the 200 from `/compare` proves, and P8 attribution with the S14 note while it lacks a row. Each card ends with v1 and v2 bars on one scale.
+- **Five dimensions of reliability:** a `recharts` grouped horizontal bar chart, loaded with `next/dynamic` once both streams finished: one row per dimension with its weight, Naive v1 coral with a dashed outline, Hardened v2 emerald, value labels in mono, and a tooltip with both means, the change and the weighted contribution. Under it, Σ weight × mean is checked against each recorded aggregate.
+- **Scenario report card:** the scenarios in the four tracks. Each row shows the id, the full title, v1 and v2 reliability pills and scenario scores, and a delta pill (`+0.414`, "Unchanged", or an amber "Unattributed" badge). Opening a row (`clip-path`, the URL `s`) shows both agents side by side with their outcome and the five dimensions, the attribution list, the S14 note where it applies, and "Replay S{xx} in Arena", which deep-links to `/?run=&pair=&s=&step=`.
+- **Mutation impact and coverage:** one card per targeted scenario with an "Applied" (`SquareCheck`) or "No Target" (`SquareDashed`) pill per operator, then coverage before → after as horizontal bars in three columns. A run with no mutation says so and shows the base coverage.
+- **States:** "Waiting for both runs to finish…" retries on each `run.finished`; the 404 and 409 cases use the catalog; skeletons hold the bento, the chart and the rows.
 
 | Element | Endpoint | Field |
 |---|---|---|
@@ -876,44 +814,14 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 | Coverage table | same response | `MutationGenerateResponse.coverage_before`, `MutationGenerateResponse.coverage_after`, `CoverageReport.properties`, `CoverageReport.fault_kinds`, `CoverageReport.attack_kinds`, `CoverageReport.bands`, `CoverageReport.hard_features`, `CoverageReport.gaps` |
 | Base coverage (no mutation) | `GET /api/scenarios` | `ScenariosResponse.coverage` |
 
-### V4 Scenario Designer
+### V4 Fault Lab
 
-`/designer`. Composes a run from the fixed suite, previews mutations live, and launches. The suite cannot be extended from the UI; the API has no endpoint for new scenarios.
+`/designer`. "Fault Lab — Stress-Test Your Own Failure Mix". Composes a run from the fixed suite, previews mutations live, and launches. The suite cannot be extended from the UI; the API has no endpoint for new scenarios.
 
-```
-1440
-┌ header (docked) ─────────────────────────────────────────────────────────────────────────┐
-│ SCENARIO DESIGNER                                                                        │
-├──────────────────────┬────────────────────────────────────────────┬──────────────────────┤
-│ SCENARIOS (340)      │ FAULT SCHEDULE (flex)                      │ RUN CONFIG (360)     │
-│ BUD  [Select band]   │ S06 · title                                │ Seed       [1337 ]   │
-│ ☑ S01 title P1 cap ◆1│ turn 0 ─ 1 ─ 2 ─ 3 ─ 4                     │ Agent [Pair|Base|Hard]│
-│ ☑ S02 title P1 P6 ◆1 │ ◆ http_503   ✱ refund   +◆ timeout (mut)   │ Mode  [Determ|Live]  │
-│ TOOL [Select band]   │ cap x.xxx → x.xxx                          │ Mutation count [ 5 ] │
-│ ☑ S06 …              │ applied: tighten_budget ■ · add_latency □  │ Targets [all|focused]│
-│ …                    │                                            │ Chaos rate ──●── 0.00│
-│                      │                                            │ ▸ Advanced           │
-│                      │ COVERAGE before → after                    │ [ Launch 20-scenario │
-│                      │                                            │   crash test ]       │
-└──────────────────────┴────────────────────────────────────────────┴──────────────────────┘
+- **Layout:** 12 columns from md, the gallery on 7 and Mission Control on 5; one column at sm.
+- **Gallery:** filter pills (All tracks and the four tracks, with counts, on a shared `layoutId`), "Select all" / "Clear all", and per track "Select band" / "Clear band". Cards (two per row once the column is 620px wide) hold a track-colored checkbox, the id, the full title, the budget cap, one tag per scheduled fault kind and injection attack, the expected outcome, and "Mutated" when the live preview changed the scenario. Clicking a card previews it.
+- **Mission Control:** a sticky card sized to end at the bottom of the viewport, so its launch button is always on screen while its body scrolls. Top, the fault schedule preview of the previewed scenario (by default the first one the mutation changed): turn pills, one row per fault or injection marked Scheduled or "New", the budget cap before → after, and the applied operators. Then Mode (Paired Race, Naive v1, Hardened v2), Engine (Deterministic, Live LLM with a "Live LLM unavailable" badge when `live_llm_configured` is false), Seed, the Mutation intensity slider (0–20) with Mutation targets, and the Chaos rate slider (0%–100%; each turn's chance of a random outage), each with a plain-English helper. Coverage bars show before → after. "Advanced operator tuning" reads "Manual edits preview in trace" once anything is edited. The footer is the "Launch {n}-Scenario Crash Test" hero button.
 
-1024: picker 300 on the left; schedule above config on the right; coverage below both.
-
-390
-┌──────────────────────────────────────┐
-│ SCENARIO DESIGNER                    │
-│ ▾ 1 Scenarios · 20 of 20 selected    │
-│ ▸ 2 Fault schedule                   │
-│ ▸ 3 Run config                       │
-│ ▸ 4 Coverage                         │
-├──────────────────────────────────────┤
-│ [ Launch 20-scenario crash test   ]  │ 64 + safe area, sticky
-└──────────────────────────────────────┘
-```
-
-- **Scenario picker:** four band groups, each with "Select band". A row holds a checkbox, the mono id, the title, P badges from `Scenario.properties` (outlined, since these are scenario anchors, not verdicts), the budget cap in data type, fault and injection counts, and an expected-outcome glyph. Selecting all 20 sends `scenario_ids` as null. Clicking a title focuses its schedule preview.
-- **Fault schedule preview:** a turn ruler from 0 to two past the latest scheduled fault or injection. Base faults (a `Zap` icon with the kind) and injections (a `ShieldAlert` icon with the attack) come from `/api/scenarios`. The generate response is overlaid: added faults (amber outline +◆), swapped kinds (A → B), budget cap before → after, and amplified injections. The applied list (operator, applied, detail) sits below.
-- **Run config:** seed (default 1337); agent (Paired, Baseline, Hardened); mode (Deterministic, Live LLM), with Live LLM disabled and the reason "Live LLM needs FABLE_LLM_MODEL on the server" when `live_llm_configured` is false; mutation count (0–20) with the sampling caption; targets (all selected or focused only); chaos rate with the run-time caption; Advanced; and Launch: "Launch {n}-scenario crash test", where n is the number selected.
 - **Advanced parameters** (validated client-side against the same ranges the API enforces):
 
 | Operator | Parameters |
@@ -924,9 +832,9 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 | `swap_fault` | `SwapFault.turn` ≥ 0, `SwapFault.kind` http_503, timeout, or corrupt_json |
 | `amplify_injection` | `AmplifyInjection.payload_id` optional |
 
-- **Live behavior:** changes are debounced 250ms and in-flight requests are aborted. The previous preview stays with "Recomputing…", and changed markers crossfade in over 180ms. Hand edits under Advanced stop the preview and show "No preview — the effect appears in the trace."
+- **Live behavior:** changes are debounced 250ms and in-flight requests are aborted. The previous preview stays with "Recomputing…", and changed markers crossfade in over 180ms. Hand edits under Advanced stop the preview and show "Manual edits preview in trace".
 - **Launch:** posts `StartRunRequest`, stores the run and the generate response in local history, and navigates to the arena with the `launch` transition type.
-- **sm:** numbered disclosure sections with a sticky 64px Launch bar plus the safe-area inset.
+- **sm:** one column; the launch footer sticks to the bottom of the viewport while Mission Control is in view.
 - **States:** scenarios loading shows skeleton rows (count from `HealthResponse.scenario_count`); generate loading as above; 422, 409, and network errors use the catalog, placed next to the control that caused them; no scenario selected disables Launch with "Select at least one scenario"; live mode unavailable disables that option with its reason.
 
 | Element | Endpoint | Field |

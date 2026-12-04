@@ -1,10 +1,12 @@
 'use client';
 
 import { AnimatePresence, m } from 'motion/react';
+import { Braces, Check, Copy } from 'lucide-react';
 import { memo, useId, useState } from 'react';
-import { inspectorFields, summarize, type Field, type LedgerGroup, type LedgerRow, type Outcome } from '@/lib/ledger-model';
+import { inspectorFields, type Field, type LedgerGroup, type LedgerRow, type Outcome } from '@/lib/ledger-model';
 import { OutcomeIcon, VerdictIcon } from '@/components/ui/StatusIcons';
 import type { Variant } from '@/lib/map-model';
+import { humanSummary } from '@/lib/story-model';
 
 const OUTCOME: Record<Outcome, { text: string; tone: string }> = {
   success: { text: 'succeeded', tone: 'text-emerald-ink' },
@@ -101,6 +103,8 @@ interface InspectorProps {
   id: string;
   row: LedgerRow;
   currency: string;
+  raw: boolean;
+  onRaw: (key: string) => void;
   /** Under reduced motion the block appears and disappears at once. */
   instant: boolean;
 }
@@ -109,11 +113,8 @@ interface InspectorProps {
  * The expanded row: a key/value inspector on `surface-sunken`. It opens in place, revealed with
  * `clip-path` and `opacity` (240ms in, 180ms out); nothing opens over the ledger.
  */
-function Inspector({ id, row, currency, instant }: InspectorProps) {
-  const [raw, setRaw] = useState(false);
-  const [copied, setCopied] = useState(false);
+function Inspector({ id, row, currency, raw, onRaw, instant }: InspectorProps) {
   const json = JSON.stringify(row.event, null, 2);
-
   return (
     <m.div
       id={id}
@@ -130,20 +131,9 @@ function Inspector({ id, row, currency, instant }: InspectorProps) {
       )}
       <FieldList fields={inspectorFields(row.event, currency)} />
       <div className="mt-3 flex items-center gap-1">
-        <button type="button" className="btn btn-ghost" aria-pressed={raw} onClick={() => setRaw((on) => !on)}>
-          {raw ? 'Hide raw JSON' : 'Show raw JSON'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => {
-            void navigator.clipboard?.writeText(json).then(() => {
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1400);
-            });
-          }}
-        >
-          {copied ? 'Copied' : 'Copy JSON'}
+        <button type="button" className="btn btn-ghost" aria-pressed={raw} onClick={() => onRaw(row.key)}>
+          <Braces size={14} aria-hidden="true" />
+          {raw ? 'Hide raw JSON' : 'Raw JSON'}
         </button>
       </div>
       {raw && (
@@ -158,45 +148,69 @@ function Inspector({ id, row, currency, instant }: InspectorProps) {
 interface RowProps {
   row: LedgerRow;
   expanded: boolean;
+  raw: boolean;
   showVariants: boolean;
   currency: string;
   instant: boolean;
   onToggle: (key: string) => void;
+  onRaw: (key: string) => void;
 }
 
+const ICON_KEY =
+  'hover-surface text-ink-tertiary grid size-8 shrink-0 place-items-center rounded-full hover:text-ink-primary pointer-coarse:size-11';
+
 /**
- * One persisted event. Collapsed it is 32px (44px on coarse pointers): seq, turn, variant mark,
- * type, a one-line summary, and the P badge. The row at the playhead has a 2px ink bar on its
- * left edge. Colours change at once; only the inspector animates.
+ * One persisted event in two lines: what happened in plain English, then seq, turn, the event
+ * type and its P badge. Raw JSON and Copy are one click away at the right. The row at the
+ * playhead carries an indigo tint.
  */
-function LedgerRowViewImpl({ row, expanded, showVariants, currency, instant, onToggle }: RowProps) {
+function LedgerRowViewImpl({ row, expanded, raw, showVariants, currency, instant, onToggle, onRaw }: RowProps) {
   const detailId = useId();
+  const [copied, setCopied] = useState(false);
   const { event } = row;
+  const copy = () => {
+    void navigator.clipboard?.writeText(JSON.stringify(event, null, 2)).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    });
+  };
   return (
     <div data-row-key={row.key} data-current={row.current} data-node={row.node}>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={expanded ? detailId : undefined}
-        onClick={() => onToggle(row.key)}
-        className={`type-data hover-surface text-ink-secondary border-line grid min-h-8 w-full grid-cols-[2.5rem_1.75rem_auto_auto_minmax(0,1fr)_auto] items-center gap-2 border-b px-3 text-left pointer-coarse:min-h-11 ${
-          row.current ? 'shadow-[inset_2px_0_0_var(--ink-primary)]' : ''
-        } ${expanded ? 'text-ink-primary' : ''}`}
+      <div
+        className={`border-line flex h-14 items-center gap-1 border-b pr-2 pointer-coarse:h-16 ${
+          row.current ? 'bg-indigo-tint' : expanded ? 'bg-surface-sunken' : 'bg-surface'
+        }`}
       >
-        <span className="type-micro text-ink-tertiary text-right">{event.seq}</span>
-        <span className="type-micro">t{event.turn ?? '\u2014'}</span>
-        {showVariants && row.variant ? <VariantMark variant={row.variant} /> : <span aria-hidden="true" />}
-        <span className="text-ink-primary whitespace-nowrap">{event.type}</span>
-        <span className="truncate">{summarize(event, currency)}</span>
-        <span className="flex items-center gap-1">
-          {row.unlisted && (
-            <span className="type-micro bg-amber-tint text-amber-ink h-4 rounded-xs px-1">unlisted</span>
-          )}
-          <VerdictBadge row={row} />
-        </span>
-      </button>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={expanded ? detailId : undefined}
+          onClick={() => onToggle(row.key)}
+          className="flex h-full min-w-0 flex-1 flex-col justify-center gap-0.5 pl-3 text-left"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {showVariants && row.variant ? <VariantMark variant={row.variant} /> : null}
+            <span className="type-caption text-ink-primary truncate font-semibold">{humanSummary(event, currency)}</span>
+          </span>
+          <span className="type-micro text-ink-tertiary flex min-w-0 items-center gap-2">
+            <span>seq {event.seq}</span>
+            <span>t{event.turn ?? '\u2014'}</span>
+            <span className="truncate">{event.type}</span>
+            {row.unlisted && <span className="bg-amber-tint text-amber-ink h-4 rounded-xs px-1">unlisted</span>}
+            <VerdictBadge row={row} />
+          </span>
+        </button>
+        <button type="button" className={ICON_KEY} aria-label={`Raw JSON of event ${event.seq}`} aria-pressed={raw} onClick={() => onRaw(row.key)}>
+          <Braces size={15} aria-hidden="true" />
+        </button>
+        <button type="button" className={ICON_KEY} aria-label={copied ? 'Copied' : `Copy event ${event.seq} as JSON`} onClick={copy}>
+          {copied ? <Check size={15} className="text-emerald-ink" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+        </button>
+      </div>
       <AnimatePresence initial={false}>
-        {expanded && <Inspector key="inspector" id={detailId} row={row} currency={currency} instant={instant} />}
+        {expanded && (
+          <Inspector key="inspector" id={detailId} row={row} currency={currency} raw={raw} onRaw={onRaw} instant={instant} />
+        )}
       </AnimatePresence>
     </div>
   );

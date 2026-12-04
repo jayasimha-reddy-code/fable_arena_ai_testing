@@ -5,13 +5,14 @@ import { useSearchParams } from 'next/navigation';
 import { PageShell } from '@/components/shell/PageShell';
 import { ScenarioDesigner } from './ScenarioDesigner';
 
-const LEDE = 'Pick scenarios, add faults and chaos, then launch both agents into the same storm.';
+const TITLE = 'Fault Lab — Stress-Test Your Own Failure Mix';
+const LEDE = 'Pick the disasters, dial in extra faults and chaos, see exactly what changes, then launch both agents into the same storm.';
 
 /** Reads the shared configuration once; the designer keeps it in state and mirrors it back. */
 export function DesignerRoute() {
   const params = useSearchParams();
   return (
-    <PageShell title="Fault Lab" lede={LEDE} icon={FlaskConical}>
+    <PageShell title={TITLE} lede={LEDE} icon={FlaskConical}>
       <ScenarioDesigner initialSearch={params.toString()} />
     </PageShell>
   );
@@ -20,7 +21,7 @@ export function DesignerRoute() {
 /** Static frame while the search params resolve: no shimmer. */
 export function DesignerFallback() {
   return (
-    <PageShell title="Fault Lab" lede={LEDE} icon={FlaskConical}>
+    <PageShell title={TITLE} lede={LEDE} icon={FlaskConical}>
       <div aria-hidden="true" className="skeleton h-64 w-full" />
     </PageShell>
   );

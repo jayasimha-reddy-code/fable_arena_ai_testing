@@ -79,11 +79,11 @@ export function Segmented<T extends string | number>({
               <m.span
                 layoutId={`segmented-${id}`}
                 transition={SPRING_LAYOUT}
-                className="bg-surface shadow-control absolute inset-0 rounded-full"
+                className="bg-surface shadow-control absolute inset-0 z-0 rounded-full"
                 aria-hidden="true"
               />
             )}
-            <span className="relative">{option.label}</span>
+            <span className="relative z-10">{option.label}</span>
           </button>
         );
       })}
