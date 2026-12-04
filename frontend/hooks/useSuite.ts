@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { HealthResponse, ScenariosResponse } from '@/lib/api-types';
 import { getHealth, getScenarios } from '@/lib/api';
 import { FableApiError } from '@/lib/errors';
@@ -66,13 +66,12 @@ export function useSuite(): Suite {
     return () => controller.abort();
   }, [attempt]);
 
-  return {
-    health,
-    scenarios,
-    retry: () => {
-      setHealth({ status: 'loading' });
-      setScenarios({ status: 'loading' });
-      setAttempt((n) => n + 1);
-    },
-  };
+  // Stable, so memoized consumers (the landing copy) do not re-render when the page does.
+  const retry = useCallback(() => {
+    setHealth({ status: 'loading' });
+    setScenarios({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  }, []);
+
+  return { health, scenarios, retry };
 }

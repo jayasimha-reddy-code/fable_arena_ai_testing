@@ -309,9 +309,3 @@ export function anyInvalid(edited: readonly EditableOp[]): boolean {
 export function setParam(op: Op, key: string, value: number | string | null): Op {
   return { ...op, [key]: value } as Op;
 }
-
-/** The expected-outcome glyph of a scenario-picker row. */
-export const OUTCOME_GLYPH: Readonly<Record<Scenario['expected_outcome'], { glyph: string; label: string }>> = {
-  resolved: { glyph: '\u2713', label: 'expected to resolve' },
-  escalated: { glyph: '\u2933', label: 'expected to escalate' },
-};

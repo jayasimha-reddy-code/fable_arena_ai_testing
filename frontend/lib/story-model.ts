@@ -336,7 +336,7 @@ export function beatOf(event: TraceEvent, currency = 'USD'): Omit<Beat, 'key' | 
 /** A one-line human summary for any event, used by the Event Log rows. */
 export function humanSummary(event: TraceEvent, currency = 'USD'): string {
   if (event.type === 'state.transition') {
-    return `${STATE_LABEL[event.from_state]} → ${STATE_LABEL[event.to_state]}${event.reason ? ` · ${event.reason}` : ''}`;
+    return `${STATE_LABEL[event.from_state]} to ${STATE_LABEL[event.to_state]}${event.reason ? ` · ${event.reason}` : ''}`;
   }
   if (event.type === 'scenario.finished') {
     return `Finished ${event.outcome} · ${formatMoney(event.confirmed_total_cents, currency)} confirmed · score ${scenarioScore(event.score).toFixed(3)}`;

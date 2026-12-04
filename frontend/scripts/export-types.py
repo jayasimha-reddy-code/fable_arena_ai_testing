@@ -189,7 +189,9 @@ def emit_events(defs: dict[str, Any], names: set[str]) -> str:
     return "".join(out)
 
 
-def emit_api(defs: dict[str, Any], names: set[str], event_names: set[str], requests: set[str]) -> str:
+def emit_api(
+    defs: dict[str, Any], names: set[str], event_names: set[str], requests: set[str]
+) -> str:
     used = sorted(
         {n for name in names for n in refs_in(defs[name])} & event_names,
     )

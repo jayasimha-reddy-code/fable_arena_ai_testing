@@ -2,7 +2,7 @@
 
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Ban, OctagonX } from 'lucide-react';
-import { memo } from 'react';
+import { memo, type ReactElement } from 'react';
 import type { State } from '@/lib/events';
 import type { NodeView } from '@/lib/map-model';
 import { STATE_ICON } from '../stateIcons';
@@ -17,6 +17,11 @@ export interface FlowNodeData extends Record<string, unknown> {
   showHardened: boolean;
   /** The agents begin every scenario here, so the start state counts as visited once one has begun. */
   started: boolean;
+  /**
+   * Portrait (sm): the whole map is fitted into a phone width, so the card drops its icon tile and
+   * gives the room to a larger label that may wrap onto two lines.
+   */
+  compact: boolean;
 }
 
 export type FlowNodeType = Node<FlowNodeData, 'flow'>;
@@ -27,6 +32,9 @@ const HANDLES = [
   ['b', Position.Bottom],
   ['l', Position.Left],
 ] as const;
+
+// Nodes re-render on every frame of a replay; hoisted icon elements are skipped by React.
+const ICON = Object.fromEntries(Object.entries(STATE_ICON).map(([state, Icon]) => [state, <Icon key={state} size={17} aria-hidden="true" />])) as Record<State, ReactElement>;
 
 const TONE = {
   fault: { card: 'border-amber', tile: 'bg-amber-tint text-amber-ink' },
@@ -40,8 +48,7 @@ const TONE = {
  * position is a dashed coral ring and the Hardened agent's a solid emerald ring.
  */
 function FlowNodeImpl({ data }: NodeProps<FlowNodeType>) {
-  const { view, label, state, showBaseline, showHardened, started } = data;
-  const Icon = STATE_ICON[state];
+  const { view, label, state, showBaseline, showHardened, started, compact } = data;
   const tone = view.tone ? TONE[view.tone] : null;
   const baseHere = showBaseline && view.occupants.includes('baseline');
   const hardHere = showHardened && view.occupants.includes('hardened');
@@ -52,7 +59,7 @@ function FlowNodeImpl({ data }: NodeProps<FlowNodeType>) {
 
   return (
     <div
-      className={`bg-surface shadow-card relative flex h-full w-full items-center gap-2.5 rounded-xl border px-3 ${
+      className={`bg-surface shadow-card relative flex h-full w-full items-center rounded-xl border ${compact ? 'px-2.5' : 'gap-2.5 px-3'} ${
         tone ? tone.card : visited ? 'border-line-strong' : 'border-line'
       }`}
     >
@@ -65,15 +72,21 @@ function FlowNodeImpl({ data }: NodeProps<FlowNodeType>) {
       {hardHere && (
         <span aria-hidden="true" className="border-emerald pointer-events-none absolute -inset-[4px] rounded-[19px] border-2" />
       )}
-      <span
-        className={`grid size-9 shrink-0 place-items-center rounded-md ${
-          tone ? tone.tile : visited ? 'bg-indigo-tint text-indigo-ink' : 'bg-surface-sunken text-ink-tertiary'
-        }`}
-      >
-        <Icon size={17} aria-hidden="true" />
-      </span>
+      {!compact && (
+        <span
+          className={`grid size-9 shrink-0 place-items-center rounded-md ${
+            tone ? tone.tile : visited ? 'bg-indigo-tint text-indigo-ink' : 'bg-surface-sunken text-ink-tertiary'
+          }`}
+        >
+          {ICON[state]}
+        </span>
+      )}
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={`text-[14px] leading-[18px] font-semibold tracking-[-0.01em] whitespace-nowrap ${visited ? 'text-ink-primary' : 'text-ink-secondary'}`}>
+        <span
+          className={`font-semibold tracking-[-0.01em] ${compact ? 'line-clamp-2 text-[16px] leading-[18px]' : 'text-[14px] leading-[18px] whitespace-nowrap'} ${
+            visited ? 'text-ink-primary' : 'text-ink-secondary'
+          }`}
+        >
           {label}
         </span>
         <span className="type-micro text-ink-tertiary flex items-center gap-1.5 whitespace-nowrap">
@@ -88,7 +101,7 @@ function FlowNodeImpl({ data }: NodeProps<FlowNodeType>) {
               }`}
               aria-label={`${worst.property} ${worst.verdict}`}
             >
-              {worst.property}
+              {!compact && worst.property}
               {worst.verdict === 'violation' ? <OctagonX size={10} strokeWidth={2.5} aria-hidden="true" /> : <Ban size={10} strokeWidth={2.5} aria-hidden="true" />}
             </span>
           )}

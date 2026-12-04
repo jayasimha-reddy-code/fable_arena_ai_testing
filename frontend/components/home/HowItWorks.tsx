@@ -16,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
+import { memo, useMemo } from 'react';
 import type { Band } from '@/components/lattice/arenaHeroModel';
 import type { Loadable } from '@/hooks/useSuite';
 import { DEFAULT_SEED, type Scenario, type ScenariosResponse } from '@/lib/api-types';
@@ -42,7 +43,7 @@ function DisastersCard({ suite }: { suite: readonly Scenario[] | null }) {
         <span className="bg-rose-tint text-rose-ink grid size-11 place-items-center rounded-2xl">
           <Plane size={20} aria-hidden="true" />
         </span>
-        <h3 className="type-headline mt-5">{suite ? suite.length : 20} Real Travel Disasters</h3>
+        <h3 className="type-headline mt-5">{suite ? suite.length : 20} Travel Disasters</h3>
         <p className="text-ink-secondary mt-2 text-[15px] leading-6">
           Each scenario is a trip that goes wrong in one specific way. They are grouped into four color-coded tracks,
           so you always know what kind of trouble hit.
@@ -73,8 +74,8 @@ function DisastersCard({ suite }: { suite: readonly Scenario[] | null }) {
         })}
       </ul>
       {first && last && (
-        <p className="type-micro text-ink-tertiary">
-          {first} to {last}, served live by GET /api/scenarios
+        <p className="type-caption text-ink-tertiary">
+          <span className="font-mono">{first}</span> to <span className="font-mono">{last}</span>, served live by <span className="font-mono">GET /api/scenarios</span>
         </p>
       )}
     </m.article>
@@ -292,8 +293,16 @@ interface HowItWorksProps {
  * then the four track cards populated from `GET /api/scenarios`. Hovering a track card lights its
  * spheres in the sculpture, and hovering a sphere lights its card.
  */
+// Hovering a sphere changes `focusBand` many times a second: the bento never depends on it, and
+// only the track cards whose focus changed re-render.
+const Disasters = memo(DisastersCard);
+const Race = memo(RaceCard);
+const Proof = memo(ProofCard);
+const Track = memo(TrackCard);
+
 export function HowItWorks({ scenarios, latest, focusBand, onFocusBand, onRetry }: HowItWorksProps) {
   const suite = scenarios.status === 'ready' ? scenarios.data.scenarios : null;
+  const byBand = useMemo(() => new Map(TRACKS.map((t) => [t.band, (suite ?? []).filter((s) => s.band === t.band)] as const)), [suite]);
   return (
     <div className="mx-auto flex max-w-[1320px] flex-col gap-20 px-5 pt-8 pb-[calc(96px+var(--dev-inset))] md:px-8 md:pt-12 lg:gap-24">
       <section aria-labelledby="how-title" className="flex flex-col gap-8">
@@ -306,9 +315,9 @@ export function HowItWorks({ scenarios, latest, focusBand, onFocusBand, onRetry 
           </p>
         </m.div>
         <div className="grid gap-4 lg:grid-cols-12 lg:grid-rows-[auto_auto] lg:gap-5">
-          <DisastersCard suite={suite} />
-          <RaceCard />
-          <ProofCard latest={latest} />
+          <Disasters suite={suite} />
+          <Race />
+          <Proof latest={latest} />
         </div>
       </section>
 
@@ -332,11 +341,11 @@ export function HowItWorks({ scenarios, latest, focusBand, onFocusBand, onRetry 
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {suite
               ? TRACKS.map((track, i) => (
-                  <TrackCard
+                  <Track
                     key={track.band}
                     index={i}
                     track={track}
-                    scenarios={suite.filter((s) => s.band === track.band)}
+                    scenarios={byBand.get(track.band) ?? []}
                     focused={focusBand === track.band}
                     onFocusBand={onFocusBand}
                   />

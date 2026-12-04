@@ -38,7 +38,12 @@ export function SlideOver({ open, onClose, title, description, icon: Icon, iconT
   useEffect(() => {
     if (!open) return;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const frame = requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
+    // Focus the panel unless something inside it already took focus (the Event Log focuses the
+    // row a map click asked for).
+    const frame = requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (panel && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+    });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();

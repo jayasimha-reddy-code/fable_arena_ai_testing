@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "duckdb>=2.0.1",
     "fastapi>=0.165.0",
+    "fastmcp>=4.2.6",
     "httpx>=0.29.0",
     "pydantic>=2.14.4",
     "pydantic-ai-slim[anthropic,openai]>=2.77.0",
@@ -25,6 +26,7 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+exclude = [".kiro/skills", ".venv", "frontend/node_modules", "frontend/.next", "frontend/.next-e2e"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "C4", "PT", "ASYNC", "PTH", "T20", "RET", "ARG"]
@@ -32,6 +34,7 @@ ignore = ["RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
 "backend/tests/*" = ["ARG", "E501", "SLF001"]
+"power/fable-arena/server.py" = ["E402"]
 
 [tool.ty.environment]
 python-version = "3.12"

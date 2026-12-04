@@ -10,8 +10,6 @@ export type ChipTone = 'pending' | 'ok' | 'warn' | 'fail';
 export interface IntegrityChip {
   id: ChipId;
   tone: ChipTone;
-  /** Glyph that carries the state without colour: ✓ ! ✕ or an empty string. */
-  glyph: '✓' | '!' | '✕' | '';
   /** Short value shown on the chip, for example a hash prefix or `k/n applied`. */
   value: string;
   /** Accessible name and the first line of the inline detail row. */
@@ -19,7 +17,6 @@ export interface IntegrityChip {
   detail: string[];
 }
 
-const GLYPH: Record<ChipTone, IntegrityChip['glyph']> = { pending: '', ok: '✓', warn: '!', fail: '✕' };
 const prefix = (hash: string | null): string => (hash ? hash.slice(0, 8) : '…');
 
 export interface P5Input {
@@ -51,7 +48,7 @@ export function p5Chip({ runs }: P5Input): IntegrityChip {
   const recorded = results.length > 0 && results.every((r) => r.state !== 'pending');
   const value =
     tone === 'fail' ? 'mismatch' : recorded || tone === 'ok' ? prefix(first?.hash ?? null) : '…';
-  return { id: 'P5', tone, glyph: GLYPH[tone], value, summary, detail };
+  return { id: 'P5', tone, value, summary, detail };
 }
 
 export type P6Input =
@@ -102,7 +99,7 @@ export function p7Chip(streams: readonly P7Stream[]): IntegrityChip {
     return chip('P7', 'fail', 'hash mismatch', HASH_MISMATCH_MESSAGE, detail);
   }
   if (gap?.gap) {
-    return chip('P7', 'warn', `gap ${gap.gap.from} → ${gap.gap.to}`, streamGapMessage(gap.gap.from, gap.gap.to), detail);
+    return chip('P7', 'warn', `gap ${gap.gap.from} to ${gap.gap.to}`, streamGapMessage(gap.gap.from, gap.gap.to), detail);
   }
   const resuming = streams.find((s) => s.resuming !== null);
   if (resuming) {
@@ -153,7 +150,7 @@ function chip(
   summary: string,
   detail: string[],
 ): IntegrityChip {
-  return { id, tone, glyph: GLYPH[tone], value, summary, detail };
+  return { id, tone, value, summary, detail };
 }
 
 export { summarizeApplied };

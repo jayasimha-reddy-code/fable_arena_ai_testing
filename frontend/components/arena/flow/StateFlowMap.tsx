@@ -14,7 +14,7 @@ import {
   type NodeHandle,
 } from '@xyflow/react';
 import { Hand, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AgentMark } from '@/components/ui/AgentBadge';
 import { Segmented } from '@/components/ui/Segmented';
 import type { Solo } from '@/hooks/useArenaUrl';
@@ -22,7 +22,7 @@ import { useFrameValue } from '@/hooks/useFrameValue';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import type { State } from '@/lib/events';
 import { EDGES, STATES, edgeId, isTerminal } from '@/lib/fsm';
-import { FLOW_NODE, edgeSides, flowBounds, flowPosition, type FlowOrientation, type Side } from '@/lib/flow-layout';
+import { FLOW_NODE, edgeSides, flowBounds, flowPosition, flowRoute, type FlowOrientation, type Point, type Side } from '@/lib/flow-layout';
 import { deriveMap, type StreamInput, type Variant } from '@/lib/map-model';
 import { STATE_LABEL } from '@/lib/story-model';
 import { useArena, useArenaUi } from '../ArenaContext';
@@ -32,8 +32,12 @@ import { FlowNode, type FlowNodeData } from './FlowNode';
 const NODE_TYPES = { flow: FlowNode };
 const EDGE_TYPES = { flow: FlowEdge };
 const NO_SEQ: Readonly<Record<string, number>> = {};
-/** Both mode keeps the two agents' lines 6px apart so neither hides the other. */
-const SHIFT: Readonly<Record<Variant, number>> = { baseline: -3, hardened: 3 };
+const NO_POINTS: readonly Point[] = [];
+/** Both mode keeps the two agents' lines apart so neither hides the other, inside one lane. */
+const SHIFT: Readonly<Record<FlowOrientation, Readonly<Record<Variant, number>>>> = {
+  landscape: { baseline: -3, hardened: 3 },
+  portrait: { baseline: -2, hardened: 2 },
+};
 
 const SOLO_OPTIONS = [
   { value: 'both', label: 'Both' },
@@ -43,6 +47,13 @@ const SOLO_OPTIONS = [
 
 /** Map labels are the friendly names, with the one long one shortened to fit the card. */
 const MAP_LABEL = (state: State): string => (state === 'BLOCKED' ? 'Blocked' : STATE_LABEL[state]);
+
+/** The pane takes the shape of the whole map in each orientation, so the fit never letterboxes. */
+const aspectOf = (orientation: FlowOrientation) => {
+  const b = flowBounds(orientation);
+  return `${b.width} / ${b.height}`;
+};
+const ASPECT = { '--flow-aspect-sm': aspectOf('portrait'), '--flow-aspect-md': aspectOf('landscape') } as CSSProperties;
 
 const ARIA = {
   'node.a11yDescription.default': 'A state of the agent. The event log lists every event at it.',
@@ -127,6 +138,7 @@ function FlowCanvas({ orientation, explore, fitSignal }: CanvasProps) {
           terminal: isTerminal(id),
           showBaseline,
           showHardened,
+          compact: isSm,
           started: id === 'PLANNING' && (map.positions.baseline !== null || map.positions.hardened !== null),
         };
         return {
@@ -145,7 +157,7 @@ function FlowCanvas({ orientation, explore, fitSignal }: CanvasProps) {
           ariaLabel: STATE_LABEL[id],
         };
       }),
-    [map.nodes, map.positions, orientation, size.width, size.height, handles, showBaseline, showHardened],
+    [map.nodes, map.positions, orientation, isSm, size.width, size.height, handles, showBaseline, showHardened],
   );
 
   const edges = useMemo<Edge[]>(() => {
@@ -153,7 +165,7 @@ function FlowCanvas({ orientation, explore, fitSignal }: CanvasProps) {
     const reducedMotion = state.reducedMotion;
     const topology: Edge[] = EDGES.map((e) => {
       const sides = edgeSides(e.from, e.to, orientation);
-      const data: FlowEdgeData = { layer: 'topology', current: false, hopKey: null, shift: 0, reducedMotion };
+      const data: FlowEdgeData = { layer: 'topology', points: flowRoute(e.from, e.to, orientation) ?? NO_POINTS, current: false, hopKey: null, shift: 0, reducedMotion };
       return {
         id: `topo:${e.id}`,
         type: 'flow',
@@ -175,9 +187,10 @@ function FlowCanvas({ orientation, explore, fitSignal }: CanvasProps) {
         const current = variant === 'baseline' ? view.currentBaseline : view.currentHardened;
         const data: FlowEdgeData = {
           layer: variant,
+          points: flowRoute(view.from, view.to, orientation) ?? NO_POINTS,
           current,
           hopKey: current ? hops[variant] : null,
-          shift: both ? SHIFT[variant] : 0,
+          shift: both ? SHIFT[orientation][variant] : 0,
           reducedMotion,
         };
         traced.push({
@@ -200,7 +213,7 @@ function FlowCanvas({ orientation, explore, fitSignal }: CanvasProps) {
   // The whole map always fits its pane; it refits when the pane or the orientation changes.
   useEffect(() => {
     if (width === 0 || height === 0) return;
-    void rf.fitBounds(flowBounds(orientation), { padding: 0.02, duration: 0 });
+    void rf.fitBounds(flowBounds(orientation), { padding: 0, duration: 0 });
   }, [rf, orientation, width, height, fitSignal]);
 
   const requestRef = useRef(ui.requestLedgerAt);
@@ -297,7 +310,9 @@ export function StateFlowMap() {
   const [explore, setExplore] = useState(false);
   const [fitSignal, setFitSignal] = useState(0);
   const orientation: FlowOrientation = isMd ? 'landscape' : 'portrait';
-  useEffect(() => setMounted(true), []);
+  // The canvas renders in a transition: React slices its first render, so switching to the map
+  // does not add the canvas to the commit that swaps the stage.
+  useEffect(() => startTransition(() => setMounted(true)), []);
   const fit = useCallback(() => setFitSignal((n) => n + 1), []);
 
   const positions = useMemo(() => {
@@ -343,7 +358,8 @@ export function StateFlowMap() {
           </div>
         </div>
         <div
-          className="flow-map relative aspect-[718/624] min-h-0 w-full md:aspect-[1432/548]"
+          className="flow-map relative aspect-(--flow-aspect-sm) min-h-0 w-full md:aspect-(--flow-aspect-md)"
+          style={ASPECT}
           data-explore={isMd ? true : explore}
           data-testid="state-flow-canvas"
         >

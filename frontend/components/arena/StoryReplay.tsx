@@ -26,7 +26,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { trackOf } from '@/components/home/tracks';
 import { AgentBadge } from '@/components/ui/AgentBadge';
 import { useFrameValue } from '@/hooks/useFrameValue';
@@ -53,6 +53,21 @@ import { useArena } from './ArenaContext';
 import { STATE_ICON } from './stateIcons';
 
 const NO_SEQ: Readonly<Record<string, number>> = {};
+const NO_BEATS: readonly Beat[] = [];
+
+// The stage re-renders on every frame of a replay; hoisted icon elements are skipped by React.
+const FAULT_MARK = <Zap size={11} strokeWidth={2.5} className="text-amber-ink" />;
+const INJECTION_MARK = <ShieldAlert size={11} strokeWidth={2.5} className="text-cyan-ink" />;
+const FAULT_LEGEND = <Zap size={12} strokeWidth={2.5} className="text-amber-ink" aria-hidden="true" />;
+const INJECTION_LEGEND = <ShieldAlert size={12} strokeWidth={2.5} className="text-cyan-ink" aria-hidden="true" />;
+const LIGHTBULB = <Lightbulb size={16} aria-hidden="true" />;
+const SPARKLES = <Sparkles size={14} aria-hidden="true" />;
+const FILE_SEARCH = <FileSearch size={14} aria-hidden="true" className="text-ink-tertiary mr-1.5 inline align-[-2px]" />;
+const CHECK_14 = <CircleCheck size={14} aria-hidden="true" />;
+const CROSS_14 = <CircleX size={14} aria-hidden="true" />;
+const HAND_14 = <Hand size={14} aria-hidden="true" />;
+const LIFEBUOY = <LifeBuoy size={13} aria-hidden="true" />;
+const OVER_CAP = <TriangleAlert size={12} aria-hidden="true" className="self-center" />;
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 const TILE: Readonly<Record<BeatTone, string>> = {
@@ -136,8 +151,15 @@ function BudgetMeter({ cap, spent, currency }: { cap: number; spent: number; cur
   const over = spent > cap;
   return (
     <div className="border-line flex flex-col gap-1.5 border-b px-4 py-3">
+      {/* Over the cap replaces the label instead of adding a line, so the steps below never move. */}
       <div className="flex items-baseline justify-between gap-3">
-        <span className="type-caption text-ink-secondary">Confirmed spend</span>
+        {over ? (
+          <span className="type-caption text-rose-ink inline-flex items-center gap-1">
+            {OVER_CAP} Over the cap
+          </span>
+        ) : (
+          <span className="type-caption text-ink-secondary">Confirmed spend</span>
+        )}
         <span className="type-data text-ink-secondary">
           <span className={`type-data-strong ${over ? 'text-rose-ink' : 'text-ink-primary'}`}>{formatMoney(spent, currency)}</span> of{' '}
           {formatMoney(cap, currency)} cap
@@ -159,20 +181,16 @@ function BudgetMeter({ cap, spent, currency }: { cap: number; spent: number; cur
           transition={{ type: 'spring', stiffness: 240, damping: 30 }}
         />
       </div>
-      {over && (
-        <p className="type-caption text-rose-ink inline-flex items-center gap-1">
-          <TriangleAlert size={12} aria-hidden="true" /> Over the cap
-        </p>
-      )}
+
     </div>
   );
 }
 
 function StateChip({ state }: { state: State | null }) {
-  if (!state) return <span className="type-caption text-ink-tertiary">Waiting to start</span>;
+  if (!state) return <span className="type-caption text-ink-tertiary inline-flex h-7 items-center">Waiting to start</span>;
   const Icon = STATE_ICON[state];
   return (
-    <span className="bg-indigo-tint text-indigo-ink type-label inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 whitespace-nowrap">
+    <span className="bg-indigo-tint text-indigo-ink type-label inline-flex h-7 flex-row-reverse items-center gap-1.5 rounded-full px-2.5 whitespace-nowrap">
       <Icon size={14} aria-hidden="true" />
       {STATE_LABEL[state]}
     </span>
@@ -194,7 +212,7 @@ function ResultChip({ story }: { story: AgentStory }) {
     <span
       className={`type-label inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 ${ok ? 'bg-emerald-tint text-emerald-ink' : 'bg-rose-tint text-rose-ink'}`}
     >
-      {ok ? <CircleCheck size={14} aria-hidden="true" /> : <CircleX size={14} aria-hidden="true" />}
+      {ok ? CHECK_14 : CROSS_14}
       {ok ? 'Reliable' : story.result.verdict === 'breach' ? 'Invariant breach' : 'Not reliable'}
       <span className="type-data">{story.result.score.toFixed(3)}</span>
     </span>
@@ -214,34 +232,54 @@ interface RaceCardProps {
 /** One agent's lane: where it is, what it spent, and every step it took in this scenario. */
 const RaceCard = memo(function RaceCard({ variant, story, scenarioId, turn, cap, currency, reducedMotion }: RaceCardProps) {
   const list = useRef<HTMLOListElement>(null);
+  const end = useRef<HTMLLIElement>(null);
   const stick = useRef(true);
+  // The steps render in a transition after the card itself, so switching back to Story Replay
+  // never builds every step of both agents in the commit that swaps the stage.
+  const [ready, setReady] = useState(false);
+  useEffect(() => startTransition(() => setReady(true)), []);
+  const beats = ready ? story.beats : NO_BEATS;
   const count = story.beats.length;
+  // Whether the reader is at the newest step comes from an observer on the last item, so scrolling
+  // the list never reads its layout.
   useEffect(() => {
-    const el = list.current;
-    if (!el || !stick.current) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [count, scenarioId, reducedMotion]);
+    const root = list.current;
+    const target = end.current;
+    if (!root || !target) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        stick.current = entry?.isIntersecting ?? true;
+      },
+      { root, rootMargin: '0px 0px 32px 0px' },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     stick.current = true;
   }, [scenarioId]);
+  useEffect(() => {
+    const el = list.current;
+    if (!el || !stick.current || !ready) return;
+    // The browser clamps the offset, so the list height is never read here.
+    el.scrollTo({ top: 1e7, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [count, scenarioId, reducedMotion, ready]);
 
   let lastTurn: number | null | undefined;
   return (
     <article aria-label={`${AGENT_NAME[variant]} in ${scenarioId}`} className="card flex min-w-0 flex-col overflow-hidden">
       <header className="border-line flex flex-wrap items-center gap-2 border-b px-4 py-3">
         <AgentBadge variant={variant} size="full" />
-        <span className="ml-auto">
+        {/* Anchored by its right edge (an rtl box), so a longer state name grows leftwards and the
+            replay never registers a layout shift for it. */}
+        <span className="flex min-w-0 flex-1 [direction:rtl]">
           <StateChip state={story.state} />
         </span>
       </header>
       <BudgetMeter cap={story.cap ?? cap} spent={story.spent} currency={currency} />
       <ol
         ref={list}
-        onScroll={(event) => {
-          const el = event.currentTarget;
-          stick.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 32;
-        }}
-        className="flex h-[320px] flex-col gap-2 overflow-y-auto px-3 py-3 [mask-image:linear-gradient(to_bottom,transparent_0,black_18px,black_calc(100%-12px),transparent_100%)] md:h-[340px]"
+        className="flex h-[320px] flex-col gap-2 overflow-y-auto px-3 py-3 contain-strict [mask-image:linear-gradient(to_bottom,transparent_0,black_18px,black_calc(100%-12px),transparent_100%)] md:h-[340px]"
         aria-live="off"
       >
         {count === 0 && (
@@ -250,13 +288,12 @@ const RaceCard = memo(function RaceCard({ variant, story, scenarioId, turn, cap,
           </li>
         )}
         <AnimatePresence initial={false}>
-          {story.beats.map((beat) => {
+          {beats.map((beat) => {
             const divider = beat.turn !== lastTurn && beat.turn !== null;
             lastTurn = beat.turn;
             return (
               <m.li
                 key={beat.key}
-                layout={reducedMotion ? false : 'position'}
                 initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, transition: { duration: 0.12 } }}
@@ -275,12 +312,12 @@ const RaceCard = memo(function RaceCard({ variant, story, scenarioId, turn, cap,
             );
           })}
         </AnimatePresence>
-      </ol>
-      <footer className="border-line flex min-h-12 items-center justify-between gap-2 border-t px-4 py-2">
+        <li ref={end} aria-hidden="true" className="h-px shrink-0" />
+      </ol>      <footer className="border-line flex min-h-12 items-center justify-between gap-2 border-t px-4 py-2">
         <ResultChip story={story} />
         {story.recovered > 0 && (
           <span className="type-caption text-emerald-ink inline-flex items-center gap-1">
-            <LifeBuoy size={13} aria-hidden="true" /> {story.recovered} recovered
+            {LIFEBUOY} {story.recovered} recovered
           </span>
         )}
       </footer>
@@ -323,7 +360,7 @@ function AlertStrip({ alerts, turn }: { alerts: readonly Alert[]; turn: number |
             </>
           ) : (
             <span className="type-caption inline-flex items-center gap-1.5">
-              <Sparkles size={14} aria-hidden="true" />
+              {SPARKLES}
               No outage, cancellation or injection at turn {turn ?? 0}.
             </span>
           )}
@@ -363,12 +400,12 @@ function ContextBanner({
           </span>
           <span className="type-data-strong bg-surface-sunken text-ink-primary inline-flex h-7 items-center rounded-full px-2.5">{scenarioId}</span>
           <span className="type-label bg-surface-sunken text-ink-secondary inline-flex h-7 items-center gap-1.5 rounded-full px-2.5">
-            {expected === 'resolved' ? <CircleCheck size={14} aria-hidden="true" /> : <Hand size={14} aria-hidden="true" />}
+            {expected === 'resolved' ? CHECK_14 : HAND_14}
             {expected === 'resolved' ? 'Should end booked' : 'Should hand off to a human'}
           </span>
         </div>
         <p className="type-body text-ink-secondary text-pretty">
-          <FileSearch size={14} aria-hidden="true" className="text-ink-tertiary mr-1.5 inline align-[-2px]" />
+          {FILE_SEARCH}
           {missionBrief(scenario, cap)}
         </p>
       </div>
@@ -404,10 +441,10 @@ function TakeawayCard({
     <section aria-labelledby="takeaway-title" className="card flex flex-col gap-3 p-4 md:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="bg-indigo-tint text-indigo-ink grid size-8 place-items-center rounded-sm">
-          <Lightbulb size={16} aria-hidden="true" />
+          {LIGHTBULB}
         </span>
         <h2 id="takeaway-title" className="type-title">What just happened?</h2>
-        <span className="type-micro text-ink-tertiary ml-auto">
+        <span className="type-micro text-ink-tertiary ml-auto [direction:rtl]">
           {scenarioId} · turn {turn ?? 0}
         </span>
       </div>
@@ -480,7 +517,7 @@ const ReplayScrubber = memo(function ReplayScrubber({
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="type-label text-ink-primary">Turns in {scenarioId}</h3>
           <span className="type-micro text-ink-tertiary">
-            t{first} → t{last}
+            t{first} to t{last}
           </span>
         </div>
         <div role="radiogroup" aria-label={`Turns of ${scenarioId}`} className="scrollbar-none flex gap-1.5 overflow-x-auto pb-1">
@@ -511,8 +548,8 @@ const ReplayScrubber = memo(function ReplayScrubber({
                 )}
                 <span className="type-data-strong relative z-10">t{step.turn}</span>
                 <span className="relative z-10 flex h-3 items-center gap-0.5" aria-hidden="true">
-                  {fault && <Zap size={11} strokeWidth={2.5} className="text-amber-ink" />}
-                  {injection && <ShieldAlert size={11} strokeWidth={2.5} className="text-cyan-ink" />}
+                  {fault && FAULT_MARK}
+                  {injection && INJECTION_MARK}
                 </span>
               </button>
             );
@@ -520,10 +557,10 @@ const ReplayScrubber = memo(function ReplayScrubber({
         </div>
         <p className="type-caption text-ink-tertiary flex flex-wrap gap-x-4 gap-y-1">
           <span className="inline-flex items-center gap-1">
-            <Zap size={12} strokeWidth={2.5} className="text-amber-ink" aria-hidden="true" /> a fault strikes
+            {FAULT_LEGEND} a fault strikes
           </span>
           <span className="inline-flex items-center gap-1">
-            <ShieldAlert size={12} strokeWidth={2.5} className="text-cyan-ink" aria-hidden="true" /> an injection arrives
+            {INJECTION_LEGEND} an injection arrives
           </span>
         </p>
       </div>

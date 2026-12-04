@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import {
   BufferGeometry,
   CatmullRomCurve3,
@@ -72,12 +72,13 @@ function StudioEnvironment() {
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const room = new RoomEnvironment();
-    const texture = pmrem.fromScene(room, 0.04).texture;
-    scene.environment = texture;
+    const target = pmrem.fromScene(room, 0.04);
+    scene.environment = target.texture;
     scene.environmentIntensity = 0.9;
     return () => {
       scene.environment = null;
-      texture.dispose();
+      // The render target, not just its texture: only that releases the texture and framebuffer.
+      target.dispose();
       pmrem.dispose();
       room.dispose();
     };
@@ -122,20 +123,25 @@ function Lifecycle({ onReady, onLost }: { onReady: () => void; onLost: () => voi
   return null;
 }
 
-function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, pointerRef }: HeroSceneProps) {
+interface SculptureProps {
+  nodes: readonly HeroNode[];
+  palette: HeroPalette;
+  /** Focus, hover and the hover callback arrive through refs: a hover never re-renders 20 meshes. */
+  focusRef: RefObject<Band | null>;
+  hoverRef: RefObject<number | null>;
+  onHoverRef: RefObject<(index: number | null) => void>;
+  tooltipRef: RefObject<HTMLDivElement | null>;
+  pointerRef: RefObject<{ x: number; y: number }>;
+}
+
+const Sculpture = memo(function Sculpture({ nodes, palette, focusRef, hoverRef, onHoverRef, tooltipRef, pointerRef }: SculptureProps) {
   const tilt = useRef<Group>(null);
   const spin = useRef<Group>(null);
   const meshes = useRef<(Mesh | null)[]>([]);
   const angle = useRef(0);
   const appear = useRef<number[]>([]);
   const born = useRef<number | null>(null);
-  const focusRef = useRef(focusBand);
-  const hoverRef = useRef(hovered);
   const world = useMemo(() => new Vector3(), []);
-  useEffect(() => {
-    focusRef.current = focusBand;
-    hoverRef.current = hovered;
-  }, [focusBand, hovered]);
 
   // Every GPU resource below is allocated here and released in the matching cleanup.
   const sphere = useMemo(() => new SphereGeometry(1, 48, 32), []);
@@ -254,11 +260,12 @@ function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, po
     }
     if (spin.current) spin.current.rotation.y = damp(spin.current.rotation.y, angle.current + pointer.x * 0.38, 2.5, dt);
 
-    nodes.forEach((node, i) => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const node = nodes[i]!;
       const mesh = meshes.current[i];
       const material = nodeMaterials[i];
-      if (!mesh || !material) return;
-      const started = t - born.current! > 0.12 + i * 0.035;
+      if (!mesh || !material) continue;
+      const started = t - born.current > 0.12 + i * 0.035;
       appear.current[i] = damp(appear.current[i] ?? 0, started ? 1 : 0, 5, dt);
       const inFocus = focus === null || focus === node.band;
       const lifted = hover === i ? 1.34 : focus === node.band ? 1.12 : 1;
@@ -271,7 +278,7 @@ function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, po
         7,
         dt,
       );
-    });
+    }
     for (const f of filaments) {
       const inFocus = focus === null || focus === f.band;
       f.coreMaterial.opacity = damp(f.coreMaterial.opacity, inFocus ? 0.85 : 0.18, 7, dt);
@@ -289,15 +296,26 @@ function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, po
     }
   });
 
-  const over = (index: number) => (event: ThreeEvent<PointerEvent>) => {
-    event.stopPropagation();
-    document.body.style.cursor = 'pointer';
-    onHover(index);
-  };
-  const out = () => {
+  // One stable pair of handlers per sphere, so R3F never re-applies them.
+  const handlers = useMemo(
+    () =>
+      nodes.map((_, index) => ({
+        over: (event: ThreeEvent<PointerEvent>) => {
+          event.stopPropagation();
+          document.body.style.cursor = 'pointer';
+          onHoverRef.current(index);
+        },
+        click: (event: ThreeEvent<MouseEvent>) => {
+          event.stopPropagation();
+          onHoverRef.current(hoverRef.current === index ? null : index);
+        },
+      })),
+    [nodes, onHoverRef, hoverRef],
+  );
+  const out = useCallback(() => {
     document.body.style.cursor = '';
-    onHover(null);
-  };
+    onHoverRef.current(null);
+  }, [onHoverRef]);
   useEffect(() => () => void (document.body.style.cursor = ''), []);
 
   return (
@@ -321,12 +339,9 @@ function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, po
             material={nodeMaterials[i]}
             position={[node.position[0], node.position[1], node.position[2]]}
             scale={0.0001}
-            onPointerOver={over(i)}
+            onPointerOver={handlers[i]!.over}
             onPointerOut={out}
-            onClick={(event) => {
-              event.stopPropagation();
-              onHover(hovered === i ? null : i);
-            }}
+            onClick={handlers[i]!.click}
           />
         ))}
       </group>
@@ -334,6 +349,23 @@ function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, po
       <mesh geometry={sphere} material={core.heart} scale={0.34} raycast={() => null} />
     </group>
   );
+});
+
+/**
+ * Mounted last, so its cleanup runs after every resource above has been released: it records what
+ * the renderer still holds as a `fable-hero:disposed` performance mark, which makes a leak on
+ * unmount measurable from outside.
+ */
+function DisposalProbe() {
+  const gl = useThree((s) => s.gl);
+  useEffect(
+    () => () => {
+      const { geometries, textures } = gl.info.memory;
+      performance.mark('fable-hero:disposed', { detail: { geometries, textures, programs: gl.info.programs?.length ?? 0 } });
+    },
+    [gl],
+  );
+  return null;
 }
 
 /**
@@ -342,7 +374,15 @@ function Sculpture({ nodes, palette, focusBand, hovered, onHover, tooltipRef, po
  * room environment give the glass its sheen; the orbit drifts, floats and tilts toward the pointer.
  */
 export default function ArenaHeroScene(props: HeroSceneProps) {
-  const { palette, active, onReady, onLost, onHover } = props;
+  const { nodes, palette, focusBand, hovered, onHover, tooltipRef, pointerRef, active, onReady, onLost } = props;
+  const focusRef = useRef(focusBand);
+  const hoverRef = useRef(hovered);
+  const onHoverRef = useRef(onHover);
+  useEffect(() => {
+    focusRef.current = focusBand;
+    hoverRef.current = hovered;
+    onHoverRef.current = onHover;
+  });
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -364,7 +404,8 @@ export default function ArenaHeroScene(props: HeroSceneProps) {
       <directionalLight position={[-5, 1.5, -4]} intensity={1.8} color={palette.cyan} />
       <directionalLight position={[0, -4, 3]} intensity={0.5} color={palette.rose} />
       <pointLight position={[0, 0, 0]} intensity={5} distance={ORBIT_RADIUS * 1.8} decay={1.6} color={palette.indigo} />
-      <Sculpture {...props} />
+      <Sculpture nodes={nodes} palette={palette} focusRef={focusRef} hoverRef={hoverRef} onHoverRef={onHoverRef} tooltipRef={tooltipRef} pointerRef={pointerRef} />
+      <DisposalProbe />
     </Canvas>
   );
 }

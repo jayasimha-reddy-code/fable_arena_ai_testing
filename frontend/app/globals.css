@@ -433,6 +433,7 @@
     .btn,
     .btn-ghost {
       min-height: 44px;
+      min-width: 44px;
     }
   }
 
@@ -536,6 +537,8 @@
     flex: 1;
     min-width: 0;
     height: 24px;
+    /* In a column parent \lex: 1\ collapses the height to the 4px track; the floor keeps the hit area. */
+    min-height: 24px;
     background: transparent;
   }
   .range::-webkit-slider-runnable-track {
@@ -568,6 +571,7 @@
   @media (pointer: coarse) {
     .range {
       height: 44px;
+      min-height: 44px;
     }
   }
   /* A filled track: indigo up to the thumb, set through --fill, so the slider reads at a glance. */

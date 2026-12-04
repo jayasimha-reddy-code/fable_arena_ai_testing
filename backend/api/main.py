@@ -13,6 +13,7 @@ from typing import Annotated
 import duckdb
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
 from backend.api.schemas import (
@@ -29,7 +30,8 @@ from backend.core.config import DEFAULT_DUCKDB_PATH, SSE_HEARTBEAT_SECONDS, SUIT
 from backend.core.models import Heartbeat, TraceEvent
 from backend.core.mutation import analyze_coverage, apply_mutations, generate_config
 from backend.core.runner import RunManager
-from backend.core.scoring import DiffReport, build_dimension_diffs
+from backend.core.scoring import DiffReport
+from backend.core.service import ServiceError, build_diff_report, check_scenario_ids
 from backend.core.storage import RunRecord, Store, TraceLedger
 from backend.scenarios.catalog import default_suite
 
@@ -67,8 +69,15 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["*"],
     )
+    app.add_exception_handler(ServiceError, _service_error_response)
     _register_routes(app)
     return app
+
+
+def _service_error_response(_request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, ServiceError):
+        raise exc
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
 def get_store(request: Request) -> Store:
@@ -102,16 +111,6 @@ def _sse(event: TraceEvent) -> ServerSentEvent:
     return ServerSentEvent(data=event, event=event.type, id=str(event.seq))
 
 
-def _mismatches(a: RunRecord, b: RunRecord, store: Store) -> list[str]:
-    problems: list[str] = []
-    for field in ("seed", "suite_version", "mode", "chaos_rate", "scenario_ids", "mutation_config"):
-        if getattr(a, field) != getattr(b, field):
-            problems.append(field)
-    if store.load_scenarios(a.run_id) != store.load_scenarios(b.run_id):
-        problems.append("scenario/fault_schedule")
-    return problems
-
-
 def _register_routes(app: FastAPI) -> None:
     @app.get("/api/health")
     def health(store: StoreDep) -> HealthResponse:
@@ -139,11 +138,7 @@ def _register_routes(app: FastAPI) -> None:
 
     @app.post("/api/runs/start", status_code=202)
     async def start_run(body: StartRunRequest, manager: ManagerDep) -> StartRunResponse:
-        known = {s.scenario_id for s in default_suite()}
-        targets = body.mutation.scenario_ids if body.mutation else None
-        unknown = sorted({*(body.scenario_ids or []), *(targets or [])} - known)
-        if unknown:
-            raise HTTPException(status_code=422, detail=f"unknown scenario ids: {unknown}")
+        check_scenario_ids(body.scenario_ids, body.mutation)
         try:
             started = manager.start(
                 seed=body.seed,
@@ -213,49 +208,7 @@ def _register_routes(app: FastAPI) -> None:
 
     @app.get("/api/runs/{run_id}/compare")
     def compare_runs(run: RunDep, store: StoreDep, other: str | None = None) -> DiffReport:
-        other_id = other or run.paired_run_id
-        if other_id is None:
-            raise HTTPException(
-                status_code=409, detail="run has no paired run; pass ?other=<run_id>"
-            )
-        other_run = store.get_run(other_id)
-        if other_run is None:
-            raise HTTPException(status_code=404, detail=f"unknown run {other_id}")
-        if {run.agent_variant, other_run.agent_variant} != {"baseline", "hardened"}:
-            raise HTTPException(
-                status_code=409, detail="compare needs one baseline and one hardened run"
-            )
-        unfinished = [r.run_id for r in (run, other_run) if r.status != "completed"]
-        if unfinished:
-            raise HTTPException(status_code=409, detail=f"runs not completed: {unfinished}")
-        problems = _mismatches(run, other_run, store)
-        if problems:
-            raise HTTPException(status_code=409, detail=f"runs are not comparable: {problems}")
-        base, hard = (run, other_run) if run.agent_variant == "baseline" else (other_run, run)
-        base_scores, hard_scores = (
-            store.scenario_scores(base.run_id),
-            store.scenario_scores(hard.run_id),
-        )
-        diffs = []
-        for scenario_id in sorted(base_scores.keys() & hard_scores.keys()):
-            attributions = [
-                *store.attributions(base.run_id, scenario_id, "baseline"),
-                *store.attributions(hard.run_id, scenario_id, "hardened"),
-            ]
-            diffs += build_dimension_diffs(
-                scenario_id, base_scores[scenario_id], hard_scores[scenario_id], attributions
-            )
-        base_agg, hard_agg = base.aggregate or 0.0, hard.aggregate or 0.0
-        return DiffReport(
-            baseline_run_id=base.run_id,
-            hardened_run_id=hard.run_id,
-            seed=base.seed,
-            suite_version=base.suite_version,
-            baseline_aggregate=base_agg,
-            hardened_aggregate=hard_agg,
-            delta_aggregate=hard_agg - base_agg,
-            dimensions=diffs,
-        )
+        return build_diff_report(store, run.run_id, other)
 
     @app.post("/api/mutations/generate")
     def generate_mutations(body: MutationGenerateRequest) -> MutationGenerateResponse:

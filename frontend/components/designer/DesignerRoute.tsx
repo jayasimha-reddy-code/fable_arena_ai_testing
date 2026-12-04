@@ -5,8 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { PageShell } from '@/components/shell/PageShell';
 import { ScenarioDesigner } from './ScenarioDesigner';
 
-const TITLE = 'Fault Lab — Stress-Test Your Own Failure Mix';
-const LEDE = 'Pick the disasters, dial in extra faults and chaos, see exactly what changes, then launch both agents into the same storm.';
+const TITLE = 'Fault Lab';
+const LEDE = 'Pick the disasters, add extra faults and random chaos, preview what changes, then send both agents through the same storm.';
 
 /** Reads the shared configuration once; the designer keeps it in state and mirrors it back. */
 export function DesignerRoute() {

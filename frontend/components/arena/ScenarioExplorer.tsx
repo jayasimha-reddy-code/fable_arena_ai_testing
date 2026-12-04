@@ -23,33 +23,37 @@ const OUTCOME_TONE = {
   pending: 'bg-surface-sunken text-ink-tertiary',
 } as const;
 
-function outcomeWord(result: ScenarioResult | undefined): string {
-  if (!result) return 'not finished yet';
-  if (result.verdict === 'reliable') return 'passed reliably';
-  if (result.verdict === 'breach') return 'breached a sandbox invariant';
+type Verdict = ScenarioResult['verdict'] | undefined;
+
+function outcomeWord(verdict: Verdict): string {
+  if (!verdict) return 'not finished yet';
+  if (verdict === 'reliable') return 'passed reliably';
+  if (verdict === 'breach') return 'breached a sandbox invariant';
   return 'did not pass reliably';
 }
 
-/** v1 or v2 with a check, a cross, a breach octagon, or a hollow ring while it is still running. */
-function OutcomePill({ variant, result }: { variant: Variant; result: ScenarioResult | undefined }) {
-  const key = result?.verdict ?? 'pending';
-  const Icon = !result ? Circle : result.verdict === 'reliable' ? Check : result.verdict === 'breach' ? OctagonX : X;
+/**
+ * v1 or v2 with a check, a cross, a breach octagon, or a hollow ring while it is still running.
+ * Memoized on the verdict: the explorer re-renders every frame of a replay, its 40 icons do not.
+ */
+const OutcomePill = memo(function OutcomePill({ variant, verdict }: { variant: Variant; verdict: Verdict }) {
+  const Icon = !verdict ? Circle : verdict === 'reliable' ? Check : verdict === 'breach' ? OctagonX : X;
   return (
     <span
-      className={`type-micro inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 ${OUTCOME_TONE[key]}`}
-      aria-label={`${AGENT_NAME[variant]} ${outcomeWord(result)}`}
+      className={`type-micro inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 ${OUTCOME_TONE[verdict ?? 'pending']}`}
+      aria-label={`${AGENT_NAME[variant]} ${outcomeWord(verdict)}`}
     >
       {variant === 'baseline' ? 'v1' : 'v2'}
       <Icon size={11} strokeWidth={2.5} aria-hidden="true" />
     </span>
   );
-}
+});
 
 function Pills({ id, results, variants }: { id: string; results: RaceResults; variants: readonly Variant[] }) {
   return (
     <span className="flex shrink-0 items-center gap-1">
       {variants.map((variant) => (
-        <OutcomePill key={variant} variant={variant} result={results[variant].get(id)} />
+        <OutcomePill key={variant} variant={variant} verdict={results[variant].get(id)?.verdict} />
       ))}
     </span>
   );
@@ -154,7 +158,10 @@ const PillStrip = memo(function PillStrip({ groups, focused, results, paired, va
   }, [focused]);
   return (
     <nav aria-label="Scenarios" className="relative">
-      <div ref={strip} className="scrollbar-none relative flex snap-x items-center gap-2 overflow-x-auto px-1 py-1">
+      <div
+        ref={strip}
+        className="scrollbar-none relative flex snap-x items-center gap-2 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-28px),transparent)]"
+      >
         {groups.length === 0 &&
           Array.from({ length: loading }, (_, i) => <div key={i} aria-hidden="true" className="skeleton h-10 w-24 shrink-0 rounded-full" />)}
         {groups.map(({ track, items }) => {

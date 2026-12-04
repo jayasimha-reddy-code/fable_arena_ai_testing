@@ -8,4 +8,10 @@ __pycache__/
 .hypothesis/
 data/*.duckdb
 data/*.duckdb.wal
+data/*.duckdb.tmp
 node_modules/
+.playwright-mcp/
+.impeccable/hook.cache.json
+.DS_Store
+Thumbs.db
+

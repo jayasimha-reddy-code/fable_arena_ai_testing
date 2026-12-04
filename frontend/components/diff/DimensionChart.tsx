@@ -25,15 +25,34 @@ interface Datum {
 const MONO = 'var(--font-jetbrains-mono), ui-monospace, monospace';
 const SANS = 'var(--font-jakarta), system-ui, sans-serif';
 
-function DimensionTick({ x = 0, y = 0, payload, data }: { x?: number; y?: number; payload?: { value?: string }; data: readonly Datum[] }) {
+function DimensionTick({
+  x = 0,
+  y = 0,
+  payload,
+  data,
+  compact,
+}: {
+  x?: number;
+  y?: number;
+  payload?: { value?: string };
+  data: readonly Datum[];
+  /** Phone width: one word per line, so a long name is never clipped by the axis. */
+  compact: boolean;
+}) {
   const datum = data.find((d) => d.name === payload?.value);
+  const lines = compact ? (payload?.value ?? '').split(' ') : [payload?.value ?? ''];
+  const top = -3 - (lines.length - 1) * 8;
   return (
     <g transform={`translate(${x},${y})`}>
-      <text x={-10} y={-3} textAnchor="end" fill="var(--ink-primary)" fontSize={13} fontWeight={600} fontFamily={SANS}>
-        {payload?.value}
+      <text x={-10} y={top} textAnchor="end" fill="var(--ink-primary)" fontSize={13} fontWeight={600} fontFamily={SANS}>
+        {lines.map((line, i) => (
+          <tspan key={line} x={-10} dy={i === 0 ? 0 : 15}>
+            {line}
+          </tspan>
+        ))}
       </text>
       {datum && (
-        <text x={-10} y={13} textAnchor="end" fill="var(--ink-tertiary)" fontSize={12} fontFamily={MONO}>
+        <text x={-10} y={top + (lines.length - 1) * 15 + 16} textAnchor="end" fill="var(--ink-tertiary)" fontSize={12} fontFamily={MONO}>
           weight {Math.round(datum.weight * 100)}%
         </text>
       )}
@@ -64,7 +83,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
         </span>
       </p>
       <p className="type-micro text-ink-tertiary">
-        adds {datum.c1.toFixed(3)} → {datum.c2.toFixed(3)} to the overall score
+        adds {datum.c1.toFixed(3)} (Naive v1) and {datum.c2.toFixed(3)} (Hardened v2) to the overall score
       </p>
     </div>
   );
@@ -104,10 +123,12 @@ export default function DimensionChart({ means, animate = true }: { means: reado
           <YAxis
             type="category"
             dataKey="name"
-            width={wide ? 150 : 124}
+            width={wide ? 150 : 96}
             axisLine={false}
             tickLine={false}
-            tick={(props) => <DimensionTick x={Number(props.x)} y={Number(props.y)} payload={{ value: String(props.payload?.value ?? '') }} data={data} />}
+            tick={(props) => (
+              <DimensionTick x={Number(props.x)} y={Number(props.y)} payload={{ value: String(props.payload?.value ?? '') }} data={data} compact={!wide} />
+            )}
           />
           <Tooltip cursor={{ fill: 'var(--surface-sunken)' }} content={(props) => <ChartTooltip active={props.active} payload={props.payload as readonly { payload?: Datum }[] | undefined} />} />
           <Bar

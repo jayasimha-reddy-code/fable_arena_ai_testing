@@ -170,7 +170,7 @@ describe('error catalog: exact copy', () => {
       'Sandbox invariant breach in S08. This is a harness bug, not an agent result.',
     );
     expect(streamGapMessage(12, 15)).toBe(
-      'Stream gap: seq 12 → 15. The ledger in DuckDB is still complete; reload to re-read it.',
+      'Stream gap: seq 12 to 15. The ledger in DuckDB is still complete; reload to re-read it.',
     );
     expect(HASH_MISMATCH_MESSAGE).toBe("The events received don't match the recorded trace hash.");
     expect(networkMessage('http://x')).toContain('http://x');

@@ -24,9 +24,9 @@ export function PageShell({ title, lede, icon: Icon, actions, children }: PageSh
   return (
     <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 pt-4 pb-[calc(80px+var(--dev-inset))] md:px-6 md:pt-6 lg:px-8">
       <m.header
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+        transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
         className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
       >
         <div className="flex min-w-0 items-start gap-4">

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fable-arena",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://github.com/jayasimha-reddy-code/fable_arena_ai_testing",
+  "description": "Crash-test an AI agent in the FABLE arena: run a 20-scenario suite of outages, budget collisions, conflicting instructions and prompt injection, mutate scenarios, and compare a baseline agent with a hardened one from DuckDB traces.",
+  "author": {
+    "name": "Project FABLE"
+  },
+  "keywords": [
+    "crash-test agent",
+    "fable",
+    "agent reliability",
+    "fable arena",
+    "agent crash test",
+    "baseline vs hardened",
+    "scenario mutation",
+    "prompt injection test"
+  ]
+}

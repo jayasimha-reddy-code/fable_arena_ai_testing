@@ -90,7 +90,7 @@ function FilterPills({ filter, counts, onChange }: { filter: Filter; counts: Rea
     ...TRACKS.map((t) => ({ value: t.band as Filter, label: t.label, icon: t.icon, ink: t.ink })),
   ];
   return (
-    <div role="radiogroup" aria-label="Filter by track" className="scrollbar-none flex gap-1.5 overflow-x-auto pb-1">
+    <div role="radiogroup" aria-label="Filter by track" className="flex flex-wrap gap-1.5">
       {options.map(({ value, label, icon: Icon, ink }) => {
         const selected = filter === value;
         const track = value === 'all' ? null : trackOf(value);
@@ -496,7 +496,8 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
                   )}
                 </div>
                 <div className="@container">
-                  <ul className="grid grid-cols-1 gap-3 @min-[620px]:grid-cols-2">
+                  {/* An odd card out spans the row, so a track never ends on an empty cell. */}
+                  <ul className="grid grid-cols-1 gap-3 @min-[620px]:grid-cols-2 @min-[620px]:[&>li:last-child:nth-child(odd)]:col-span-2">
                     {items.map((scenario) => (
                       <ScenarioCard
                         key={scenario.scenario_id}
@@ -638,7 +639,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
           <section aria-label="Coverage" className="border-line flex flex-col gap-3 border-t pt-5">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="type-label text-ink-secondary">What this mix covers</h3>
-              <span className="type-caption text-ink-tertiary">{previewShown ? 'Before → after the mutation' : 'Base suite'}</span>
+              <span className="type-caption text-ink-tertiary">{previewShown ? 'Before and after the mutation' : 'Base suite'}</span>
             </div>
             {scenarios.status === 'ready' ? (
               <CoverageBars

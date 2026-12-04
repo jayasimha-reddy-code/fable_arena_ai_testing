@@ -24,7 +24,7 @@ const jetBrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: { default: 'FABLE · Crash-test studio for AI agents', template: '%s · FABLE' },
   description:
-    'Crash-test AI agents before they break reality. A Naive agent and a Hardened agent run the same 20 real travel disasters, side by side, with every event on the record.',
+    'A naive travel-booking agent and a hardened one run the same 20 failure scenarios on the same seed, with every event recorded in DuckDB.',
 };
 
 export const viewport: Viewport = {

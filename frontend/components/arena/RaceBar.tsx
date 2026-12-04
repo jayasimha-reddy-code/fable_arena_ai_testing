@@ -34,6 +34,17 @@ const ICON = { size: 16, 'aria-hidden': true } as const;
 const BAR_SPRING = { type: 'spring', stiffness: 220, damping: 30, mass: 0.9 } as const;
 const PILL_SPRING = { type: 'spring', stiffness: 520, damping: 44 } as const;
 
+// The bar re-renders on every frame of a replay; hoisted icon elements are skipped by React.
+const BAN = <Ban size={13} strokeWidth={2.25} aria-hidden="true" />;
+const STEP_BACK = <StepBack {...ICON} />;
+const STEP_FORWARD = <StepForward {...ICON} />;
+const PLAY = <Play {...ICON} fill="currentColor" className="translate-x-px" />;
+const PAUSE = <Pause {...ICON} fill="currentColor" />;
+const SKIP = <SkipForward size={15} aria-hidden="true" />;
+const SPINNER = <LoaderCircle {...ICON} className="animate-spin" />;
+const RERUN = <RotateCcw {...ICON} />;
+const ARROW = <ArrowRight {...ICON} />;
+
 const FILL: Readonly<Record<Variant, string>> = { baseline: 'bg-rose', hardened: 'bg-emerald' };
 
 function ScoreRow({ variant, tally, total }: { variant: Variant; tally: Tally; total: number }) {
@@ -64,7 +75,7 @@ function ScoreRow({ variant, tally, total }: { variant: Variant; tally: Tally; t
           <span className="type-data text-ink-tertiary">/{total}</span> passed
         </span>
         <span className={`inline-flex items-center gap-1 ${tally.attempts > 0 ? 'text-amber-ink' : ''}`} title="Blocked or violating actions the agent attempted">
-          <Ban size={13} strokeWidth={2.25} aria-hidden="true" />
+          {BAN}
           <AnimatedNumber value={tally.attempts} className="type-data-strong" /> blocked
         </span>
       </p>
@@ -132,6 +143,7 @@ export function LivePill({ className = '' }: { className?: string }) {
       role="status"
       aria-live="polite"
       title={state.statusText}
+      data-testid="live-pill"
       className={`type-label inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 whitespace-nowrap ${look.tone} ${className}`}
     >
       <Icon size={14} aria-hidden="true" className={look.spin ? 'animate-spin' : undefined} />
@@ -165,7 +177,7 @@ export function TransportPill({ compact = false, className = '' }: { compact?: b
       className={`bg-surface border-line shadow-control flex h-12 items-center gap-1 rounded-full border px-1.5 pointer-coarse:h-14 ${className}`}
     >
       <button type="button" className={KEY} aria-label="Step back" disabled={empty} onClick={() => actions.stepBy(-1)}>
-        <StepBack {...ICON} />
+        {STEP_BACK}
       </button>
       <button
         type="button"
@@ -174,10 +186,10 @@ export function TransportPill({ compact = false, className = '' }: { compact?: b
         onClick={actions.toggle}
         className="bg-ink-primary text-surface grid size-9 place-items-center rounded-full transition-transform duration-[90ms] ease-[var(--ease-snap)] active:scale-95 disabled:bg-surface-strong disabled:text-ink-tertiary pointer-coarse:size-11"
       >
-        {state.playing ? <Pause {...ICON} fill="currentColor" /> : <Play {...ICON} fill="currentColor" className="translate-x-px" />}
+        {state.playing ? PAUSE : PLAY}
       </button>
       <button type="button" className={KEY} aria-label="Step forward" disabled={empty} onClick={() => actions.stepBy(1)}>
-        <StepForward {...ICON} />
+        {STEP_FORWARD}
       </button>
       <span aria-hidden="true" className="bg-line mx-1 h-6 w-px" />
       <div role="radiogroup" aria-label="Playback speed" className="flex items-center">
@@ -210,9 +222,9 @@ export function TransportPill({ compact = false, className = '' }: { compact?: b
         disabled={empty}
         onClick={actions.seekEnd}
         aria-label="Jump to end"
-        className="hover-surface type-label text-ink-primary inline-flex h-8 items-center gap-1 rounded-full px-2.5 disabled:text-ink-tertiary pointer-coarse:h-11"
+        className="hover-surface type-label text-ink-primary inline-flex h-8 items-center gap-1 rounded-full px-2.5 disabled:text-ink-tertiary pointer-coarse:h-11 pointer-coarse:min-w-11 justify-center"
       >
-        <SkipForward size={15} aria-hidden="true" />
+        {SKIP}
         <span className={compact ? 'sr-only' : undefined}>Jump to End</span>
       </button>
       {!compact && (
@@ -294,13 +306,13 @@ function BarActions({ className = '' }: { className?: string }) {
             if (request) void launch(request);
           }}
         >
-          {status === 'starting' ? <LoaderCircle {...ICON} className="animate-spin" /> : <RotateCcw {...ICON} />}
+          {status === 'starting' ? SPINNER : RERUN}
           {status === 'starting' ? 'Starting' : 'Re-run'}
         </button>
         {state.canDiff ? (
           <Link href={reportHref} className="btn btn-primary !h-9 pointer-coarse:!h-11">
             View Full Report
-            <ArrowRight {...ICON} />
+            {ARROW}
           </Link>
         ) : (
           <button
@@ -310,7 +322,7 @@ function BarActions({ className = '' }: { className?: string }) {
             className="btn btn-primary !h-9 pointer-coarse:!h-11"
           >
             View Full Report
-            <ArrowRight {...ICON} />
+            {ARROW}
             <span className="sr-only"> (available once both runs have finished)</span>
           </button>
         )}

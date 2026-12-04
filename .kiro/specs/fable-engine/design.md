@@ -405,31 +405,31 @@ An `AppliedMutation.applied` flag is true exactly when the operator changed the 
 
 **Visual source of truth:** `frontend/DESIGN.md` (tokens, motion curves, breakpoints, component states, empty/loading/error states, and the four view specs). Product context: `PRODUCT.md`. This section records the architecture; when the two disagree on a visual detail, `frontend/DESIGN.md` wins and this section is updated.
 
-**Stack:** Next.js App Router, React 19, Tailwind 4, `@xyflow/react` 13 (Failure Map), Motion (UI motion, `layoutId`, springs), Motion `AnimatePresence` (landing → arena on navigation), TanStack Virtual (ledger), React Three Fiber (the landing sculpture and the arena lattice band). GSAP and Lenis, listed in requirements §7, are not used on these views: smooth-scroll hijacking breaks the virtualized ledger, the sticky mobile stacks, and keyboard scrolling. Aesthetic per `ui-motion-contract`: the Luminous Crash-Test Studio, a porcelain canvas with white cards, deep slate ink, Plus Jakarta Sans with JetBrains Mono for numbers, lucide-react icons, and five semantic families (rose budget and baseline failures, amber outages, indigo mid-flight chaos and focus, cyan injection shield, emerald hardened recovery).
+**Stack:** Next.js App Router, React 19, Tailwind 4, `@xyflow/react` 13 (State Flow Map), recharts 3 (five-dimension chart), Motion (UI motion, `layoutId`, springs), Motion `AnimatePresence` (landing → arena on navigation), TanStack Virtual (ledger), React Three Fiber (the landing sculpture). GSAP and Lenis, listed in requirements §7, are not used on these views: smooth-scroll hijacking breaks the virtualized ledger, the sticky mobile stacks, and keyboard scrolling. Aesthetic per `ui-motion-contract`: the Luminous Crash-Test Studio, a porcelain canvas with white cards, deep slate ink, Plus Jakarta Sans with JetBrains Mono for numbers, lucide-react icons, and five semantic families (rose budget and baseline failures, amber outages, indigo mid-flight chaos and focus, cyan injection shield, emerald hardened recovery).
 
 ### Routes
 
 | Route | Views | URL params |
 |---|---|---|
-| `/` | V1 Landing (when no run is loaded) + V2 Live Arena | `run`, `pair`, `s`, `step`, `speed` (default `4`), `solo` (default `both`), `panel`, `lattice` |
-| `/designer` | V4 Scenario Designer | `seed`, `count`, `targets`, `chaos`, `agent`, `mode`, `ids` |
-| `/diff` | V3 Diff Theater | `base`, `hard`, `s` |
+| `/` | V1 Landing (when no run is loaded) + V2 Live Arena | `run`, `pair`, `s`, `step`, `speed` (default `4`), `solo` (default `both`), `panel` (`ledger` or `faults` opens the drawer), `view` (`map`; Story Replay is the default) |
+| `/designer` | V4 Fault Lab | `seed`, `count`, `targets`, `chaos`, `agent`, `mode`, `ids` |
+| `/diff` | V3 Comparison Report | `base`, `hard`, `s`; without both ids it opens the newest completed pair in `fable.runs.v1` and writes its ids into the URL |
 
-The Execution Timeline is the arena's bottom track plus the event ledger, not a separate route. Every view is deep-linkable; `step` and `speed` update with `router.replace`.
+The Execution Timeline is the arena's Story Replay scrubber plus the Event Log, not a separate route. Every view is deep-linkable; `step` and `speed` update with `router.replace`.
 
 ### Client data flow
 
 ```mermaid
 flowchart LR
   H["GET /api/health"] --> HDR[Landing and nav status]
-  SC["GET /api/scenarios"] --> RAIL[Scenario rail] & DES[Designer]
+  SC["GET /api/scenarios"] --> RAIL[Scenario explorer] & DES[Fault Lab] & HERO[3D sculpture]
   GEN["POST /api/mutations/generate"] --> DES & FI[Fault injector] & HIST
   ST["POST /api/runs/start"] --> HIST[("localStorage fable.runs.v1")]
   SSE["GET /api/runs/:id/stream ×2"] --> BUF[Event buffers] --> P7[seq and hash check → P7]
   BUF --> PH["Turn-step playhead 1×/4×/16×/End (default 4×)"]
-  PH --> MAP[Failure Map] & LED[Ledger + inspector] & TRK[Track] & LAT[Stress lattice]
+  PH --> STORY[Story Replay] & MAP[State Flow Map] & LED[Event Log + inspector] & RACE[Race bar]
   BUF --> P5[trace_hash → P5]
-  CMP["GET /api/runs/:id/compare"] --> DIFF[Diff Theater] & P8[P8]
+  CMP["GET /api/runs/:id/compare"] --> DIFF[Comparison Report] & P8[P8]
   HIST --> P6[P6] & DIFF
 ```
 
@@ -440,49 +440,64 @@ flowchart LR
 
 ### Views
 
-1. **Landing (V1):** a floating glass nav (Live Arena, Fault Lab, Comparison Report, a shared `layoutId` pill, the engine status from `/api/health`), then a full-viewport hero: the eyebrow "Autonomous AI Safety Lab · {scenario_count} Real-World Disasters", the headline "Crash-Test AI Agents Before They Break Reality.", "Launch {scenario_count}-Scenario Crash Test" (`POST /api/runs/start` with `{}`), "Customize Faults", a "View Latest Report" pill when both aggregates of the newest pair are stored on this device, and the R3F arena sculpture (`components/lattice/ArenaHero3D.tsx`): 20 glass spheres from `/api/scenarios` on a tilted orbit in four track colors, with hover tooltips and an SVG twin for reduced motion and no-WebGL. Below it, the "How FABLE works" bento and four track cards. Once a run is loaded the arena opens with a 56px run bar (48px at sm): the 20-tick strain strip, the status pill, and the P5-P8 integrity chips.
-2. **Live Arena (V2):** one `@xyflow/react` Failure Map that owns the largest region at every breakpoint. lg: 72px S01–S20 rail on the left, a 360px collapsible event ledger on the right, a 168px turn track with transport at the bottom. md: a band strip on top and the ledger as an overlay drawer that leaves the map interactive. sm: the map pinned at 42svh under a chip bar, the ledger inline below, sticky transport at the bottom, and no draggable sheet. Both agents' paths are offset on the same graph (baseline dashed crimson, hardened solid emerald) with a Both / Baseline / Hardened solo toggle. Ledger rows expand inline into the P1–P4 inspector; nothing opens over the ledger.
-3. **Diff Theater (V3):** the `/compare` aggregates and delta, a five-dimension reliability breakdown (means from `scenario.finished` scores, checked against `run.finished.aggregate`), a 20 × 5 Δ matrix with attribution and an amber notch on any unattributed delta, and a mutation coverage heatmap from `AppliedMutation.applied` plus coverage before → after.
-4. **Scenario Designer (V4):** select scenarios from the fixed suite, set seed, agent, mode, mutation count, targets, and chaos rate. Every change re-requests `POST /api/mutations/generate` and overlays the real response on the base schedule; hand edits under Advanced show "No preview — the effect appears in the trace." The suite cannot be extended from the UI.
+1. **Landing (V1):** a floating glass nav (Live Arena, Fault Lab, Comparison Report, a shared `layoutId` pill, the engine status from `/api/health`), then a full-viewport hero: the eyebrow "Autonomous AI Safety Lab · {scenario_count} Real-World Disasters", the headline "Crash-Test AI Agents Before They Break Reality.", "Launch {scenario_count}-Scenario Crash Test" (`POST /api/runs/start` with `{}`), "Customize Faults", a "View Latest Report" pill when both aggregates of the newest pair are stored on this device, and the R3F arena sculpture (`components/lattice/ArenaHero3D.tsx`): 20 glass spheres from `/api/scenarios` on a tilted orbit in four track colors, with hover tooltips and an SVG twin for reduced motion and no-WebGL. Below it, the "How FABLE works" bento and four track cards. The sculpture pauses off screen (`data-hero-active`), and a `fable-hero:disposed` performance mark records the renderer's geometries, textures and programs after unmount.
+2. **Live Arena (V2):** a sticky race bar (live scoreboard of reliable scenarios and blocked attempts per agent, transport with 1×/4×/16× and Jump to End, the honest "Streaming Live" / "Replaying Recorded Run" pill, one "Proof Verified (P5–P8)" pill that opens the proof sheet, Re-run, View Full Report); the scenario explorer (280px sidebar at lg, a pill strip below lg); and a center stage switched by a shared-pill `[Story Replay | State Flow Map]` control (`M`). **Story Replay** (default): the mission banner with the fault alert strip, Naive v1 and Hardened v2 race cards side by side (stacked at sm) with plain-English steps, shield badges and a budget meter, "What just happened?", and turn and whole-run scrubbers. **State Flow Map**: 14 white state cards on a porcelain dot grid and 29 committed orthogonal routes (`lib/flow-layout.ts`) in their own lanes and ports, so no route runs under a card or shares a lane; the resting topology at 12%, only traversed paths in color (v1 coral dashed, v2 emerald solid), Both / Naive v1 / Hardened v2, a one-shot dot on the latest hop computed from the route geometry. Portrait at sm. The **Engineering Trace & Faults** drawer opens on demand: the virtualized Event Log (rows expand in place, Raw JSON and Copy, Esc collapses before it closes) and the Quick Fault Injector. Clicking a state opens the Event Log at its latest event.
+3. **Comparison Report (V3):** the verdict bento (overall score, reliable scenarios, blocked dangerous actions, verification with P8), the recharts five-dimension chart (means from `scenario.finished` scores, checked against `run.finished.aggregate`), the 20-scenario report card in four tracks with inline side-by-side breakdown, attribution, an "Unattributed" flag, and "Replay {id} in Arena", then mutation impact and coverage before → after. "Switch Run Pair" lists this device's pairs and accepts two run ids.
+4. **Fault Lab (V4):** the four-track scenario gallery (filter pills, select all or by band; an odd last card spans its row) beside a sticky Mission Control: live fault schedule preview, Mode, Engine, seed, mutation intensity and chaos sliders, coverage bars, Advanced operator tuning, and "Launch {n}-Scenario Crash Test". Every change re-requests `POST /api/mutations/generate` (debounced); hand edits under Advanced show "Manual edits preview in trace". The suite cannot be extended from the UI.
 
 ### Playhead
 
-Deterministic runs are not paced, so a paired run can finish in well under a second. The client buffers both streams on arrival and drives the map, ledger, track, and lattice from a client-side playhead that steps through (scenario, turn) pairs shared by both variants: 1× = 640ms per step, **4× = 160ms (default for every launch)**, 16× = 40ms, End jumps to the last buffered step. While the stream is still arriving the playhead cannot pass the buffer edge; once it has finished, the status reads "Stream complete · replaying {speed}". Scrubbing works at any time and recomputes every view as a pure function of the playhead. Under `prefers-reduced-motion` the playhead opens at End.
+Deterministic runs are not paced, so a paired run can finish in well under a second. The client buffers both streams on arrival and drives Story Replay, the map and the Event Log from a client-side playhead that steps through (scenario, turn) pairs shared by both variants: 1× = 640ms per step, **4× = 160ms (default for every launch)**, 16× = 40ms, End jumps to the last buffered step. While the stream is still arriving the playhead cannot pass the buffer edge; once it has finished, the pill reads "Replaying Recorded Run · {speed}". Scrubbing works at any time and recomputes every view as a pure function of the playhead. Under `prefers-reduced-motion` the playhead opens at End.
 
 ### Property surfaces
 
 | Property | Where | Source |
 |---|---|---|
-| P1–P4 | per-event badges on map nodes and ledger rows | `constraint.check.result`: `property_id`, `verdict`, `agent_attempted` |
-| P5 replay | Run-Level Integrity bar | `run.finished.trace_hash`; "verified" when another local run with identical parameters has the same hash ("Verify replay" starts one) |
-| P6 mutation | Run-Level Integrity bar, Diff Theater heatmap | `MutationGenerateResponse.applied` stored at launch, or re-derived from `/api/mutations/generate` only when the returned `config` equals `run.started.mutation` exactly |
-| P7 streaming | Run-Level Integrity bar | client check that each run's non-heartbeat `seq` increases by exactly 1 from 1, plus a client recompute of the control-graph sha256 compared with `run.finished.trace_hash` |
-| P8 diff | Run-Level Integrity bar, Diff Theater | `/api/runs/{id}/compare` → `dimensions[].attribution`; each 409 reason maps to its own message in the `frontend/DESIGN.md` error catalog |
+| P1–P4 | shield badges in Story Replay, badges on map cards and Event Log rows | `constraint.check.result`: `property_id`, `verdict`, `agent_attempted` |
+| P5 replay | Proof sheet | `run.finished.trace_hash`; "verified" when another local run with identical parameters has the same hash ("Verify replay" starts one) |
+| P6 mutation | Proof sheet, Comparison Report mutation impact | `MutationGenerateResponse.applied` stored at launch, or re-derived from `/api/mutations/generate` only when the returned `config` equals `run.started.mutation` exactly |
+| P7 streaming | Proof sheet | client check that each run's non-heartbeat `seq` increases by exactly 1 from 1, plus a client recompute of the control-graph sha256 compared with `run.finished.trace_hash` |
+| P8 diff | Proof sheet, Comparison Report verdict and report card | `/api/runs/{id}/compare` → `dimensions[].attribution`; each 409 reason maps to its own message in the `frontend/DESIGN.md` error catalog |
 
 ### Motion contract (summary)
 
-Micro-interactions use interruptible springs or `cubic-bezier(0.2, 0.8, 0.2, 1)` and finish within 260ms; only `transform`, `opacity`, and `clip-path` animate; nothing loops; `prefers-reduced-motion` gets instant state and the lattice poster. Signature one-shots: a 240ms expanding ring (`scale` + `opacity`, iteration count 1) on the node struck by `fault.injected` or a blocked/violation check, and a signal dot that travels the current 2.5px edge by `transform` once per playhead step (skipped at 16×). `stroke-dashoffset` marching ants are banned. The lattice renders on demand (`frameloop="demand"`, two draw calls) only while visible, and falls back to a static SVG poster under reduced motion, in a hidden tab, without WebGL2, with Save-Data, or on a coarse pointer at sm. All views must hold 60 fps at 390/1024/1440 px.
+Micro-interactions use interruptible springs or `cubic-bezier(0.2, 0.8, 0.2, 1)` and finish within 260ms; only `transform`, `opacity`, and `clip-path` animate during a replay; nothing in the map loops; `prefers-reduced-motion` gets instant state and the sculpture's SVG twin. The sculpture renders continuously only while on screen. Verified by `npm run e2e:perf` on a production build at 390/1024/1440: 60 fps on the landing and in steady Story Replay and State Flow Map playback at 4× with no main-thread task over 50ms, no task that forces layout twice (Chrome trace), and no stage switch task over 50ms at md and sm or 100ms at lg.
 
 ---
 
 ## 10. Kiro Power — `power/fable-arena/` (US-10)
 
+Built as an Agent Plugins 1.0.0 package, which is the format Kiro powers use.
+
 ```
 power/fable-arena/
-  overview.md          # what the power does, when to use it
-  guides/
-    run-suite.md       # launch a 20-scenario run (baseline+hardened)
-    query-traces.md    # DuckDB query recipes over fable_traces.duckdb
-    diff-runs.md       # produce a baseline-vs-hardened diff report
-  tools/
-    run_suite          # wraps orchestrator: start run, return run_id + score
-    query_traces       # parameterized DuckDB read
-    diff_runs          # wraps diff builder -> markdown report
+  plugin.json          # manifest + activation keywords
+  mcp.json             # stdio server: uv run --project ${PLUGIN_ROOT}/../.. python ${PLUGIN_ROOT}/server.py
+  POWER.md             # overview, onboarding, tool reference, troubleshooting
+  dev.kiro/INSTRUCTIONS.md   # short pointer to POWER.md
+  skills/crash-test/SKILL.md # step-by-step procedure and reporting rules
+  server.py            # FastMCP server (stdio)
 ```
 
-The power wraps the backend's orchestrator/replay/diff so Kiro can launch a crash test, read traces straight from DuckDB, and emit a diff report. **Benchmark integrity:** `query_traces` is the only sanctioned source for numbers in README/Devpost (requirement 10.2) — a `docs/benchmarks.md` generator runs the canonical queries and writes results verbatim.
+| Tool | DuckDB | Wraps |
+|---|---|---|
+| `list_fable_scenarios` | none | `reports.list_scenarios` over `default_suite()` |
+| `mutate_scenario` | none | `service.mutation_config_for` + `reports.preview_mutation` (`generate_config`, `apply_mutations`) |
+| `run_fable_crash_test` | append-only writes | `RunManager.start` + `build_run_report`; persists seed, mutation config and trace (P3) |
+| `compare_agent_reliability` | read-only | `service.build_diff_report` + `reports.build_comparison` (P8) |
 
----
+**Shared rules.** `backend/core/service.py` holds the checks the HTTP API and the power must agree on (`check_scenario_ids`, `build_diff_report` with its 404 and 409 refusals, `mutation_config_for`). `ServiceError` carries an HTTP-style status; the API maps it to a response through an exception handler and the power maps it to a `ToolError`. `backend/core/reports.py` holds the read-side summaries, derived from persisted events only.
+
+**Store lifetime.** DuckDB allows one read-write process per file, so the server opens `Store` for the duration of one tool call and closes it. Runs are serialized by a lock because run ids are allocated from a row count. The server never calls `fail_orphans`, which would fail runs owned by a live API process.
+
+**Never swallow.** Refusals and store failures raise `ToolError` and log a JSON line to stderr (stdout carries the protocol). If a call is cancelled while runs are executing, `_abort_unfinished` ends each open run with a persisted `run.finished` event of status `failed` instead of leaving it `running`.
+
+**Environment.** `FABLE_DUCKDB_PATH` (relative paths resolve against the repository root) and `FABLE_LLM_MODEL` for `mode="live_llm"`. The banner and FastMCP's PyPI update check are disabled (`show_banner=False`), so `deterministic` mode makes no network calls.
+
+**Open items / boundaries.**
+- A free-form trace query tool in the Power itself. Ad-hoc SQL over `fable_traces.duckdb` goes through the workspace DuckDB MCP server (`.kiro/settings/mcp.json`), which cannot hold the file while a crash test is writing.
+- The `docs/benchmarks.md` generator (task 5.2) is implemented in `scripts/benchmarks.py` (`uv run python -m scripts.benchmarks [--run]`) and verified by `backend/tests/test_benchmarks.py`.
+- The power imports the `backend` package, so it works only from a repository checkout.
 
 ## 11. How the design satisfies each property
 

@@ -1,0 +1,425 @@
+{
+  "skills": {
+    "animate": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "c622e29fa956aea703dc4e2b8726d9a017d438beb284a60bc3fdb2540c602102",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animate-expo": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "f221c9cfe03d9255ac3e2383bfb8b1481036142fe2fe9567403eb071d21092bb",
+      "skillPath": "skills/animate-expo/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animation-performance": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "1ff92f577fc2b7781ed622fd4eb5e514c252cf5cb95c3661743cd127ee01290a",
+      "skillPath": "skills/animation-performance/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animation-vocabulary": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "e1d19134dc63dfb09379f7b42557b63b6123becdd36d15bae991d0b6ca5b2110",
+      "skillPath": "skills/animation-vocabulary/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "apple-design": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "163ba8b42c7d9d5ccb08674266d4727c9ec610b9d876c906b1f29ce5e0d933da",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "ask-emil": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "e7a92fe034a4151a27fbe2fad8813ffd18a9c98d6db8689930a1fdb3a7d536f5",
+      "skillPath": "skills/ask-emil/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "ask-sonner": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "9e82788679f5f71c9e0686b66200565c3f4e47037a06b9d1e94567ed42361bbc",
+      "skillPath": "skills/ask-sonner/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "banner-design": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d",
+      "skillPath": ".claude/skills/banner-design/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "brand": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "b721d41906980d52b9563fe81ecc0fb39785ac12151b936a8080e11c4d4c7b8f",
+      "skillPath": ".claude/skills/brand/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "break-ui": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "f089f3663e197fb4e106249df70e815a96e3236520a2e1c0919d1694816baca8",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "building-pydantic-ai-agents": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "433337a7d3227af428621c007a01bceca0caf621ab1a770adc39754ad6cba06e",
+      "skillPath": "skills/building-pydantic-ai-agents/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "choreograph": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "a33a7cf57eacff502f833778eed62244fb5a890bb25124dacde73bcf8716218c",
+      "skillPath": "skills/choreograph/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "clean-code-guard": {
+      "commit": "95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee",
+      "computedHash": "58f8108455d339ae171e9417bb0fa35c567598392ed91c2e4d4a3cbadbffc181",
+      "skillPath": "skills/clean-code-guard/SKILL.md",
+      "source": "amElnagdy/guard-skills",
+      "sourceType": "github"
+    },
+    "design": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "9ae95b3297d9fb2ab5149e46d4819183072f9c977fa9db3df1d87686c57850c3",
+      "skillPath": ".claude/skills/design/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "41abb7818299cebc9268427cde906e0b382a1710ded84719c1adbf1b21e04a74",
+      "skillPath": ".claude/skills/design-system/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "docs-guard": {
+      "commit": "95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee",
+      "computedHash": "39b92673da02b7250947e002f8d00af4cf7a82cb88d0a1ad6fa159442ed88dbf",
+      "skillPath": "skills/docs-guard/SKILL.md",
+      "source": "amElnagdy/guard-skills",
+      "sourceType": "github"
+    },
+    "emil-design-eng": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "e1b377ccde1d32743d1d3f7d8626629deb8055c9114d180c184697928cc66cc6",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "fastapi": {
+      "commit": "0f7b6fd38a70f53680cc4b78123873c41c6ae04a",
+      "computedHash": "141f0146e357365d518029ccc74e5b0a256f9a352573c65856780995d1bea52c",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "find-animation-opportunities": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "9ec1c8c622b2c3caf9bda1712440e25dd4f9bc6da1207db4fa80b784aa319186",
+      "skillPath": "skills/find-animation-opportunities/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "gestures": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "fcf2c3e744a191683ce0d47697e248ad0f7e4a36d35f640d6c1dc5c72dc7eb16",
+      "skillPath": "skills/gestures/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "humanizer": {
+      "commit": "ae6ce56474cd68d1eb130f1a4c9984a7befcafc2",
+      "computedHash": "32ad16be4257d536daaffd7376035142487368eed2e5a1b7cf9c6e0a6d4d57be",
+      "skillPath": "skills/humanizer/SKILL.md",
+      "source": "Aboudjem/humanizer-skill",
+      "sourceType": "github"
+    },
+    "improve-animations": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "5c33add82a79754bec0d7ee3376525e24e77b34575d5ae29d0c204f730356eab",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "learn-taste": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "edaec540d02abdad48727b7d769574d0ee42e79304826c899a7aba90ef0197c1",
+      "skillPath": "skills/learn-taste/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "logfire-codex-connection": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "a002970499fbf851bfac2cdbdc26429ad37e105ca1ad7632501617fde77c7929",
+      "skillPath": "plugins/logfire/skills/logfire-codex-connection/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-coding-agents": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "f7289366a9575f1c5e3259aa79599977b80a08eb0eca143f2c83bf53b2b3fe28",
+      "skillPath": "skills/logfire-coding-agents/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-evals": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "2a301e90ad852fbb5f2680bb96558dc52e818d02947e5539b338c02b5505258b",
+      "skillPath": "skills/logfire-evals/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-frontend": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "17ae986495dd3d4f5e9f5122e16dfa4d4d934752e1fdffea12c748fe658d74bd",
+      "skillPath": "skills/logfire-frontend/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-gateway": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "5dcc65b02d7b68368d8a49a1e85ddacf53c96fbc1130c0b78c97334591af94cc",
+      "skillPath": "skills/logfire-gateway/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-infrastructure": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "9ad418b6cd314b0d52690cadb738c0383a34af6aac7f5f97b54b7e47f8aea120",
+      "skillPath": "skills/logfire-infrastructure/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-instrumentation": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "1307ffd2248cfc331f30f9d7a27c0abe0537dbe53c3cf7e13edab2ca0727a38c",
+      "skillPath": "skills/logfire-instrumentation/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-query": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "b5ab4d1c241f5b9103c78ccaec9b61502e77d68d8c91a47c26f52710009be46d",
+      "skillPath": "skills/logfire-query/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-setup": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "8ccd1c763f239c0ddcce1a9fe1e65354ef846c22bb012d08632e9ca341fef8c9",
+      "skillPath": "skills/logfire-setup/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "logfire-ui": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "aa662fb52e16a4e460ee1b038110b5e6ba8cb4b848f8e43895a5800699a4f646",
+      "skillPath": "skills/logfire-ui/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-agno-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "89afb32600814de672eaef49d16c043477deb4319887eb560bb96ef99ea615e6",
+      "skillPath": "skills/migrating-agno-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-claude-agent-sdk-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "28ca5c1dc410eec800eaa92aff36e0e5a2b29a622d6d41fe0425fbeb479a942c",
+      "skillPath": "skills/migrating-claude-agent-sdk-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-deep-agents-to-pydantic-ai-harness": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "e58a2338ae2342d72731fbb103643bf09fcfcbe3ca20c3df8a51e9f3d98fc206",
+      "skillPath": "skills/migrating-deep-agents-to-pydantic-ai-harness/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-google-adk-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "753a0ad10fcede8b3725b5e78578b1079dafc042f4d673b846f63523631e15bf",
+      "skillPath": "skills/migrating-google-adk-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-langchain-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "647d30d1b5f071089ce29a6ea4066954cce427e95041c06afb5c20cbf6dcfc35",
+      "skillPath": "skills/migrating-langchain-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-mastra-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "d8e27756ca858b395611d7fca6ab230592966c2c724ab2bdd4f66c1940f116b4",
+      "skillPath": "skills/migrating-mastra-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-openai-agents-sdk-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "109d6aa59440db917a2887d9e9d5bcac4d28b3f2a7c59bc24b50f85cc1828a9a",
+      "skillPath": "skills/migrating-openai-agents-sdk-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-pi-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "71190420b77f1a0fa3fdde0a4a8de490c6338a218ee5f89e0b41e5306c070191",
+      "skillPath": "skills/migrating-pi-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "migrating-vercel-ai-sdk-and-eve-to-pydantic-ai": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "480795798da1d654509f2f09f718c23fc6fc8df84710b8c2285cbb15a9070caa",
+      "skillPath": "skills/migrating-vercel-ai-sdk-and-eve-to-pydantic-ai/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "2f55a258f185314d585cb6a3514a66c15e9cfc8cd45c936284c4fb7374603d7e",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "pick-ui-library": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "088bfc6aea9057892a308b2a1d28daa91086afafbf59e60c73932c4bc6852d61",
+      "skillPath": "skills/pick-ui-library/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "playwright-skill": {
+      "commit": "298d8688a015e34f77f4db3a8f5a0f1d0e53ccd7",
+      "computedHash": "07d5a4e90771e20738a2b844e72a58c5a50f29510ea2079d638a7770f51d0097",
+      "skillPath": "playwright-skill/SKILL.md",
+      "source": "LambdaTest/agent-skills",
+      "sourceType": "github"
+    },
+    "prototype": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "00fb13a91dbb746e2be91ae4dd67c4cc1f9907351f2d404a0cc6c849be1ebd95",
+      "skillPath": "skills/prototype/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "pydantic": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "434540e43897b5ad8db567d7a77bd71ec0522e10134aaa23941050ca7ff7e1e7",
+      "skillPath": "skills/pydantic/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "pydantic-ai-harness": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "24a3fe2c4d061dfb3d4211f506df542c8ce607a66f02e0f8d09e21c64f610bb0",
+      "skillPath": "skills/pydantic-ai-harness/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "remove-animations": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "22491898575c9eed57fc1add66a072bfb5ed2cc946289c54f41c3d10b6be4204",
+      "skillPath": "skills/remove-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "review-animations": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "50f1de2394b88bb3433eca1e30da6866a4e310963d872a66af20ca77fd77f07d",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "sharp-edges": {
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "computedHash": "fa36c2d4f9fa315eebcf03b4687dc760ff6b5805de69a3d2614a6b0fce695c6d",
+      "skillPath": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "slides": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "059825b15a508a5f1533ab646f968ffcbcdbb8eadd76c2d122151bfbcf19d287",
+      "skillPath": ".claude/skills/slides/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "test-guard": {
+      "commit": "95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee",
+      "computedHash": "28b689b12d8360773437c29b3d38957e2c3f6fb7164620b34ccc87237391614c",
+      "skillPath": "skills/test-guard/SKILL.md",
+      "source": "amElnagdy/guard-skills",
+      "sourceType": "github"
+    },
+    "trailmark": {
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "computedHash": "87050da0e72cba4620693e0c7227ec63658bd7c661601ce41e2eca3bc93aa346",
+      "skillPath": "plugins/trailmark/skills/trailmark/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "ui-styling": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "3f83a2e04d71198be3095a47555d35822e43b6e2015e95b5a4cd2bd8177ae2e0",
+      "skillPath": ".claude/skills/ui-styling/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "b4f1a766c13496140a75cae913925c22398f393cf068de5aba80c30f526ae327",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "woo-guard": {
+      "commit": "95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee",
+      "computedHash": "ff391157966dcca1c1bbfca5517bc71e77e5eebdec8ffafa6d61c7a2538960c5",
+      "skillPath": "skills/woo-guard/SKILL.md",
+      "source": "amElnagdy/guard-skills",
+      "sourceType": "github"
+    },
+    "wp-guard": {
+      "commit": "95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee",
+      "computedHash": "b6dc317cc1382cdb6ec485c1648262c93ae73053cf12e1e97aa901f550ac85d3",
+      "skillPath": "skills/wp-guard/SKILL.md",
+      "source": "amElnagdy/guard-skills",
+      "sourceType": "github"
+    },
+    "write-swift": {
+      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "computedHash": "8e4baab8638930f60e44545f9cc2ec61b0ee18b1b9b18aafe29ebc0bdd6972b8",
+      "skillPath": "skills/write-swift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

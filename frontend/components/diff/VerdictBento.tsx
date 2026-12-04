@@ -1,4 +1,4 @@
-import { Ban, BadgeCheck, CircleAlert, CircleCheck, Gauge, Minus, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, Ban, BadgeCheck, CircleAlert, CircleCheck, Gauge, Minus, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import type { DiffReport } from '@/lib/api-types';
@@ -76,9 +76,7 @@ function Pair({ before, after, of }: { before: ReactNode; after: ReactNode; of?:
         {before}
         {of !== undefined && <span className="text-ink-tertiary">/{of}</span>}
       </span>
-      <span className="text-ink-tertiary" aria-label="to">
-        →
-      </span>
+      <ArrowRight size={18} aria-label="to" className="text-ink-tertiary shrink-0 self-center" />
       <span className="type-metric text-ink-primary">
         {after}
         {of !== undefined && <span className="text-ink-tertiary text-[20px]">/{of}</span>}

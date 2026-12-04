@@ -5,7 +5,6 @@ import { useId, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 
 interface DisclosureProps {
-  /** Header text. */
   label: ReactNode;
   open: boolean;
   onToggle: (open: boolean) => void;

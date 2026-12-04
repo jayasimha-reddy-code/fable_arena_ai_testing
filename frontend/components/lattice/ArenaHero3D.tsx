@@ -24,6 +24,8 @@ const ArenaHeroScene = dynamic(() => import('./ArenaHeroScene'), { ssr: false, l
 type Mode = 'server' | 'fallback' | 'webgl';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
+/** How long a track stays focused after the pointer leaves its sphere, in case it lands on a neighbour. */
+const FOCUS_GRACE_MS = 140;
 
 let webgl: boolean | undefined;
 /** Probed once per page; the probe context is released straight away. */
@@ -111,6 +113,7 @@ const BAND_INK: Readonly<Record<Band, string>> = {
 function Tooltip({ scenario, anchored }: { scenario: Scenario; anchored: boolean }) {
   return (
     <div
+      data-testid="hero-tooltip"
       className={`card !shadow-raised w-[min(300px,70vw)] p-3.5 ${
         anchored ? '-translate-x-1/2 -translate-y-[calc(100%+22px)]' : ''
       }`}
@@ -195,10 +198,19 @@ export function ArenaHero3D({ scenarios, focusBand, onFocusBand, className = '' 
     };
   }, [heroMode]);
 
+  // Hover reaches the tooltip at once. The track focus is cleared only after a short grace period,
+  // so sweeping across neighbouring spheres of one track does not flash the dimming off and on (and
+  // does not re-render the landing for every gap between two spheres).
+  const clearFocus = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (clearFocus.current && clearTimeout(clearFocus.current)), []);
   const onHover = useCallback(
     (index: number | null) => {
       setHovered(index);
-      onFocusBand(index === null ? null : (nodes[index]?.band ?? null));
+      if (clearFocus.current) clearTimeout(clearFocus.current);
+      clearFocus.current = null;
+      const band = index === null ? null : (nodes[index]?.band ?? null);
+      if (band !== null) onFocusBand(band);
+      else clearFocus.current = setTimeout(() => onFocusBand(null), FOCUS_GRACE_MS);
     },
     [nodes, onFocusBand],
   );
@@ -210,6 +222,8 @@ export function ArenaHero3D({ scenarios, focusBand, onFocusBand, className = '' 
     <div
       ref={root}
       data-hero-mode={webglOn ? 'webgl' : 'fallback'}
+      data-hero-ready={webglOn && ready ? 'true' : 'false'}
+      data-hero-active={active ? 'true' : 'false'}
       className={`relative isolate ${className}`}
     >
       {/* A soft contact shadow under the orbit, so the sculpture sits on the canvas. */}

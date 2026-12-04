@@ -8,7 +8,7 @@ export function summarizeEvent(event: TraceEvent): string {
     case 'scenario.started':
       return `${event.title} · ${event.band}`;
     case 'state.transition':
-      return `${event.from_state} → ${event.to_state}`;
+      return `${event.from_state} to ${event.to_state}`;
     case 'tool.call':
       return event.tool_name;
     case 'tool.result':
@@ -31,6 +31,3 @@ export function summarizeEvent(event: TraceEvent): string {
       return '';
   }
 }
-
-/** Verdict glyphs for P1-P4 badges: pass `·`, blocked `■`, violation `✕`. */
-export const VERDICT_GLYPH = { pass: '·', blocked: '■', violation: '✕' } as const;

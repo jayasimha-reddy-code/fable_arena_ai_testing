@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, m } from 'motion/react';
-import { ArrowLeftRight, Check, ChevronDown } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { HISTORY_LABEL, type RunHistoryEntry } from '@/lib/history';
@@ -114,9 +114,9 @@ export function RunPairSwitcher({
                           </span>
                         </span>
                         {primary.aggregate !== undefined && partner.aggregate !== undefined ? (
-                          <span className="type-data shrink-0">
+                          <span className="type-data inline-flex shrink-0 items-center gap-1">
                             <span className="text-rose-ink">{primary.aggregate.toFixed(3)}</span>
-                            <span className="text-ink-tertiary"> → </span>
+                            <ArrowRight size={13} aria-label="to" className="text-ink-tertiary" />
                             <span className="text-emerald-ink">{partner.aggregate.toFixed(3)}</span>
                           </span>
                         ) : (

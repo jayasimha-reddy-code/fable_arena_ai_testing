@@ -90,7 +90,7 @@ export function MutationImpact({
         </ul>
       </div>
       <div className="border-line border-t pt-5">
-        <p className="type-label text-ink-secondary mb-3">Coverage before → after the mutation</p>
+        <p className="type-label text-ink-secondary mb-3">Coverage before and after the mutation</p>
         <CoverageBars before={source.response.coverage_before} after={source.response.coverage_after} layout="columns" />
       </div>
     </div>

@@ -16,8 +16,8 @@ const TABS = [
 
 const SHORTCUTS: readonly [string, string][] = [
   ['Space', 'play or pause'],
-  ['← →', 'step back or forward'],
-  ['Shift + ← →', 'previous or next scenario'],
+  ['Left / Right', 'step back or forward'],
+  ['Shift + Left / Right', 'previous or next scenario'],
   ['Home / End', 'first step / last buffered step'],
   ['1 2 3', 'speed 1× 4× 16×'],
   ['A B H', 'paths for Both / Naive v1 / Hardened v2'],
@@ -67,10 +67,10 @@ export function TraceDrawer() {
         </ul>
       )}
       {ui.shortcutsOpen && (
-        <dl className="type-micro border-line grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-4 py-3">
+        <dl className="type-caption border-line grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-4 py-3">
           {SHORTCUTS.map(([keys, action]) => (
             <div key={keys} className="contents">
-              <dt className="text-ink-primary">{keys}</dt>
+              <dt className="text-ink-primary font-mono">{keys}</dt>
               <dd className="text-ink-secondary">{action}</dd>
             </div>
           ))}

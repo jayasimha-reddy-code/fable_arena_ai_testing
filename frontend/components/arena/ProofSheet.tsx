@@ -141,7 +141,7 @@ export function ProofSheet() {
                 <span>
                   <span className="type-data-strong text-ink-primary">{s.events.length}</span> events
                 </span>
-                <span>{s.gap ? `gap ${s.gap.from} → ${s.gap.to}` : 'seq gapless'}</span>
+                <span>{s.gap ? `gap ${s.gap.from} to ${s.gap.to}` : 'seq gapless'}</span>
                 <span>SHA-256 {HASH_WORD[s.hash]}</span>
               </li>
             ))}

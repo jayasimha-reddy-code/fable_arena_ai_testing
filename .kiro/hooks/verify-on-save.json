@@ -1,0 +1,29 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "python-ruff-and-pytest",
+      "description": "Auto-lint and run fast unit/property tests when Python files are saved",
+      "trigger": "PostFileSave",
+      "matcher": "\\.py$",
+      "action": {
+        "type": "command",
+        "command": "uv run ruff check . && uv run pytest -q --maxfail=3"
+      },
+      "timeout": 45,
+      "enabled": true
+    },
+    {
+      "name": "frontend-typecheck",
+      "description": "Run TypeScript compiler check when TS/TSX files are saved",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "npm --prefix frontend run typecheck"
+      },
+      "timeout": 45,
+      "enabled": true
+    }
+  ]
+}

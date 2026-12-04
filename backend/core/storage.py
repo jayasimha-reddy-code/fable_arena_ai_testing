@@ -92,9 +92,6 @@ def trace_hash(events: Sequence[TraceEvent]) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-# Store
-
-
 class Store:
     """Single DuckDB connection guarded by a lock. ``path=":memory:"`` is used in tests."""
 

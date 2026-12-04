@@ -89,7 +89,7 @@ export function invariantBreachMessage(scenarioId: string): string {
 }
 
 export function streamGapMessage(from: number, to: number): string {
-  return `Stream gap: seq ${from} → ${to}. The ledger in DuckDB is still complete; reload to re-read it.`;
+  return `Stream gap: seq ${from} to ${to}. The ledger in DuckDB is still complete; reload to re-read it.`;
 }
 
 const NO_PAIR = 'This run has no paired run. Pick a baseline and a hardened run.';
