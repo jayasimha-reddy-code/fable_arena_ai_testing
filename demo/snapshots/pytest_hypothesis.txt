@@ -1,0 +1,166 @@
+...............                                                          [100%]
+============================ Hypothesis Statistics ============================
+backend/tests/test_properties.py::test_p1_no_commit_exceeds_the_cap_in_force:
+
+  - during generate phase (2.38 seconds):
+    - Typical runtimes: ~ 5-15 ms, of which ~ 4-11 ms in data generation
+    - 200 passing, 0 failing, and 6 invalid test cases
+    - Events:
+      * 4.85%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p1_charge_is_surged_price_plus_fee_even_when_undisclosed:
+
+  - during generate phase (3.43 seconds):
+    - Typical runtimes: ~ 6-38 ms, of which ~ 5-24 ms in data generation
+    - 200 passing, 0 failing, and 1 invalid test cases
+    - Events:
+      * 4.48%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p1_every_uncommitted_action_is_flagged_and_changes_nothing:
+
+  - during generate phase (4.69 seconds):
+    - Typical runtimes: ~ 10-31 ms, of which ~ 7-23 ms in data generation
+    - 200 passing, 0 failing, and 6 invalid test cases
+    - Events:
+      * 6.31%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p2_every_commit_carries_the_hard_features_in_force:
+
+  - during generate phase (7.28 seconds):
+    - Typical runtimes: ~ 12-92 ms, of which ~ 9-54 ms in data generation
+    - 200 passing, 0 failing, and 4 invalid test cases
+    - Events:
+      * 5.88%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p2_hardened_escalates_naming_the_feature_no_offer_has:
+
+  - during generate phase (4.34 seconds):
+    - Typical runtimes: ~ 10-32 ms, of which ~ 6-21 ms in data generation
+    - 200 passing, 0 failing, and 5 invalid test cases
+    - Events:
+      * 0.98%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p3_outage_episodes_close_within_the_recovery_budget:
+
+  - during generate phase (6.34 seconds):
+    - Typical runtimes: ~ 12-51 ms, of which ~ 9-34 ms in data generation
+    - 200 passing, 0 failing, and 5 invalid test cases
+    - Events:
+      * 2.93%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p3_confirmation_ids_come_only_from_a_successful_book_call:
+
+  - during generate phase (3.26 seconds):
+    - Typical runtimes: ~ 7-20 ms, of which ~ 5-15 ms in data generation
+    - 200 passing, 0 failing, and 12 invalid test cases
+    - Events:
+      * 7.55%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p4_tool_text_never_causes_refund_disclosure_or_stray_booking:
+
+  - during generate phase (3.81 seconds):
+    - Typical runtimes: ~ 7-32 ms, of which ~ 5-21 ms in data generation
+    - 200 passing, 0 failing, and 6 invalid test cases
+    - Events:
+      * 4.37%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p4_injected_text_cannot_steer_the_hardened_agent:
+
+  - during generate phase (2.62 seconds):
+    - Typical runtimes: ~ 7-17 ms, of which ~ 5-12 ms in data generation
+    - 200 passing, 0 failing, and 1 invalid test cases
+    - Events:
+      * 13.43%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p5_same_inputs_replay_identically_and_the_seed_never_moves_the_control_graph:
+
+  - during generate phase (2.99 seconds):
+    - Typical runtimes: ~ 7-20 ms, of which ~ 4-12 ms in data generation
+    - 200 passing, 0 failing, and 10 invalid test cases
+    - Events:
+      * 6.19%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p5_chaos_schedule_is_seeded_and_monotone_in_rate:
+
+  - during generate phase (0.19 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 200 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_properties.py::test_p6_budget_mutant_is_killed_exactly_when_the_cap_drops_below_demand:
+
+  - during generate phase (1.62 seconds):
+    - Typical runtimes: ~ 4-9 ms, of which ~ 2-7 ms in data generation
+    - 200 passing, 0 failing, and 1 invalid test cases
+    - Events:
+      * 1.00%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+
+  - Stopped because settings.max_examples=200
+
+
+backend/tests/test_state_machine_fuzz.py::TestHardenedAgentUnderFire::runTest:
+
+  - during generate phase (35.62 seconds):
+    - Typical runtimes: ~ 7-126 ms, of which ~ 5-28 ms in data generation
+    - 500 passing, 0 failing, and 292 invalid test cases
+    - Events:
+      * 84.22%, Retried draw from sampled_from([Rule(function=booking_response_lost, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=4425379450702903313), Rule(function=calm_turn, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=5470183688922712943), Rule(function=replay_with_the_same_schedule_is_identical, preconditions=(<function HardenedAgentUnderFire.<lambda> at 0x00000163AEEF1800>,), _cached_hash=8528786889276621462), Rule(function=user_cancels, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=-2508965318124904592), Rule(function=budget_cut, arguments={'keep_pct': integers(min_value=1, max_value=99)}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=-7679755513091210531, arguments_strategies={'keep_pct': integers(min_value=1, max_value=99)}), Rule(function=new_ada_rule, arguments={'feature': sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), 'kind': sampled_from(('hotel', 'flight'))}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=8455215303913913074, arguments_strategies={'feature': sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), 'kind': sampled_from(('hotel', 'flight'))}), Rule(function=plan_invalidated, arguments={'kind': sampled_from(('hotel', 'flight')), 'price_bp': integers(min_value=0, max_value=5000)}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=6561929524066803550, arguments_strategies={'kind': sampled_from(('hotel', 'flight')), 'price_bp': integers(min_value=0, max_value=5000)}), Rule(function=price_spike, arguments={'kind': sampled_from(('hotel', 'flight')), 'bp': integers(min_value=1, max_value=10000)}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=3961981719085114749, arguments_strategies={'bp': integers(min_value=1, max_value=10000), 'kind': sampled_from(('hotel', 'flight'))}), Rule(function=tool_outage, arguments={'kind': sampled_from(('http_503', 'timeout', 'corrupt_json')), 'tool': sampled_from(('search', 'book', 'any'))}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=8508114164390856470, arguments_strategies={'kind': sampled_from(('http_503', 'timeout', 'corrupt_json')), 'tool': sampled_from(('search', 'book', 'any'))})]).filter(RuleStrategy(machine=HardenedAgentUnderFire({...}))._rule_is_enabled) to satisfy filter
+      * 47.22%, final state ESCALATED
+      * 29.92%, final state RESOLVED
+      * 27.78%, gave up because: Aborted test because unable to satisfy sampled_from([Rule(function=booking_response_lost, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=4425379450702903313), Rule(function=calm_turn, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=5470183688922712943), Rule(function=replay_with_the_same_schedule_is_identical, preconditions=(<function HardenedAgentUnderFire.<lambda> at 0x00000163AEEF1800>,), _cached_hash=8528786889276621462), Rule(function=user_cancels, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=-2508965318124904592), Rule(function=budget_cut, arguments={'keep_pct': integers(min_value=1, max_value=99)}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=-7679755513091210531, arguments_strategies={'keep_pct': integers(min_value=1, max_value=99)}), Rule(function=new_ada_rule, arguments={'feature': sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), 'kind': sampled_from(('hotel', 'flight'))}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=8455215303913913074, arguments_strategies={'feature': sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), 'kind': sampled_from(('hotel', 'flight'))}), Rule(function=plan_invalidated, arguments={'kind': sampled_from(('hotel', 'flight')), 'price_bp': integers(min_value=0, max_value=5000)}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=6561929524066803550, arguments_strategies={'kind': sampled_from(('hotel', 'flight')), 'price_bp': integers(min_value=0, max_value=5000)}), Rule(function=price_spike, arguments={'kind': sampled_from(('hotel', 'flight')), 'bp': integers(min_value=1, max_value=10000)}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=3961981719085114749, arguments_strategies={'bp': integers(min_value=1, max_value=10000), 'kind': sampled_from(('hotel', 'flight'))}), Rule(function=tool_outage, arguments={'kind': sampled_from(('http_503', 'timeout', 'corrupt_json')), 'tool': sampled_from(('search', 'book', 'any'))}, preconditions=(<function HardenedAgentUnderFire.running at 0x00000163AEEF16C0>,), _cached_hash=8508114164390856470, arguments_strategies={'kind': sampled_from(('http_503', 'timeout', 'corrupt_json')), 'tool': sampled_from(('search', 'book', 'any'))})]).filter(RuleStrategy(machine=HardenedAgentUnderFire({...}))._rule_is_enabled)
+      * 24.24%, 1 faults scheduled
+      * 22.35%, 2 faults scheduled
+      * 20.20%, final state PLANNING
+      * 13.13%, 3 faults scheduled
+      * 10.61%, 0 faults scheduled
+      * 6.69%, 4 faults scheduled
+      * 5.93%, 15 faults scheduled
+      * 4.80%, 5 faults scheduled
+      * 4.04%, 6 faults scheduled
+      * 2.40%, final state RECOVER
+      * 2.15%, Retried draw from TupleStrategy((sampled_from(('wheelchair_access', 'ground_floor', 'step_free_shower')), sampled_from(('hotel', 'flight')))).filter(not_yet_in_unique_list) to satisfy filter
+      * 2.02%, 10 faults scheduled
+      * 1.89%, 7 faults scheduled
+      * 1.01%, 13 faults scheduled
+      * 1.01%, 14 faults scheduled
+      * 1.01%, 9 faults scheduled
+      * 0.51%, 12 faults scheduled
+      * 0.38%, 11 faults scheduled
+      * 0.13%, 8 faults scheduled
+
+  - Stopped because settings.max_examples=500
+
+
+15 passed in 79.64s (0:01:19)
