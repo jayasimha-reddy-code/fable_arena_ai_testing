@@ -20,7 +20,7 @@
 ```mermaid
 graph TB
   subgraph Client["Arena Frontend — Next.js App Router / React 19 (see frontend/DESIGN.md)"]
-    HDR["/ Command Header — R3F stress lattice"]
+    HDR["/ Landing — R3F arena sculpture"]
     ARENA["/ Live Arena — Failure Map, rail, track, ledger"]
     DES["/designer — Scenario Designer"]
     DIFF["/diff — Diff Theater"]
@@ -405,13 +405,13 @@ An `AppliedMutation.applied` flag is true exactly when the operator changed the 
 
 **Visual source of truth:** `frontend/DESIGN.md` (tokens, motion curves, breakpoints, component states, empty/loading/error states, and the four view specs). Product context: `PRODUCT.md`. This section records the architecture; when the two disagree on a visual detail, `frontend/DESIGN.md` wins and this section is updated.
 
-**Stack:** Next.js App Router, React 19, Tailwind 4, `@xyflow/react` 13 (Failure Map), Motion (UI motion, `layoutId`, springs), React `<ViewTransition>` (header → arena on navigation), TanStack Virtual (ledger), React Three Fiber (the stress lattice only). GSAP and Lenis, listed in requirements §7, are not used on these views: smooth-scroll hijacking breaks the virtualized ledger, the sticky mobile stacks, and keyboard scrolling. Aesthetic per `ui-motion-contract`: obsidian/slate surfaces, hairline borders, tabular monospace numerals, amber/crimson fault accents, emerald recovery, **no purple AI gradients, no floating blobs**.
+**Stack:** Next.js App Router, React 19, Tailwind 4, `@xyflow/react` 13 (Failure Map), Motion (UI motion, `layoutId`, springs), Motion `AnimatePresence` (landing → arena on navigation), TanStack Virtual (ledger), React Three Fiber (the landing sculpture and the arena lattice band). GSAP and Lenis, listed in requirements §7, are not used on these views: smooth-scroll hijacking breaks the virtualized ledger, the sticky mobile stacks, and keyboard scrolling. Aesthetic per `ui-motion-contract`: the Luminous Crash-Test Studio, a porcelain canvas with white cards, deep slate ink, Plus Jakarta Sans with JetBrains Mono for numbers, lucide-react icons, and five semantic families (rose budget and baseline failures, amber outages, indigo mid-flight chaos and focus, cyan injection shield, emerald hardened recovery).
 
 ### Routes
 
 | Route | Views | URL params |
 |---|---|---|
-| `/` | V1 Command Header (expanded when no run is loaded, docked once one is) + V2 Live Arena | `run`, `pair`, `s`, `step`, `speed` (default `4`), `solo` (default `both`), `panel`, `lattice` |
+| `/` | V1 Landing (when no run is loaded) + V2 Live Arena | `run`, `pair`, `s`, `step`, `speed` (default `4`), `solo` (default `both`), `panel`, `lattice` |
 | `/designer` | V4 Scenario Designer | `seed`, `count`, `targets`, `chaos`, `agent`, `mode`, `ids` |
 | `/diff` | V3 Diff Theater | `base`, `hard`, `s` |
 
@@ -421,7 +421,7 @@ The Execution Timeline is the arena's bottom track plus the event ledger, not a 
 
 ```mermaid
 flowchart LR
-  H["GET /api/health"] --> HDR[Command Header]
+  H["GET /api/health"] --> HDR[Landing and nav status]
   SC["GET /api/scenarios"] --> RAIL[Scenario rail] & DES[Designer]
   GEN["POST /api/mutations/generate"] --> DES & FI[Fault injector] & HIST
   ST["POST /api/runs/start"] --> HIST[("localStorage fable.runs.v1")]
@@ -440,7 +440,7 @@ flowchart LR
 
 ### Views
 
-1. **Command Header (V1):** placard, "Launch {scenario_count}-scenario crash test" (`POST /api/runs/start` with `{}`), "Design a run", the health line, recent runs on this device, and the R3F stress lattice: 20 nodes in 4 bands from `/api/scenarios`, posed by each scenario's scheduled faults and injections. On fine pointers the camera tilts toward the pointer and nodes answer hover or click with a damped impulse and an id/band label. Docked (56px, 48px at sm), it carries a 20-tick strain strip, the status pill, and the P5–P8 integrity chips.
+1. **Landing (V1):** a floating glass nav (Live Arena, Fault Lab, Comparison Report, a shared `layoutId` pill, the engine status from `/api/health`), then a full-viewport hero: the eyebrow "Autonomous AI Safety Lab · {scenario_count} Real-World Disasters", the headline "Crash-Test AI Agents Before They Break Reality.", "Launch {scenario_count}-Scenario Crash Test" (`POST /api/runs/start` with `{}`), "Customize Faults", a "View Latest Report" pill when both aggregates of the newest pair are stored on this device, and the R3F arena sculpture (`components/lattice/ArenaHero3D.tsx`): 20 glass spheres from `/api/scenarios` on a tilted orbit in four track colors, with hover tooltips and an SVG twin for reduced motion and no-WebGL. Below it, the "How FABLE works" bento and four track cards. Once a run is loaded the arena opens with a 56px run bar (48px at sm): the 20-tick strain strip, the status pill, and the P5-P8 integrity chips.
 2. **Live Arena (V2):** one `@xyflow/react` Failure Map that owns the largest region at every breakpoint. lg: 72px S01–S20 rail on the left, a 360px collapsible event ledger on the right, a 168px turn track with transport at the bottom. md: a band strip on top and the ledger as an overlay drawer that leaves the map interactive. sm: the map pinned at 42svh under a chip bar, the ledger inline below, sticky transport at the bottom, and no draggable sheet. Both agents' paths are offset on the same graph (baseline dashed crimson, hardened solid emerald) with a Both / Baseline / Hardened solo toggle. Ledger rows expand inline into the P1–P4 inspector; nothing opens over the ledger.
 3. **Diff Theater (V3):** the `/compare` aggregates and delta, a five-dimension reliability breakdown (means from `scenario.finished` scores, checked against `run.finished.aggregate`), a 20 × 5 Δ matrix with attribution and an amber notch on any unattributed delta, and a mutation coverage heatmap from `AppliedMutation.applied` plus coverage before → after.
 4. **Scenario Designer (V4):** select scenarios from the fixed suite, set seed, agent, mode, mutation count, targets, and chaos rate. Every change re-requests `POST /api/mutations/generate` and overlays the real response on the base schedule; hand edits under Advanced show "No preview — the effect appears in the trace." The suite cannot be extended from the UI.

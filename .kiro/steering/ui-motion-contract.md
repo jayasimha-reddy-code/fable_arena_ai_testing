@@ -1,0 +1,22 @@
+# Project FABLE - UI & Motion Design Contract
+
+- **Aesthetic Direction:** Luminous Crash-Test Studio. A bright, inclusive daylight lab that a first-time visitor understands in five seconds.
+  - **Canvas and surfaces:** Warm Porcelain canvas (`#F7F8FC`), elevated White cards (`#FFFFFF`) with subtle `#E6E8F0` borders and soft multi-layer ambient shadows. Soft aurora/mesh gradients sit only behind the hero and verdict banners.
+  - **Ink:** Deep Slate `#0F172A` primary, `#475569` secondary.
+  - **Semantic color families (base, tint):**
+    - Budget Collisions / Baseline Failures: Coral Rose `#F43F5E`, `#FFF1F2`
+    - Tool Outages / Chaos Faults: Vibrant Amber `#F59E0B`, `#FFFBEB`
+    - Mid-Flight Chaos / Active Agent Focus: Electric Indigo `#6366F1`, `#EEF2FF`
+    - Adversarial / Prompt Injection Shield: Sky Cyan `#0EA5E9`, `#F0F9FF`
+    - Hardened v2 Recovery / Verified Safety: Luminous Emerald `#10B981`, `#ECFDF5`
+  - Text on a tint uses the family's deep ink shade so it meets WCAG AA; the bright base is for fills, strokes, dots and the 3D scene.
+  - Raw hex lives only in `frontend/app/globals.css`; components use token utilities or `var(--token)`.
+- **Typography:** `Plus Jakarta Sans` for UI and display (headlines tracked `-0.03em`), `JetBrains Mono` with `tabular-nums` reserved for scores, hashes, seeds and ids. No condensed uppercase industrial labels.
+- **Iconography:** `lucide-react` icons only, one stroke weight. No Unicode or ASCII glyphs (`◆`, `✱`, `◰`, `■`, `✕`, `▾`, `→` as an icon) standing in for icons.
+- **Motion Physics:**
+  - `motion/react` drives state changes: `AnimatePresence` for enter/exit, shared `layoutId` pills for tabs and segmented controls, a subtle hover lift on cards, and a page entry transition on every route.
+  - Micro-interactions (hover, press, tab switch, filter): interruptible springs or `cubic-bezier(0.2, 0.8, 0.2, 1)` under 260ms.
+  - Shared-element transitions: Motion `layoutId` or React `<ViewTransition>` when expanding a scenario card into the full Execution Timeline.
+  - Animate GPU-composited properties (`transform`, `opacity`, `clip-path`, `filter`). Respect `prefers-reduced-motion`: springs become instant and the 3D sculpture is replaced by its static SVG twin.
+- **3D:** The landing sculpture (`components/lattice/ArenaHero3D.tsx`) is React Three Fiber, studio-lit glass spheres for the 20 real scenarios. It pauses when off screen, disposes every geometry, material and environment texture on unmount, and has a colorful SVG fallback for reduced motion and non-WebGL clients.
+- **Responsiveness:** Every view (Landing, Scenario Designer, Live Failure Map, Execution Timeline, Agent Diff) must work cleanly at `390px`, `1024px`, and `1440px`, with generous bottom breathing room so the Next.js dev indicator never covers a control.

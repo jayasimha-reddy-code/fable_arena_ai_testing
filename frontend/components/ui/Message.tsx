@@ -5,7 +5,7 @@ export function Message({ text }: { text: string }): ReactNode {
   const parts = text.split('`');
   return parts.map((part, index) =>
     index % 2 === 1 ? (
-      <code key={index} className="type-micro bg-slate-2 rounded-xs px-1">
+      <code key={index} className="type-micro bg-surface-sunken rounded-xs px-1">
         {part}
       </code>
     ) : (

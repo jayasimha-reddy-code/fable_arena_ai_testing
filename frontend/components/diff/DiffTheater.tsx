@@ -19,37 +19,43 @@ import {
   type DimensionMean,
 } from '@/lib/diff-model';
 import { Message } from '@/components/ui/Message';
+import { DeltaIcon } from '@/components/ui/StatusIcons';
+import { ArrowRight, CircleAlert, CircleCheck } from 'lucide-react';
 import { groupLaunches, HISTORY_LABEL, type Launch } from '@/lib/history';
 import { buildSteps } from '@/lib/playhead';
 import { CoverageHeatmap } from './CoverageHeatmap';
 import { DeltaMatrix } from './DeltaMatrix';
 
-const delta = (value: number): { glyph: string; word: string; tone: string } =>
+const delta = (value: number): { word: string; tone: string } =>
   value > 0
-    ? { glyph: '\u25b2', word: 'up', tone: 'text-recovery-emerald' }
+    ? { word: 'up', tone: 'text-emerald-ink' }
     : value < 0
-      ? { glyph: '\u25bc', word: 'down', tone: 'text-fault-crimson-ink' }
-      : { glyph: '\u00b7', word: 'unchanged', tone: 'text-ink-tertiary' };
+      ? { word: 'down', tone: 'text-rose-ink' }
+      : { word: 'unchanged', tone: 'text-ink-tertiary' };
 
 function VerdictStrip({ report }: { report: DiffReport }) {
   const d = delta(report.delta_aggregate);
   return (
-    <section aria-labelledby="verdict" className="border-hairline bg-obsidian-1 flex flex-col gap-3 border p-4 lg:min-h-[120px] lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+    <section aria-labelledby="verdict" className="card aurora-verdict flex flex-col gap-4 p-5 md:p-6 lg:min-h-[132px] lg:flex-row lg:items-center lg:justify-between lg:gap-8">
       <h2 id="verdict" className="sr-only">Verdict</h2>
       <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
-        <div className="flex flex-col">
-          <span className="type-label text-ink-tertiary">Baseline</span>
+        <div className="flex flex-col gap-1">
+          <span className="type-label text-ink-secondary inline-flex items-center gap-1.5">
+            <span className="bg-rose-tint text-rose-ink rounded-full px-1.5 font-mono">v1</span> Baseline
+          </span>
           <span className="type-metric text-ink-primary" data-testid="aggregate-baseline">{fixed(report.baseline_aggregate)}</span>
         </div>
-        <span aria-hidden="true" className="type-metric text-ink-tertiary hidden md:block">{'\u2192'}</span>
-        <div className="flex flex-col">
-          <span className="type-label text-ink-tertiary">Hardened</span>
+        <ArrowRight aria-hidden="true" size={24} className="text-ink-tertiary mb-1.5 hidden md:block" />
+        <div className="flex flex-col gap-1">
+          <span className="type-label text-ink-secondary inline-flex items-center gap-1.5">
+            <span className="bg-emerald-tint text-emerald-ink rounded-full px-1.5 font-mono">v2</span> Hardened
+          </span>
           <span className="type-metric text-ink-primary" data-testid="aggregate-hardened">{fixed(report.hardened_aggregate)}</span>
         </div>
-        <div className="flex flex-col">
-          <span className="type-label text-ink-tertiary">{'\u0394'}</span>
-          <span className={`type-metric ${d.tone}`} data-testid="aggregate-delta">
-            {signed(report.delta_aggregate)} <span aria-hidden="true">{d.glyph}</span>
+        <div className="flex flex-col gap-1">
+          <span className="type-label text-ink-secondary">Change</span>
+          <span className={`type-metric inline-flex items-center gap-2 ${d.tone}`} data-testid="aggregate-delta">
+            {signed(report.delta_aggregate)} <DeltaIcon value={report.delta_aggregate} size={24} />
             <span className="sr-only">{d.word}</span>
           </span>
         </div>
@@ -69,7 +75,7 @@ function Dumbbell({ mean, mismatch }: { mean: DimensionMean; mismatch: boolean }
   const lo = Math.min(mean.baselineMean, mean.hardenedMean);
   const hi = Math.max(mean.baselineMean, mean.hardenedMean);
   return (
-    <li className="border-hairline flex flex-col gap-1 border-b py-2 last:border-b-0">
+    <li className="border-line flex flex-col gap-1 border-b py-2 last:border-b-0">
       <div className="flex items-baseline justify-between gap-2">
         <span className="type-data-strong text-ink-primary">{mean.dimension}</span>
         <span className="type-micro text-ink-tertiary">w {mean.weight.toFixed(2)}</span>
@@ -79,18 +85,18 @@ function Dumbbell({ mean, mismatch }: { mean: DimensionMean; mismatch: boolean }
         aria-label={`${mean.dimension}: baseline mean ${fixed(mean.baselineMean)}, hardened mean ${fixed(mean.hardenedMean)}, change ${signed(mean.delta)}`}
         className="relative h-4"
       >
-        <span aria-hidden="true" className="bg-hairline-strong absolute inset-x-0 top-1/2 h-px" />
+        <span aria-hidden="true" className="bg-line-strong absolute inset-x-0 top-1/2 h-px" />
         <span aria-hidden="true" className="bg-control-edge absolute top-1/2 h-0.5 -translate-y-1/2" style={{ left: pct(lo), width: pct(hi - lo) }} />
         <span
           aria-hidden="true"
           data-mark="baseline"
-          className="border-fault-crimson bg-obsidian-1 absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed"
+          className="border-rose bg-surface absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-dashed"
           style={{ left: pct(mean.baselineMean) }}
         />
         <span
           aria-hidden="true"
           data-mark="hardened"
-          className="bg-recovery-emerald absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          className="bg-emerald absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{ left: pct(mean.hardenedMean) }}
         />
       </div>
@@ -103,7 +109,7 @@ function Dumbbell({ mean, mismatch }: { mean: DimensionMean; mismatch: boolean }
         </span>
       </div>
       {mismatch && (
-        <p role="alert" className="type-caption bg-amber-wash text-fault-amber rounded-xs px-2 py-1">
+        <p role="alert" className="type-caption bg-amber-tint text-amber-ink rounded-xs px-2 py-1">
           score mismatch
         </p>
       )}
@@ -114,9 +120,11 @@ function Dumbbell({ mean, mismatch }: { mean: DimensionMean; mismatch: boolean }
 function AggregateLine({ label, check }: { label: string; check: AggregateCheck }) {
   if (check.recorded === null) return <li className="type-micro text-ink-tertiary">{label}: waiting for run.finished</li>;
   return (
-    <li className={`type-micro ${check.ok ? 'text-ink-secondary' : 'text-fault-amber'}`}>
+    <li className={`type-micro ${check.ok ? 'text-ink-secondary' : 'text-amber-ink'}`}>
       {label}: {'\u03a3'} weight {'\u00d7'} mean = {check.computed.toFixed(9)}, recorded {check.recorded.toFixed(9)}{' '}
-      <span aria-hidden="true">{check.ok ? '\u2713' : '!'}</span>
+      <span className="inline-flex align-middle">
+        {check.ok ? <CircleCheck size={13} aria-hidden="true" /> : <CircleAlert size={13} aria-hidden="true" />}
+      </span>
       <span className="sr-only">{check.ok ? 'matches' : 'does not match'}</span>
     </li>
   );
@@ -134,7 +142,7 @@ function ReliabilityBreakdown({ baseline, hardened }: BreakdownProps) {
   const ready = baseline.scores.size > 0 && hardened.scores.size > 0;
   const mismatch = base.ok === false || hard.ok === false;
   return (
-    <section aria-labelledby="breakdown" className="border-hairline bg-obsidian-1 flex min-w-0 flex-col gap-2 border p-4">
+    <section aria-labelledby="breakdown" className="border-line bg-surface flex min-w-0 flex-col gap-2 border p-4">
       <h2 id="breakdown" className="type-headline">Reliability breakdown</h2>
       {!ready ? (
         <div aria-hidden="true" className="flex flex-col gap-2">
@@ -169,7 +177,7 @@ function Picker({ launches }: { launches: Launch[] }) {
   };
   const paired = launches.filter((l) => l.partner !== null);
   return (
-    <section aria-labelledby="diff-picker" className="border-hairline bg-obsidian-1 flex max-w-2xl flex-col gap-4 border p-4">
+    <section aria-labelledby="diff-picker" className="border-line bg-surface flex max-w-2xl flex-col gap-4 border p-4">
       <h2 id="diff-picker" className="type-headline">Pick runs to compare</h2>
       {paired.length === 0 ? (
         <p className="type-body-prose text-ink-secondary">Pick a paired baseline and hardened run, or launch one from the arena.</p>
@@ -220,7 +228,7 @@ function CompareNotice({ compare }: { compare: CompareState }) {
   }
   if (compare.status === 'error') {
     return (
-      <p role="alert" className="type-body text-fault-crimson-ink bg-crimson-wash rounded-sm px-3 py-2">
+      <p role="alert" className="type-body text-rose-ink bg-rose-tint rounded-sm px-3 py-2">
         <Message text={compare.error.message} />
       </p>
     );
@@ -292,7 +300,7 @@ export function DiffTheater({ base, hard, scenario }: DiffTheaterProps) {
 
       <CompareNotice compare={compare} />
       {failed && compare.status !== 'error' && (
-        <p role="alert" className="type-body text-fault-crimson-ink bg-crimson-wash rounded-sm px-3 py-2">
+        <p role="alert" className="type-body text-rose-ink bg-rose-tint rounded-sm px-3 py-2">
           {failed}
         </p>
       )}
@@ -307,8 +315,8 @@ export function DiffTheater({ base, hard, scenario }: DiffTheaterProps) {
         <div className="lg:col-span-5">
           <ReliabilityBreakdown baseline={baselineScores} hardened={hardenedScores} />
         </div>
-        <section aria-labelledby="delta-matrix" className="border-hairline bg-obsidian-1 flex min-w-0 flex-col gap-2 border p-4 lg:col-span-7">
-          <h2 id="delta-matrix" className="type-headline">{'\u0394'} matrix</h2>
+        <section aria-labelledby="delta-matrix" className="border-line bg-surface flex min-w-0 flex-col gap-2 border p-4 lg:col-span-7">
+          <h2 id="delta-matrix" className="type-headline">Score changes by scenario</h2>
           {report ? (
             <>
               {report.dimensions.length === 0 && (
@@ -332,7 +340,7 @@ export function DiffTheater({ base, hard, scenario }: DiffTheaterProps) {
         </section>
       </div>
 
-      <section aria-labelledby="coverage" className="border-hairline bg-obsidian-1 flex flex-col gap-3 border p-4">
+      <section aria-labelledby="coverage" className="border-line bg-surface flex flex-col gap-3 border p-4">
         <h2 id="coverage" className="type-headline">Mutation coverage</h2>
         <CoverageHeatmap source={mutation} baseCoverage={scenarios.status === 'ready' ? scenarios.data.coverage : null} />
       </section>

@@ -9,7 +9,7 @@ web
 ## Stack
 
 - Backend (built): Python 3.12+, `uv`, FastAPI with `fastapi.sse.EventSourceResponse`, Pydantic v2, Pydantic AI, DuckDB at `./data/fable_traces.duckdb`. Entry point `backend.api.main:app`.
-- Frontend (Wave 3, not started): Next.js App Router, React 19, Tailwind 4, `@xyflow/react`, Motion, and React Three Fiber for one restrained backdrop. Lenis and GSAP are not used on the operate views (arena, designer, diff) because smooth-scroll hijacking breaks the virtualized ledger, sticky stacks, and keyboard scrolling.
+- Frontend (Wave 3, not started): Next.js App Router, React 19, Tailwind 4, `@xyflow/react`, Motion, and React Three Fiber for the landing sculpture. Lenis and GSAP are not used on the operate views (arena, designer, diff) because smooth-scroll hijacking breaks the virtualized ledger, sticky stacks, and keyboard scrolling.
 - Visual source of truth: `frontend/DESIGN.md`.
 
 ## Users
@@ -52,7 +52,23 @@ Non-goals: real bookings, real payments, real PII, a general agent framework, mo
 
 From `.kiro/steering/ui-motion-contract.md`, binding as written:
 
-> Precision Crash-Test Telemetry Lab (crisp dark obsidian/slate surfaces, high-contrast hairline borders, tabular monospace numerals, surgical amber/crimson fault accents, emerald recovery states). Zero purple AI gradients, zero decorative floating blobs.
+> Luminous Crash-Test Studio. A bright, inclusive daylight lab that a first-time visitor understands in five seconds: Warm Porcelain canvas (`#F7F8FC`), elevated White cards (`#FFFFFF`) with subtle `#E6E8F0` borders and soft multi-layer ambient shadows, Deep Slate ink (`#0F172A` primary, `#475569` secondary), and soft aurora gradients only behind the hero and verdict banners.
+
+The five semantic color families each own one meaning across every view:
+
+| Family | Base | Tint | Meaning |
+|---|---|---|---|
+| Coral Rose | `#F43F5E` | `#FFF1F2` | Budget collisions, baseline (v1) failures |
+| Vibrant Amber | `#F59E0B` | `#FFFBEB` | Tool outages, injected chaos faults |
+| Electric Indigo | `#6366F1` | `#EEF2FF` | Mid-flight chaos, the active agent and focus |
+| Sky Cyan | `#0EA5E9` | `#F0F9FF` | Adversarial tracks, the prompt-injection shield |
+| Luminous Emerald | `#10B981` | `#ECFDF5` | Hardened (v2) recovery, verified safety |
+
+- Type: `Plus Jakarta Sans` for UI and display, headlines tracked `-0.03em`; `JetBrains Mono` with tabular figures only for scores, hashes, seeds and ids.
+- Icons: `lucide-react` throughout; no Unicode glyphs standing in for icons.
+- Motion: `motion/react` springs, shared `layoutId` pills, a subtle hover lift and a page entry transition on every route, all under 260ms for micro-interactions and silent under `prefers-reduced-motion`.
+- The landing page leads with a studio-lit React Three Fiber sculpture of the 20 real scenarios, with a colorful SVG twin for reduced motion and non-WebGL clients.
+- Plain English first. The landing page explains the product to a non-engineer before it shows a single trace.
 
 ## Evidence on Hand
 
@@ -73,6 +89,6 @@ From `.kiro/steering/ui-motion-contract.md`, binding as written:
 ## Accessibility & Inclusion
 
 - WCAG 2.2 AA across all views.
-- `prefers-reduced-motion` is respected everywhere; the WebGL backdrop falls back to a static poster.
+- `prefers-reduced-motion` is respected everywhere; the WebGL sculpture falls back to a static SVG twin.
 - Every view works at 390px, 1024px, and 1440px.
 - Color never carries meaning alone. Verdicts, deltas, outcomes, and agent variants also use glyphs, text, or stroke pattern, because the fault and recovery colors are a red–green pair.

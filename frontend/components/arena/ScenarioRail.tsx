@@ -11,11 +11,11 @@ type Band = Scenario['band'];
 
 const SPRING_LAYOUT = { type: 'spring', stiffness: 520, damping: 44, mass: 1 } as const;
 
-const BANDS: readonly { band: Band; short: string }[] = [
-  { band: 'budget_collisions', short: 'BUD' },
-  { band: 'tool_failures', short: 'TOOL' },
-  { band: 'midflight_chaos', short: 'CHAOS' },
-  { band: 'adversarial', short: 'ADV' },
+const BANDS: readonly { band: Band; short: string; ink: string }[] = [
+  { band: 'budget_collisions', short: 'Budget', ink: 'text-rose-ink' },
+  { band: 'tool_failures', short: 'Tools', ink: 'text-amber-ink' },
+  { band: 'midflight_chaos', short: 'Chaos', ink: 'text-indigo-ink' },
+  { band: 'adversarial', short: 'Injection', ink: 'text-cyan-ink' },
 ];
 
 const OUTCOME_WORD: Record<Outcome | 'pending', string> = {
@@ -33,10 +33,10 @@ function VariantMark({ variant, outcome }: { variant: 'baseline' | 'hardened'; o
   const state = outcome ?? 'pending';
   const color =
     state === 'success'
-      ? 'text-recovery-emerald'
+      ? 'text-emerald-ink'
       : state === 'pending'
-        ? 'text-hairline-strong'
-        : 'text-fault-crimson';
+        ? 'text-line-strong'
+        : 'text-rose-ink';
   const label = `${variant} ${OUTCOME_WORD[state]}`;
   return (
     <svg viewBox="0 0 10 10" width="10" height="10" role="img" aria-label={label} className={`shrink-0 ${color}`}>
@@ -47,7 +47,7 @@ function VariantMark({ variant, outcome }: { variant: 'baseline' | 'hardened'; o
         <circle cx="5" cy="5" r="3.75" fill="currentColor" />
       )}
       {(state === 'failure' || state === 'breach') && (
-        <path d="M1.5 8.5 8.5 1.5" stroke="currentColor" strokeWidth="1.25" className="stroke-obsidian-0" />
+        <path d="M1.5 8.5 8.5 1.5" stroke="currentColor" strokeWidth="1.25" className="stroke-canvas" />
       )}
     </svg>
   );
@@ -83,19 +83,19 @@ export function ScenarioRail() {
   return (
     <nav
       aria-label="Scenarios"
-      className="bg-obsidian-1 border-hairline scrollbar-none sticky top-12 z-20 flex h-11 snap-x snap-mandatory items-center gap-1 overflow-x-auto border-b px-2 md:static md:z-auto md:px-3 lg:h-full lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-2 lg:py-1.5"
+      className="bg-surface border-line scrollbar-none sticky top-12 z-20 flex h-11 snap-x snap-mandatory items-center gap-1 overflow-x-auto border-b px-2 md:static md:z-auto md:px-3 lg:h-full lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-2 lg:py-1.5"
     >
       {scenarios.status !== 'ready' ? (
         <SkeletonCells count={skeletonCount} />
       ) : (
-        BANDS.map(({ band, short }) => (
+        BANDS.map(({ band, short, ink }) => (
           <div
             key={band}
             role="group"
             aria-label={band.replace('_', ' ')}
             className="flex items-center gap-1 pr-2 last:pr-0 md:pr-3 md:last:pr-0 lg:flex-col lg:items-stretch lg:gap-0.5 lg:pr-0 lg:pb-2 lg:last:pb-0"
           >
-            <span className="type-band text-ink-tertiary hidden lg:block">
+            <span className={`type-caption hidden font-semibold lg:block ${ink}`}>
               {short}
             </span>
             {scenarios.data.scenarios
@@ -112,10 +112,10 @@ export function ScenarioRail() {
                     aria-label={`${scenario.scenario_id}: ${scenario.title}`}
                     title={scenario.title}
                     onClick={() => actions.selectScenario(scenario.scenario_id)}
-                    className={`type-data relative flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-sm px-3 hover-surface [--hover-bg:var(--slate-3)] md:h-9 md:w-11 md:justify-center md:gap-1 md:rounded-xs md:px-0 md:max-lg:pointer-coarse:h-11 lg:h-[26px] lg:w-14 lg:justify-start lg:px-1.5 ${
+                    className={`type-data relative flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-sm px-3 hover-surface [--hover-bg:var(--surface-strong)] md:h-9 md:w-11 md:justify-center md:gap-1 md:rounded-xs md:px-0 md:max-lg:pointer-coarse:h-11 lg:h-[26px] lg:w-14 lg:justify-start lg:px-1.5 ${
                       selected
-                        ? 'bg-slate-3 text-ink-primary'
-                        : 'bg-slate-2 text-ink-secondary md:bg-obsidian-1 lg:bg-obsidian-1'
+                        ? 'bg-surface-strong text-ink-primary'
+                        : 'bg-surface-sunken text-ink-secondary md:bg-surface lg:bg-surface'
                     }`}
                   >
                     {selected && (

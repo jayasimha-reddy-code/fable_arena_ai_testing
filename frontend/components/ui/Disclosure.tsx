@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m } from 'motion/react';
 import { useId, type ReactNode } from 'react';
-import { IconChevron } from './Icons';
+import { ChevronRight } from 'lucide-react';
 
 interface DisclosureProps {
   /** Header text. */
@@ -35,7 +35,9 @@ export function Disclosure({ label, open, onToggle, children, summary, className
           open ? 'text-ink-primary' : 'text-ink-secondary'
         }`}
       >
-        <IconChevron
+        <ChevronRight
+          size={16}
+          aria-hidden="true"
           className="shrink-0 transition-transform duration-[140ms] ease-[var(--ease-snap)]"
           style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}
         />

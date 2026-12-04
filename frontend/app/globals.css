@@ -6,79 +6,89 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 /*
- * Design tokens: frontend/DESIGN.md is the source of truth. Each color is a custom property named
- * after its token, so `bg-fault-amber` and `var(--fault-amber)` always agree. This file is the only
- * place raw color values live; components use utilities or `var(--token)`.
+ * Luminous Crash-Test Studio. frontend/DESIGN.md is the source of truth. Each color is a custom
+ * property named after its token, so `bg-amber-tint` and `var(--amber-tint)` always agree. This file
+ * is the only place raw color values live; components use utilities or `var(--token)`.
  */
 :root {
-  --obsidian-0: #0a0c0f;
-  --obsidian-1: #0f1216;
-  --slate-2: #151a20;
-  --slate-3: #1c222a;
-  --hairline: #262d36;
-  --hairline-strong: #36404c;
-  --control-edge: #5e6a7a;
-  --ink-primary: #e6eaef;
-  --ink-bright: #f7f9fb;
-  --ink-secondary: #a3adb9;
-  --ink-tertiary: #8591a0;
-  --fault-amber: #f2a93b;
-  --fault-crimson: #e8384a;
-  --fault-crimson-ink: #ff5c66;
-  --recovery-emerald: #34c98a;
-  --amber-wash: #2a241a;
-  --crimson-wash: #2a181d;
-  --emerald-wash: #132824;
+  /* Daylight neutrals: porcelain canvas, white cards, slate ink. */
+  --canvas: #f7f8fc;
+  --surface: #ffffff;
+  --surface-sunken: #f1f3f9;
+  --surface-strong: #e8ebf3;
+  --line: #e6e8f0;
+  --line-strong: #d3d8e4;
+  --control-edge: #8a93a6;
+  --ink-primary: #0f172a;
+  --ink-strong: #020617;
+  --ink-secondary: #475569;
+  --ink-tertiary: #5e6b82;
 
-  /* Depth: tonal layers first; the drawer is the only surface with a real shadow. */
-  --etched-highlight: inset 0 1px 0 rgba(230, 234, 239, 0.04);
-  --overlay-edge: 0 0 0 1px var(--hairline), 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+  /* Semantic families: base for fills, strokes and the 3D scene; tint for washes; ink for text on a tint. */
+  --rose: #f43f5e;
+  --rose-tint: #fff1f2;
+  --rose-ink: #be123c;
+  --amber: #f59e0b;
+  --amber-tint: #fffbeb;
+  --amber-ink: #b45309;
+  --indigo: #6366f1;
+  --indigo-tint: #eef2ff;
+  --indigo-ink: #4338ca;
+  --cyan: #0ea5e9;
+  --cyan-tint: #f0f9ff;
+  --cyan-ink: #0369a1;
+  --emerald: #10b981;
+  --emerald-tint: #ecfdf5;
+  --emerald-ink: #047857;
 
-  /* Motion tokens (design.json extensions.motion). */
+  /* Elevation: soft multi-layer ambient shadows tinted with ink, never a hard offset. */
+  --elevation-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.05),
+    0 18px 36px -18px rgba(15, 23, 42, 0.1);
+  --elevation-raised: 0 2px 4px rgba(15, 23, 42, 0.04), 0 12px 24px -8px rgba(15, 23, 42, 0.1),
+    0 32px 56px -24px rgba(15, 23, 42, 0.16);
+  --elevation-float: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 23, 42, 0.05),
+    0 12px 32px -12px rgba(15, 23, 42, 0.16);
+  --elevation-control: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --elevation-cta: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 4px rgba(67, 56, 202, 0.22),
+    0 12px 28px -10px rgba(67, 56, 202, 0.55);
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-edge: rgba(211, 216, 228, 0.72);
+  --scrim-highlight: rgba(255, 255, 255, 0.14);
+
+  /* Motion tokens. */
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-press: 90ms;
   --dur-micro: 140ms;
   --dur-short: 180ms;
   --dur-medium: 240ms;
 
-  /* Sticky stacks at sm: 48px header + 44px chip bar, then the pinned map; at the bottom a 44px
+  /* The floating nav: 64px at sm (where it scrolls away), 76px from md (where it is sticky). */
+  --nav-h: 64px;
+
+  /* Bottom breathing room for the Next.js dev indicator (bottom-left, about 56px); 0 in production. */
+  --dev-inset: 0px;
+
+  /* Sticky stacks at sm: 48px run bar + 44px chip bar, then the pinned map; at the bottom a 44px
      scrubber and the 48px transport on coarse pointers. */
   --sm-bars: 92px;
   --sm-map: 42svh;
   --sm-transport: 92px;
 }
 
-@theme inline {
-  --color-obsidian-0: var(--obsidian-0);
-  --color-obsidian-1: var(--obsidian-1);
-  --color-slate-2: var(--slate-2);
-  --color-slate-3: var(--slate-3);
-  --color-hairline: var(--hairline);
-  --color-hairline-strong: var(--hairline-strong);
-  --color-control-edge: var(--control-edge);
-  --color-ink-primary: var(--ink-primary);
-  --color-ink-bright: var(--ink-bright);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-ink-tertiary: var(--ink-tertiary);
-  --color-fault-amber: var(--fault-amber);
-  --color-fault-crimson: var(--fault-crimson);
-  --color-fault-crimson-ink: var(--fault-crimson-ink);
-  --color-recovery-emerald: var(--recovery-emerald);
-  --color-amber-wash: var(--amber-wash);
-  --color-crimson-wash: var(--crimson-wash);
-  --color-emerald-wash: var(--emerald-wash);
+@media (min-width: 48rem) {
+  :root {
+    --nav-h: 76px;
+  }
+}
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-mono--font-feature-settings: 'tnum' 1, 'zero' 1;
-  --font-placard: var(--font-barlow-condensed), 'Arial Narrow', sans-serif;
-
-  --shadow-etched: var(--etched-highlight);
-  --shadow-overlay: var(--overlay-edge);
-
+[data-dev-inset] {
+  --dev-inset: 64px;
 }
 
 @theme {
+  /* Only the tokens below exist: Tailwind's default palette is removed so no stray hue ships. */
+  --color-*: initial;
+
   /* DESIGN.md sizes are px on a 4px grid; the root is 14px, so rem-based steps would render 12.5% small. */
   --spacing: 4px;
 
@@ -87,38 +97,86 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 80rem;
 
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control-edge: var(--control-edge);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-rose: var(--rose);
+  --color-rose-tint: var(--rose-tint);
+  --color-rose-ink: var(--rose-ink);
+  --color-amber: var(--amber);
+  --color-amber-tint: var(--amber-tint);
+  --color-amber-ink: var(--amber-ink);
+  --color-indigo: var(--indigo);
+  --color-indigo-tint: var(--indigo-tint);
+  --color-indigo-ink: var(--indigo-ink);
+  --color-cyan: var(--cyan);
+  --color-cyan-tint: var(--cyan-tint);
+  --color-cyan-ink: var(--cyan-ink);
+  --color-emerald: var(--emerald);
+  --color-emerald-tint: var(--emerald-tint);
+  --color-emerald-ink: var(--emerald-ink);
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-mono--font-feature-settings: 'tnum' 1, 'zero' 1;
+
+  --shadow-card: var(--elevation-card);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-float: var(--elevation-float);
+  --shadow-control: var(--elevation-control);
+  --shadow-cta: var(--elevation-cta);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--obsidian-0);
+    color-scheme: light;
+    background: var(--canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 20px;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    caret-color: var(--indigo);
+    scrollbar-color: var(--line-strong) transparent;
   }
 
   body {
     min-height: 100svh;
-    background: var(--obsidian-0);
+    background: var(--canvas);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Focus is always a 2px ink-primary outline offset by 2px, shown instantly. */
+  /* Focus is always a 2px indigo outline offset by 2px, shown instantly. */
   :focus-visible {
-    outline: 2px solid var(--ink-primary);
+    outline: 2px solid var(--indigo);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--slate-3);
-    color: var(--ink-bright);
+    background: var(--indigo-tint);
+    color: var(--indigo-ink);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   /* Every number, id, hash and amount is mono with tabular figures and a slashed zero. */
@@ -148,51 +206,73 @@
 }
 
 @layer components {
-  .type-placard {
-    font-family: var(--font-placard);
-    font-weight: 600;
-    font-size: 40px;
-    line-height: 40px;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
+  /* Display type: Plus Jakarta Sans, bold, tracked tight. Page titles on /designer and /diff. */
+  .type-display {
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
   @media (min-width: 48rem) {
-    .type-placard {
-      font-size: 48px;
-      line-height: 46px;
+    .type-display {
+      font-size: 40px;
+      line-height: 44px;
     }
   }
   @media (min-width: 80rem) {
-    .type-placard {
-      font-size: 56px;
-      line-height: 52px;
+    .type-display {
+      font-size: 44px;
+      line-height: 48px;
     }
   }
 
-  /* Rail band labels (BUD, TOOL, CHAOS, ADV): a placard use, so Barlow Condensed is allowed. */
+  /* The landing headline. */
+  .type-hero {
+    font-weight: 800;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .type-lede {
+    font-size: 17px;
+    line-height: 27px;
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+  @media (min-width: 80rem) {
+    .type-lede {
+      font-size: 19px;
+      line-height: 30px;
+    }
+  }
+
+  /* Track names in the rail, picker and matrix: sentence case, never condensed. */
   .type-band {
-    font-family: var(--font-placard);
     font-weight: 600;
-    font-size: 15px;
-    line-height: 20px;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.005em;
   }
   .type-headline {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 20px;
     line-height: 28px;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   .type-title {
     font-weight: 600;
     font-size: 15px;
     line-height: 20px;
+    letter-spacing: -0.01em;
   }
   .type-body-prose {
     font-size: 16px;
-    line-height: 24px;
+    line-height: 25px;
     max-width: 68ch;
+    text-wrap: pretty;
   }
   .type-caption {
     font-weight: 500;
@@ -200,11 +280,10 @@
     line-height: 16px;
   }
   .type-label {
-    font-weight: 500;
+    font-weight: 600;
     font-size: 12px;
     line-height: 16px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0.005em;
   }
   .type-data {
     font-family: var(--font-mono);
@@ -225,8 +304,28 @@
     font-size: 12px;
     line-height: 16px;
   }
+  .type-body {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .type-metric {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.03em;
+  }
 
-  /* Buttons: hover crossfades a layer's opacity; press scales on a spring-like curve. */
+  /* Cards: white, a subtle border, soft ambient elevation. */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--elevation-card);
+  }
+
+  /* Buttons: pills. Hover crossfades a layer's opacity; press scales on a spring-like curve. */
   .btn {
     position: relative;
     isolation: isolate;
@@ -235,11 +334,12 @@
     justify-content: center;
     gap: 8px;
     height: 40px;
-    padding: 0 16px;
-    border-radius: var(--radius-sm);
+    padding: 0 18px;
+    border-radius: 9999px;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 20px;
+    letter-spacing: -0.005em;
     white-space: nowrap;
     transition: transform var(--dur-press) var(--ease-snap);
   }
@@ -262,44 +362,67 @@
     }
   }
   .btn:disabled {
-    background: var(--slate-3);
+    background: var(--surface-strong);
     color: var(--ink-tertiary);
     border-color: transparent;
+    box-shadow: none;
   }
   .btn-primary {
     background: var(--ink-primary);
-    color: var(--obsidian-0);
+    color: var(--surface);
+    box-shadow: var(--elevation-control);
   }
   .btn-primary::before {
-    background: var(--ink-bright);
+    background: var(--scrim-highlight);
   }
   .btn-lg {
     height: 48px;
     padding: 0 24px;
+    font-size: 15px;
   }
   .btn-secondary {
-    background: var(--slate-2);
+    background: var(--surface);
     color: var(--ink-primary);
-    border: 1px solid var(--control-edge);
-    padding: 0 14px;
-    box-shadow: var(--etched-highlight);
+    border: 1px solid var(--line-strong);
+    padding: 0 16px;
+    box-shadow: var(--elevation-control);
   }
   .btn-secondary::before {
-    background: var(--slate-3);
+    background: var(--surface-sunken);
   }
   .btn-ghost {
     height: 32px;
-    padding: 0 10px;
-    font-weight: 400;
+    padding: 0 12px;
+    font-weight: 500;
     font-size: 14px;
     color: var(--ink-secondary);
   }
   .btn-ghost::before {
-    background: var(--slate-2);
+    background: var(--surface-sunken);
   }
   @media (hover: hover) {
     .btn-ghost:hover:not(:disabled) {
       color: var(--ink-primary);
+    }
+  }
+  /* The landing CTA: an indigo gradient pill with a colored ambient shadow and a hover lift. */
+  .btn-hero {
+    height: 56px;
+    padding: 0 28px;
+    font-size: 16px;
+    color: var(--surface);
+    background: linear-gradient(180deg, var(--indigo) 0%, var(--indigo-ink) 100%);
+    box-shadow: var(--elevation-cta);
+    transition:
+      transform var(--dur-short) var(--ease-snap),
+      box-shadow var(--dur-short) var(--ease-snap);
+  }
+  .btn-hero::before {
+    background: var(--scrim-highlight);
+  }
+  @media (hover: hover) {
+    .btn-hero:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
   }
   @media (pointer: coarse) {
@@ -323,7 +446,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--hover-bg, var(--slate-2));
+    background: var(--hover-bg, var(--surface-sunken));
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-micro) var(--ease-snap);
@@ -338,21 +461,33 @@
   }
 
   .skeleton {
-    background: var(--slate-2);
+    background: var(--surface-strong);
     border-radius: var(--radius-xs);
   }
 
-  .type-body {
-    font-size: 14px;
-    line-height: 20px;
+  /* The floating glass nav. Backdrop blur is the effect: content scrolls under a frosted bar. */
+  .glass-nav {
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--elevation-float);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
   }
-  .type-metric {
-    font-family: var(--font-mono);
-    font-feature-settings: 'tnum' 1, 'zero' 1;
-    font-weight: 500;
-    font-size: 32px;
-    line-height: 36px;
-    letter-spacing: -0.02em;
+
+  /* Soft aurora light, only behind the hero and verdict banners. */
+  .aurora {
+    background:
+      radial-gradient(42% 52% at 12% 18%, color-mix(in oklab, var(--indigo) 16%, transparent), transparent 72%),
+      radial-gradient(38% 46% at 88% 12%, color-mix(in oklab, var(--cyan) 14%, transparent), transparent 70%),
+      radial-gradient(44% 50% at 78% 92%, color-mix(in oklab, var(--rose) 11%, transparent), transparent 72%),
+      radial-gradient(36% 42% at 26% 96%, color-mix(in oklab, var(--emerald) 12%, transparent), transparent 72%),
+      var(--canvas);
+  }
+  .aurora-verdict {
+    background:
+      radial-gradient(60% 120% at 0% 0%, color-mix(in oklab, var(--emerald) 14%, transparent), transparent 70%),
+      radial-gradient(50% 120% at 100% 100%, color-mix(in oklab, var(--indigo) 12%, transparent), transparent 70%),
+      var(--surface);
   }
 
   /* Number input: 36px (44px on coarse pointers), 16px on sm so iOS does not zoom on focus. */
@@ -362,7 +497,7 @@
     padding: 0 12px;
     border: 1px solid var(--control-edge);
     border-radius: var(--radius-sm);
-    background: var(--slate-2);
+    background: var(--surface);
     color: var(--ink-primary);
     font-family: var(--font-mono);
     font-feature-settings: 'tnum' 1, 'zero' 1;
@@ -380,17 +515,17 @@
     }
   }
   .input:focus-visible {
-    border-color: var(--ink-primary);
+    border-color: var(--indigo);
   }
   .input[aria-invalid='true'] {
-    border-color: var(--fault-crimson);
+    border-color: var(--rose);
   }
   .input:disabled {
-    background: var(--obsidian-1);
+    background: var(--surface-sunken);
     color: var(--ink-tertiary);
   }
 
-  /* Range: a 4px hairline-strong track in a 24px hit area, a 16px ink-primary thumb. */
+  /* Range: a 4px track in a 24px hit area, a 16px indigo thumb on a white ring. */
   .range {
     -webkit-appearance: none;
     appearance: none;
@@ -402,28 +537,29 @@
   .range::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 2px;
-    background: var(--hairline-strong);
+    background: var(--line-strong);
   }
   .range::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -6px;
-    border: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border: 3px solid var(--surface);
     border-radius: 50%;
-    background: var(--ink-primary);
+    background: var(--indigo);
+    box-shadow: var(--elevation-control);
   }
   .range::-moz-range-track {
     height: 4px;
     border-radius: 2px;
-    background: var(--hairline-strong);
+    background: var(--line-strong);
   }
   .range::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    border: 0;
+    width: 12px;
+    height: 12px;
+    border: 3px solid var(--surface);
     border-radius: 50%;
-    background: var(--ink-primary);
+    background: var(--indigo);
   }
   @media (pointer: coarse) {
     .range {
@@ -440,7 +576,7 @@
     padding: 8px 12px;
     border-radius: var(--radius-sm);
     background: var(--ink-primary);
-    color: var(--obsidian-0);
+    color: var(--surface);
     font-weight: 600;
     transform: translateY(-200%);
   }
@@ -461,11 +597,12 @@
   }
   /* Opaque, so edges routed behind it never cross the text; 12px is the smallest size on screen. */
   .fsm-map .react-flow__attribution {
-    background: var(--obsidian-0);
+    background: var(--surface);
     color: var(--ink-tertiary);
     font-size: 12px;
     line-height: 16px;
     padding: 0 6px;
+    border-radius: var(--radius-xs) 0 0 0;
   }
   .fsm-map .react-flow__attribution a {
     color: inherit;
@@ -501,12 +638,13 @@
     width: 100%;
     height: 100%;
     padding: 0 10px;
-    border: 1px solid var(--hairline-strong);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-sm);
-    background: var(--slate-2);
+    background: var(--surface);
     color: var(--ink-secondary);
     text-align: left;
     white-space: nowrap;
+    box-shadow: var(--elevation-control);
   }
   @media (hover: hover) {
     .fsm-node:hover {
@@ -514,34 +652,37 @@
     }
   }
   .fsm-node[data-visited='true'] {
-    background: var(--slate-3);
+    border-color: var(--control-edge);
     color: var(--ink-primary);
   }
   .fsm-node[data-tone='fault'] {
-    background: var(--amber-wash);
-    color: var(--ink-primary);
+    background: var(--amber-tint);
+    border-color: var(--amber);
+    color: var(--amber-ink);
   }
   .fsm-node[data-tone='violation'] {
-    background: var(--crimson-wash);
-    color: var(--ink-primary);
+    background: var(--rose-tint);
+    border-color: var(--rose);
+    color: var(--rose-ink);
   }
   .fsm-node[data-tone='recovered'] {
-    background: var(--emerald-wash);
-    color: var(--ink-primary);
+    background: var(--emerald-tint);
+    border-color: var(--emerald);
+    color: var(--emerald-ink);
   }
-  /* Terminal states carry a double hairline. */
+  /* Terminal states carry a double ring. */
   .fsm-node[data-terminal='true'] {
     box-shadow:
-      0 0 0 2px var(--obsidian-0),
-      0 0 0 3px var(--hairline-strong);
+      0 0 0 2px var(--surface),
+      0 0 0 3px var(--line-strong);
   }
-  /* The halo: a 1px ring 4px outside the node, faded in with the node's activation. */
+  /* The halo: a 2px indigo ring 4px outside the node, faded in with the node's activation. */
   .fsm-node::after {
     content: '';
     position: absolute;
     inset: -5px;
-    border: 1px solid var(--ink-primary);
-    border-radius: calc(var(--radius-sm) + 2px);
+    border: 2px solid var(--indigo);
+    border-radius: calc(var(--radius-sm) + 4px);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-short) var(--ease-snap);
@@ -553,13 +694,13 @@
   .fsm-ring {
     position: absolute;
     inset: 0;
-    border: 1.5px solid var(--fault-amber);
+    border: 2px solid var(--amber);
     border-radius: var(--radius-sm);
     pointer-events: none;
     animation: fsm-ring var(--dur-medium) var(--ease-snap) 1 both;
   }
   .fsm-ring[data-severity='violation'] {
-    border-color: var(--fault-crimson);
+    border-color: var(--rose);
   }
   @keyframes fsm-ring {
     from {
@@ -583,13 +724,13 @@
   }
   .fsm-mark[data-variant='baseline'] {
     left: -5px;
-    background: var(--obsidian-0);
-    border: 1.5px dashed var(--fault-crimson);
+    background: var(--surface);
+    border: 1.5px dashed var(--rose);
   }
   .fsm-mark[data-variant='hardened'] {
     right: -5px;
-    background: var(--recovery-emerald);
-    box-shadow: 0 0 0 1px var(--obsidian-0);
+    background: var(--emerald);
+    box-shadow: 0 0 0 1.5px var(--surface);
   }
 
   .fsm-edge-reveal {
@@ -605,11 +746,11 @@
     }
     /* The static equivalent of a ring: a 1px outline on the struck node for that step. */
     .fsm-node[data-struck='fault'] {
-      outline: 1px solid var(--fault-amber);
+      outline: 1px solid var(--amber);
       outline-offset: 2px;
     }
     .fsm-node[data-struck='violation'] {
-      outline: 1px solid var(--fault-crimson);
+      outline: 1px solid var(--rose);
       outline-offset: 2px;
     }
   }
@@ -633,7 +774,7 @@
         visibility 0s;
     }
     .ledger-drawer[data-open='false'] {
-      transform: translateX(100%);
+      transform: translateX(calc(100% + 16px));
       visibility: hidden;
       transition:
         transform var(--dur-short) var(--ease-snap),
@@ -642,11 +783,7 @@
   }
 }
 
-/* View transitions: the lattice collapses into the header mark; the rest crossfades. */
-::view-transition-group(.fable-mark-morph) {
-  animation-duration: var(--dur-medium);
-  animation-timing-function: var(--ease-snap);
-}
+/* View transitions: a launch crossfades the landing into the arena. */
 ::view-transition-old(.fable-fade) {
   animation: fable-fade-out var(--dur-short) var(--ease-snap) both;
 }

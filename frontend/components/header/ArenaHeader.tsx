@@ -1,26 +1,40 @@
 'use client';
 
 import { m } from 'motion/react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  LoaderCircle,
+  Orbit,
+  PanelRightClose,
+  PanelRightOpen,
+  RotateCcw,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useArena, useArenaUi } from '@/components/arena/ArenaContext';
-import { useArenaLattice, useHeaderMarkMorph } from '@/components/lattice/ArenaLattice';
+import { useArenaLattice } from '@/components/lattice/ArenaLattice';
 import { Message } from '@/components/ui/Message';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import { useLaunch } from '@/hooks/useLaunch';
 import type { IntegrityChip } from '@/lib/chips';
 import { HISTORY_LABEL } from '@/lib/history';
-import { DockedHeaderFrame, HeaderMark, IntegrityChipButton, RouteNav, StatusPill } from './DockedHeader';
+import { ChipIcon, DockedHeaderFrame, IntegrityChipButton, StatusPill, chipToneWord } from './DockedHeader';
 import { StrainStrip } from './StrainStrip';
 
 type OpenChip = IntegrityChip['id'] | 'all' | null;
+
+const ICON = { size: 15, 'aria-hidden': true } as const;
 
 function ChipDetail({ chip }: { chip: IntegrityChip }) {
   const { state, actions } = useArena();
   return (
     <div className="flex flex-col gap-1">
-      <p className="type-data-strong">
-        {chip.id} {chip.glyph} {chip.value}
+      <p className="type-data-strong flex items-center gap-1.5">
+        <ChipIcon tone={chip.tone} size={15} />
+        {chip.id} <span className="text-ink-secondary font-sans text-[13px] font-semibold">{chipToneWord(chip)}</span>{' '}
+        {chip.value}
       </p>
       <p className="type-body-prose text-ink-secondary !text-sm !leading-5">
         <Message text={chip.summary} />
@@ -42,11 +56,12 @@ function ChipDetail({ chip }: { chip: IntegrityChip }) {
             disabled={state.verify.status === 'starting' || state.verify.status === 'running' || !state.runStarted}
             onClick={() => void actions.verifyReplay()}
           >
+            <RotateCcw {...ICON} />
             Verify replay
           </button>
           <span className="type-caption text-ink-tertiary">
             {state.verify.status === 'running'
-              ? 'New runs are replaying with identical parameters…'
+              ? 'New runs are replaying with identical parameters.'
               : state.verify.status === 'error'
                 ? state.verify.message
                 : `Starts new runs with the same seed and config, then compares hashes ${HISTORY_LABEL}.`}
@@ -58,8 +73,8 @@ function ChipDetail({ chip }: { chip: IntegrityChip }) {
 }
 
 /**
- * The docked header of the arena: mark and strain strip, route nav, run identity, the polite
- * status pill, the four P5-P8 chips with an inline detail row, Lattice, Re-run and Diff.
+ * The arena's run bar: strain strip, run identity, the polite status pill, the four P5-P8 chips
+ * with an inline detail row, Lattice, Re-run and Compare. Routes live in the floating nav.
  */
 export function ArenaHeader() {
   const { state, actions } = useArena();
@@ -67,7 +82,6 @@ export function ArenaHeader() {
   const { launch, status, error } = useLaunch();
   const isMd = useIsMd();
   const lattice = useArenaLattice();
-  const morph = useHeaderMarkMorph();
   const [open, setOpen] = useState<OpenChip>(null);
   const toggle = (id: OpenChip) => setOpen((current) => (current === id ? null : id));
 
@@ -80,7 +94,7 @@ export function ArenaHeader() {
     : '/diff';
 
   const failure = error ? (
-    <p role="alert" className="border-hairline bg-crimson-wash text-fault-crimson-ink type-caption border-t px-3 py-2 md:px-4">
+    <p role="alert" className="border-line bg-rose-tint text-rose-ink type-caption border-t px-3 py-2 md:px-4">
       <Message text={error.message} />
     </p>
   ) : null;
@@ -91,7 +105,7 @@ export function ArenaHeader() {
       initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }}
       animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1 }}
       transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
-      className="border-hairline bg-obsidian-1 border-t px-3 py-3 md:px-4"
+      className="border-line bg-surface-sunken border-t px-3 py-3 md:px-4"
     >
       {open === 'all' && (
         <div className="mb-3 flex flex-wrap gap-2 md:hidden">
@@ -122,19 +136,16 @@ export function ArenaHeader() {
           aria-expanded={open !== null}
           aria-controls="integrity-detail"
           onClick={() => toggle('all')}
-          className="btn btn-secondary !h-8 !min-h-8 md:hidden pointer-coarse:!min-h-11"
+          className="btn btn-secondary !h-8 !min-h-8 !px-3 pointer-coarse:!min-h-11"
         >
-          Integrity <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+          Integrity
+          {open ? <ChevronUp {...ICON} /> : <ChevronDown {...ICON} />}
         </button>
       }
     >
-      <HeaderMark morph={morph}>
-        <span className="hidden md:block">
-          <StrainStrip state={lattice.state} />
-        </span>
-        <span className="type-title hidden lg:block">FABLE</span>
-      </HeaderMark>
-      <RouteNav className="hidden lg:block" />
+      <span className="hidden shrink-0 md:block">
+        <StrainStrip state={lattice.state} />
+      </span>
       <p className="type-data text-ink-secondary hidden min-w-0 shrink truncate lg:block" title={identity}>{identity}</p>
       <StatusPill text={state.statusText} tone={state.tone} />
       <div className="hidden shrink-0 items-center gap-1 md:flex">
@@ -153,8 +164,9 @@ export function ArenaHeader() {
           type="button"
           aria-pressed={ui.latticeOpen}
           onClick={ui.toggleLattice}
-          className="btn btn-ghost"
+          className={`btn btn-ghost ${ui.latticeOpen ? '!text-indigo-ink' : ''}`}
         >
+          <Orbit {...ICON} />
           Lattice
         </button>
         {isMd && (
@@ -168,7 +180,8 @@ export function ArenaHeader() {
             }}
             className="btn btn-ghost lg:hidden"
           >
-            Ledger <span aria-hidden="true">{ui.panel === 'closed' ? '⟨' : '⟩'}</span>
+            {ui.panel === 'closed' ? <PanelRightOpen {...ICON} /> : <PanelRightClose {...ICON} />}
+            Ledger
           </button>
         )}
         <button
@@ -180,20 +193,27 @@ export function ArenaHeader() {
             if (request) void launch(request);
           }}
         >
-          {status === 'starting' ? 'Starting…' : 'Re-run'}
+          {status === 'starting' ? (
+            <LoaderCircle {...ICON} className="animate-spin" />
+          ) : (
+            <RotateCcw {...ICON} />
+          )}
+          {status === 'starting' ? 'Starting' : 'Re-run'}
         </button>
         {state.canDiff ? (
           <Link href={diffHref} className="btn btn-primary !h-8">
-            Diff <span aria-hidden="true">→</span>
+            Compare
+            <ArrowRight {...ICON} />
           </Link>
         ) : (
           <button
             type="button"
             disabled
-            title="Diff is available once both runs have finished."
+            title="The comparison report is available once both runs have finished."
             className="btn btn-primary !h-8"
           >
-            Diff <span aria-hidden="true">→</span>
+            Compare
+            <ArrowRight {...ICON} />
             <span className="sr-only"> (available once both runs have finished)</span>
           </button>
         )}

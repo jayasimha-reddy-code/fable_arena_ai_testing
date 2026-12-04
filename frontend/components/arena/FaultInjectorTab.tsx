@@ -163,7 +163,7 @@ export function FaultInjectorTab() {
       />
 
       {count >= 1 && (
-        <div className="border-hairline flex flex-col gap-2 border-t pt-3" aria-live="polite">
+        <div className="border-line flex flex-col gap-2 border-t pt-3" aria-live="polite">
           <div className="flex items-center justify-between gap-2">
             <h3 className="type-label text-ink-tertiary">Preview</h3>
             <span className="type-caption text-ink-secondary">

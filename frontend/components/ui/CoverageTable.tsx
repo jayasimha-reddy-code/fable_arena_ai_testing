@@ -1,11 +1,13 @@
+import { Minus } from 'lucide-react';
 import type { CoverageReport } from '@/lib/api-types';
 import { coverageRows, gapChanges, signed, type CoverageGroup } from '@/lib/diff-model';
 
 const GROUP_ORDER: readonly CoverageGroup[] = ['property', 'fault kind', 'attack kind', 'band', 'hard feature'];
 
-const deltaText = (delta: number): string => (delta === 0 ? '\u00b7' : signed(delta, 0));
+const deltaText = (delta: number) =>
+  delta === 0 ? <Minus size={12} aria-label="no change" className="ml-auto" /> : signed(delta, 0);
 const deltaTone = (delta: number): string =>
-  delta > 0 ? 'text-recovery-emerald' : delta < 0 ? 'text-fault-crimson-ink' : 'text-ink-tertiary';
+  delta > 0 ? 'text-emerald-ink' : delta < 0 ? 'text-rose-ink' : 'text-ink-tertiary';
 
 interface CoverageTableProps {
   before: CoverageReport;
@@ -37,8 +39,8 @@ export function CoverageTable({ before, after, caption = 'Coverage before and af
             <th scope="col" className="type-label w-14 py-1 text-right font-medium">
               After
             </th>
-            <th scope="col" className="type-label w-12 py-1 text-right font-medium">
-              {'\u0394'}
+            <th scope="col" className="type-label w-14 py-1 text-right font-medium">
+              Change
             </th>
           </tr>
         </thead>
@@ -46,7 +48,7 @@ export function CoverageTable({ before, after, caption = 'Coverage before and af
           const groupRows = rows.filter((r) => r.group === group);
           if (groupRows.length === 0) return null;
           return (
-            <tbody key={group} className="border-hairline border-t">
+            <tbody key={group} className="border-line border-t">
               {groupRows.map((row, index) => (
                 <tr key={row.key} className="text-ink-secondary">
                   <th scope="row" className="py-0.5 pr-2 text-left font-normal">
@@ -75,13 +77,13 @@ export function CoverageTable({ before, after, caption = 'Coverage before and af
             {gaps.map((gap) => (
               <li key={gap}>
                 {gap}
-                {changes.opened.includes(gap) && <span className="text-fault-amber"> (opened by the mutation)</span>}
+                {changes.opened.includes(gap) && <span className="text-amber-ink"> (opened by the mutation)</span>}
               </li>
             ))}
           </ul>
         )}
         {changes.closed.length > 0 && (
-          <ul className="type-caption text-recovery-emerald mt-1 list-inside list-disc">
+          <ul className="type-caption text-emerald-ink mt-1 list-inside list-disc">
             {changes.closed.map((gap) => (
               <li key={gap}>{gap} (closed by the mutation)</li>
             ))}

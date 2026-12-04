@@ -22,9 +22,9 @@ export function OperatorEditor({ ops, onChange, edited, onReset }: OperatorEdito
   return (
     <div className="flex flex-col gap-3">
       {edited && (
-        <div role="status" className="bg-amber-wash text-fault-amber type-caption flex items-center justify-between gap-2 rounded-sm px-2 py-1.5">
+        <div role="status" className="bg-amber-tint text-amber-ink type-caption flex items-center justify-between gap-2 rounded-sm px-2 py-1.5">
           <span>{NO_PREVIEW}</span>
-          <button type="button" className="btn btn-ghost type-caption text-fault-amber" onClick={onReset}>
+          <button type="button" className="btn btn-ghost type-caption text-amber-ink" onClick={onReset}>
             Reset
           </button>
         </div>
@@ -36,7 +36,7 @@ export function OperatorEditor({ ops, onChange, edited, onReset }: OperatorEdito
           {ops.map((entry, index) => {
             const errors = validateOp(entry.op);
             return (
-              <li key={index} className="border-hairline flex flex-col gap-2 border-t pt-2 first:border-t-0 first:pt-0">
+              <li key={index} className="border-line flex flex-col gap-2 border-t pt-2 first:border-t-0 first:pt-0">
                 <Switch
                   label={`${index + 1} \u00b7 ${entry.op.op}`}
                   checked={entry.enabled}

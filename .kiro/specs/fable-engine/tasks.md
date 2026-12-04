@@ -342,6 +342,9 @@ Input classes and failure modes the spec implies that are most likely to bite, e
 
 > **Amended for the unified arena.** Tasks 3.1 and 3.3–3.6 were revised to match `design.md` §9 and `frontend/DESIGN.md`: the Command Header and Live Arena share `/`, the Execution Timeline and event ledger live inside the arena, views call the real `/api/...` endpoints, and Lenis is not used on these views.
 
+> **Amended for the Luminous Crash-Test Studio reset.** The frontend visual system was replaced: `ui-motion-contract`, `PRODUCT.md` Brand Commitments and `frontend/DESIGN.md` now specify a daylight palette (porcelain canvas, white cards, slate ink, rose, amber, indigo, cyan and emerald families), Plus Jakarta Sans with JetBrains Mono for numbers, lucide-react icons, and `motion/react` stitching. The idle Command Header became the Landing (floating glass nav, editorial hero, R3F arena sculpture, "How FABLE works" bento, track cards from `/api/scenarios`). Data layer, endpoints and `localStorage["fable.runs.v1"]` are unchanged; `tests/theme.test.ts` checks the new tokens, their WCAG pairings and the absence of the dark-theme tokens.
+
+
 *Deliverable: the four-view Next.js arena consuming live SSE, in the Crash-Test Telemetry Lab aesthetic.*
 
 ### Task 3.1: Frontend scaffold, theme tokens, generated event types

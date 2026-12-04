@@ -1,65 +1,99 @@
-<!-- PRE-IMPLEMENTATION: tokens are normative targets; re-run $impeccable document after the first build to reconcile with code. -->
 ---
 name: FABLE
-description: A crash-test arena for AI agents. One deterministic rig, two agent brains, every event on the record.
+description: Crash-test AI agents before they break reality. A Naive agent (v1) and a Hardened agent (v2) run the same 20 real travel disasters side by side, with every event on the record.
 colors:
-  obsidian-0: "#0A0C0F"
-  obsidian-1: "#0F1216"
-  slate-2: "#151A20"
-  slate-3: "#1C222A"
-  hairline: "#262D36"
-  hairline-strong: "#36404C"
-  control-edge: "#5E6A7A"
-  ink-primary: "#E6EAEF"
-  ink-bright: "#F7F9FB"
-  ink-secondary: "#A3ADB9"
-  ink-tertiary: "#8591A0"
-  fault-amber: "#F2A93B"
-  fault-crimson: "#E8384A"
-  fault-crimson-ink: "#FF5C66"
-  recovery-emerald: "#34C98A"
-  amber-wash: "#2A241A"
-  crimson-wash: "#2A181D"
-  emerald-wash: "#132824"
+  canvas: "#F7F8FC"
+  surface: "#FFFFFF"
+  surface-sunken: "#F1F3F9"
+  surface-strong: "#E8EBF3"
+  line: "#E6E8F0"
+  line-strong: "#D3D8E4"
+  control-edge: "#8A93A6"
+  ink-primary: "#0F172A"
+  ink-strong: "#020617"
+  ink-secondary: "#475569"
+  ink-tertiary: "#5E6B82"
+  rose: "#F43F5E"
+  rose-tint: "#FFF1F2"
+  rose-ink: "#BE123C"
+  amber: "#F59E0B"
+  amber-tint: "#FFFBEB"
+  amber-ink: "#B45309"
+  indigo: "#6366F1"
+  indigo-tint: "#EEF2FF"
+  indigo-ink: "#4338CA"
+  cyan: "#0EA5E9"
+  cyan-tint: "#F0F9FF"
+  cyan-ink: "#0369A1"
+  emerald: "#10B981"
+  emerald-tint: "#ECFDF5"
+  emerald-ink: "#047857"
 typography:
-  placard:
-    fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif"
-    fontSize: "56px"
-    fontWeight: 600
-    lineHeight: "52px"
-    letterSpacing: "0.01em"
+  hero:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "clamp(40px, 5vw, 72px)"
+    fontWeight: 800
+    lineHeight: "1.02"
+    letterSpacing: "-0.035em"
+  display:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "44px"
+    fontWeight: 700
+    lineHeight: "48px"
+    letterSpacing: "-0.03em"
+  lede:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: "30px"
+  lede-sm:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: "27px"
+  wordmark:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 800
+    lineHeight: "20px"
+    letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
     fontSize: "20px"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: "28px"
-    letterSpacing: "-0.01em"
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 600
     lineHeight: "20px"
+    letterSpacing: "-0.01em"
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
   body-prose:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 400
-    lineHeight: "24px"
-  caption:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "12px"
-    fontWeight: 500
-    lineHeight: "16px"
+    lineHeight: "25px"
+  band:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: "18px"
   label:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: "16px"
+  caption:
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 500
     lineHeight: "16px"
-    letterSpacing: "0.06em"
   data:
     fontFamily: "'JetBrains Mono', ui-monospace, monospace"
     fontSize: "13px"
@@ -77,7 +111,7 @@ typography:
     fontSize: "32px"
     fontWeight: 500
     lineHeight: "36px"
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.03em"
     fontFeature: "'tnum' 1, 'zero' 1"
   micro:
     fontFamily: "'JetBrains Mono', ui-monospace, monospace"
@@ -86,10 +120,12 @@ typography:
     lineHeight: "16px"
     fontFeature: "'tnum' 1, 'zero' 1"
 rounded:
-  none: "0px"
-  xs: "2px"
-  sm: "4px"
-  md: "6px"
+  track: "2px"
+  xs: "6px"
+  sm: "10px"
+  md: "14px"
+  lg: "18px"
+  xl: "24px"
   full: "9999px"
 spacing:
   2xs: "2px"
@@ -101,695 +137,354 @@ spacing:
   2xl: "32px"
   3xl: "48px"
   4xl: "64px"
+  5xl: "96px"
 components:
+  button-hero:
+    backgroundColor: "linear-gradient(180deg, {colors.indigo}, {colors.indigo-ink})"
+    textColor: "{colors.surface}"
+    typography: "{typography.title}"
+    rounded: "{rounded.full}"
+    padding: "0 28px"
+    height: "56px"
   button-primary:
     backgroundColor: "{colors.ink-primary}"
-    textColor: "{colors.obsidian-0}"
+    textColor: "{colors.surface}"
     typography: "{typography.title}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.full}"
+    padding: "0 18px"
+    height: "40px"
+  button-secondary:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-primary}"
+    typography: "{typography.title}"
+    rounded: "{rounded.full}"
     padding: "0 16px"
     height: "40px"
-  button-primary-large:
-    backgroundColor: "{colors.ink-primary}"
-    textColor: "{colors.obsidian-0}"
-    typography: "{typography.title}"
-    rounded: "{rounded.sm}"
-    padding: "0 24px"
-    height: "48px"
-  button-primary-hover:
-    backgroundColor: "{colors.ink-bright}"
-    textColor: "{colors.obsidian-0}"
-  button-primary-disabled:
-    backgroundColor: "{colors.slate-3}"
-    textColor: "{colors.ink-tertiary}"
-  button-secondary:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-    typography: "{typography.title}"
-    rounded: "{rounded.sm}"
-    padding: "0 14px"
-    height: "40px"
-  button-secondary-hover:
-    backgroundColor: "{colors.slate-3}"
-    textColor: "{colors.ink-primary}"
   button-ghost:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: "0 10px"
-    height: "32px"
-  button-ghost-hover:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-  nav-link:
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: "0 8px"
-    height: "32px"
-  nav-link-current:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-  segmented:
-    backgroundColor: "{colors.obsidian-0}"
-    rounded: "{rounded.sm}"
-    padding: "2px"
-    height: "32px"
-  segmented-option:
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.xs}"
-    padding: "0 10px"
-    height: "28px"
-  segmented-option-selected:
-    backgroundColor: "{colors.slate-3}"
-    textColor: "{colors.ink-primary}"
-  transport:
-    backgroundColor: "{colors.obsidian-1}"
-    padding: "4px 12px"
-    height: "44px"
-  transport-button:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-    rounded: "{rounded.sm}"
-    size: "36px"
-  transport-knob:
-    backgroundColor: "{colors.ink-primary}"
-    textColor: "{colors.obsidian-0}"
     rounded: "{rounded.full}"
-    size: "16px"
-  rail-cell:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.xs}"
-    width: "56px"
-    height: "26px"
-  rail-cell-selected:
-    backgroundColor: "{colors.slate-3}"
-    textColor: "{colors.ink-primary}"
-  rail-cell-chip:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.data}"
-    rounded: "{rounded.sm}"
-    padding: "0 12px"
-    height: "44px"
-  ledger-row:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.data}"
     padding: "0 12px"
     height: "32px"
-  ledger-row-hover:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-  ledger-row-expanded:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-  ledger-row-group-header:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-primary}"
-    typography: "{typography.title}"
-    padding: "0 12px"
-    height: "36px"
-  p-badge-pass:
-    backgroundColor: "{colors.slate-2}"
+  button-disabled:
+    backgroundColor: "{colors.surface-strong}"
     textColor: "{colors.ink-tertiary}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.xs}"
-    padding: "0 4px"
-    height: "16px"
-  p-badge-blocked:
-    backgroundColor: "{colors.amber-wash}"
-    textColor: "{colors.fault-amber}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.xs}"
-    padding: "0 4px"
-    height: "16px"
-  p-badge-violation:
-    backgroundColor: "{colors.crimson-wash}"
-    textColor: "{colors.fault-crimson-ink}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.xs}"
-    padding: "0 4px"
-    height: "16px"
-  integrity-chip:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.sm}"
-    padding: "0 8px"
-    height: "28px"
-  integrity-chip-ok:
-    backgroundColor: "{colors.emerald-wash}"
-    textColor: "{colors.recovery-emerald}"
-  integrity-chip-warn:
-    backgroundColor: "{colors.amber-wash}"
-    textColor: "{colors.fault-amber}"
-  integrity-chip-fail:
-    backgroundColor: "{colors.crimson-wash}"
-    textColor: "{colors.fault-crimson-ink}"
-  status-pill:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.sm}"
-    padding: "0 10px"
-    height: "28px"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
+  nav-glass:
+    backgroundColor: "rgba(255, 255, 255, 0.74)"
+    rounded: "{rounded.full}"
+    height: "52px"
+  nav-tab-active:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-primary}"
+    rounded: "{rounded.full}"
+    height: "36px"
   status-pill-live:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-  status-pill-warn:
-    backgroundColor: "{colors.amber-wash}"
-    textColor: "{colors.fault-amber}"
-  status-pill-fail:
-    backgroundColor: "{colors.crimson-wash}"
-    textColor: "{colors.fault-crimson-ink}"
-  fsm-node:
-    backgroundColor: "{colors.slate-2}"
-    textColor: "{colors.ink-primary}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.sm}"
-    width: "140px"
-    height: "40px"
-  fsm-node-active:
-    backgroundColor: "{colors.slate-3}"
-    textColor: "{colors.ink-primary}"
-  fsm-node-fault:
-    backgroundColor: "{colors.amber-wash}"
-    textColor: "{colors.ink-primary}"
-  fsm-node-violation:
-    backgroundColor: "{colors.crimson-wash}"
-    textColor: "{colors.ink-primary}"
-  fsm-node-recovered:
-    backgroundColor: "{colors.emerald-wash}"
-    textColor: "{colors.ink-primary}"
-  fsm-edge:
-    textColor: "{colors.control-edge}"
-  fsm-edge-baseline:
-    textColor: "{colors.fault-crimson}"
-  fsm-edge-hardened:
-    textColor: "{colors.recovery-emerald}"
-  fsm-edge-unlisted:
-    textColor: "{colors.ink-primary}"
-  matrix-cell:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-tertiary}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.xs}"
-    height: "28px"
-  matrix-cell-positive:
-    backgroundColor: "{colors.emerald-wash}"
-    textColor: "{colors.recovery-emerald}"
-  matrix-cell-negative:
-    backgroundColor: "{colors.crimson-wash}"
-    textColor: "{colors.fault-crimson-ink}"
-  matrix-cell-applied:
-    backgroundColor: "{colors.amber-wash}"
-    textColor: "{colors.fault-amber}"
+    backgroundColor: "{colors.indigo-tint}"
+    textColor: "{colors.indigo-ink}"
+    rounded: "{rounded.full}"
+    height: "32px"
+  integrity-chip-ok:
+    backgroundColor: "{colors.emerald-tint}"
+    textColor: "{colors.emerald-ink}"
+    rounded: "{rounded.full}"
+    height: "32px"
   input:
-    backgroundColor: "{colors.slate-2}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-primary}"
     typography: "{typography.data}"
     rounded: "{rounded.sm}"
-    padding: "0 12px"
     height: "36px"
-  input-disabled:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-tertiary}"
-  range:
-    backgroundColor: "{colors.hairline-strong}"
-    textColor: "{colors.ink-primary}"
-    height: "24px"
-  switch:
-    backgroundColor: "{colors.slate-3}"
-    textColor: "{colors.ink-secondary}"
-    rounded: "{rounded.full}"
-    width: "36px"
-    height: "20px"
-  switch-on:
-    backgroundColor: "{colors.ink-primary}"
-    textColor: "{colors.obsidian-0}"
-  disclosure:
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.caption}"
-    height: "32px"
-  disclosure-open:
-    textColor: "{colors.ink-primary}"
-  panel:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-primary}"
-    rounded: "{rounded.none}"
-  panel-drawer:
-    backgroundColor: "{colors.obsidian-1}"
-    textColor: "{colors.ink-primary}"
-    rounded: "{rounded.md}"
-    width: "360px"
-  skeleton:
-    backgroundColor: "{colors.slate-2}"
-    rounded: "{rounded.xs}"
 ---
 
 # Design System: FABLE
 
 ## Overview
 
-**Creative North Star: "The Instrumented Test Cell"**
+**North Star: "The Luminous Crash-Test Studio."** FABLE is a bright, daylight lab where AI agents are crash-tested in public. A first-time visitor (a hackathon judge, a product manager, a curious engineer) should understand what they are looking at within five seconds: two agents, the same disasters, one breaks and one holds, and the proof is on the record.
 
-FABLE looks like the control room beside a crash-test sled. The agent is the dummy, the state machine is the track, and every surface around it is an instrument: a rail of twenty scenarios, a turn-indexed tape, and a ledger that prints each persisted event by `seq`. Surfaces are dark, flat, and quiet so faults read at a glance. Color is held back for the moments that matter: amber when something breaks, crimson when a rule is violated, emerald when the agent recovers.
+The world is porcelain and white: a warm canvas, crisp white cards with a subtle border and soft ambient elevation, and deep slate ink. Color is semantic and generous. Each of the five color families owns exactly one meaning across every view, so a rose sphere on the landing page, a rose rail cell in the arena and a rose delta in the report all say "budget collision or baseline failure". Soft aurora light sits only behind the hero and the verdict banners. Motion is fluid and stitched: route changes rise into place, tabs slide on a shared pill, cards lift on hover, and the landing sculpture floats.
 
-The system serves an Operator who verifies rather than browses. Density is high but ordered. Hairlines group content before fills do, every number is set in tabular mono, and each badge, cell, and score resolves to a field in an API response or a trace event, so no value on screen is decorative.
+The landing page is Persuade mode: a full-viewport editorial hero with a studio-lit 3D sculpture of the 20 real scenarios. The arena, the Fault Lab and the Comparison Report are Operate mode: the same palette and type, applied with precision and restraint so the trace stays readable.
 
-Motion behaves like instrumentation. It fires once, because an event happened or a pointer is held, and then it stops. A fault strikes a node with a single ring, a transition sends one signal dot down its edge, and the playhead travels at the speed the Operator chose. The one piece of spectacle, a 20-node WebGL stress lattice in the idle Command Header, follows the same rule and holds still until data or the pointer moves it.
-
-**Key Characteristics:**
-- Obsidian and slate tonal layers with 1px hairlines; the only shadow belongs to the overlay drawer.
-- Inter for interface text, JetBrains Mono with tabular figures for every number, Barlow Condensed only for placards.
-- Amber, crimson, and emerald are semantic, never decorative, and never the only signal.
-- One `@xyflow/react` Failure Map owns the room at every breakpoint.
-- One-shot motion on transform, opacity, and clip-path; micro-interactions finish within 260ms; nothing loops or glows.
-- Honest labels: a replay says it is a replay, and local history says "on this device".
-
-**References.** The lessons taken, never the branding or layouts: etched hairlines, quiet elevation, and keyboard-first control from Linear; tabular mono telemetry and dense but breathable timelines from Vercel's trace and observability viewers; a fixed, legible state-graph layout from the Temporal Web UI; tactile transport controls and purposeful micro-motion from Teenage Engineering instruments and F1 pit-wall screens.
-
-**Rejected outright:** purple or neon-cyan gradients, glowing blobs, heavy glassmorphism, emoji KPI cards, and cluttered admin tables.
+**Key characteristics:**
+- Porcelain canvas, white cards, deep slate ink, five semantic color families.
+- Plus Jakarta Sans for every word; JetBrains Mono with tabular figures only for scores, hashes, seeds and ids.
+- lucide-react icons everywhere; no Unicode glyph stands in for an icon.
+- `motion/react` springs for state changes, shared `layoutId` pills, a hover lift on cards, and a page entry on every route.
+- A React Three Fiber sculpture on the landing page with an SVG twin for reduced motion and clients without WebGL.
 
 ## Colors
 
-A restrained palette: four tonal neutrals carry every surface, and three semantic accents mark faults, violations, and recovery.
+All colors are CSS custom properties on `:root` in `frontend/app/globals.css`, mapped into Tailwind through `@theme inline`. Tailwind's default palette is removed (`--color-*: initial`), so a component can only use a token. Raw values live in `globals.css` and nowhere else; the 3D scene reads its colors from the same custom properties at mount.
 
-### Primary
-- **Bone Ink** (#E6EAEF, `ink-primary`): primary text, the primary button fill, and the 2px focus ring. Bone rather than white keeps a high-contrast CTA from reading as a fault color. Measured 15.54:1 on `obsidian-1`.
-- **Bright Bone** (#F7F9FB, `ink-bright`): primary button hover fill only.
+### Neutrals
 
-### Semantic accents
-- **Fault Amber** (#F2A93B, `fault-amber`): injected faults, tool outages, `blocked` verdicts, applied mutations, escalation. 9.40:1 on `obsidian-1`, 7.70:1 on `amber-wash`.
-- **Violation Crimson** (#E8384A, `fault-crimson`): strokes and fills for `violation` verdicts, invariant breaches, failed runs, and the baseline path on the map. Used as a graphic, never as text (4.56:1 on `obsidian-1`, 4.24:1 on `slate-2`).
-- **Crimson Ink** (#FF5C66, `fault-crimson-ink`): crimson text and glyphs. 5.59:1 on `crimson-wash`, 6.24:1 on `obsidian-1`.
-- **Recovery Emerald** (#34C98A, `recovery-emerald`): successful recovery, `RESOLVED`, positive deltas, the hardened path on the map. 8.82:1 on `obsidian-1`, 7.27:1 on `emerald-wash`.
-- **Amber Wash** (#2A241A, `amber-wash`), **Crimson Wash** (#2A181D, `crimson-wash`), **Emerald Wash** (#132824, `emerald-wash`): roughly 12% tints of each accent over `obsidian-1`, used as fills behind badges, chips, matrix cells, and struck nodes.
+- **Canvas** (`canvas`, #F7F8FC): the page. Warm porcelain, never pure white, so cards read as raised.
+- **Surface** (`surface`, #FFFFFF): cards, the run bar, panels, inputs.
+- **Surface sunken** (`surface-sunken`, #F1F3F9): wells inside a card, segmented tracks, hover layers.
+- **Surface strong** (`surface-strong`, #E8EBF3): pressed fills, skeletons, disabled buttons.
+- **Line** (`line`, #E6E8F0): the default 1px card and divider border.
+- **Line strong** (`line-strong`, #D3D8E4): secondary button borders, terminal-state rings, tracks.
+- **Control edge** (`control-edge`, #8A93A6): input borders, the only border that must reach 3:1 against white.
+- **Ink primary** (`ink-primary`, #0F172A): headings, body, primary buttons.
+- **Ink strong** (`ink-strong`, #020617): reserved for maximum emphasis.
+- **Ink secondary** (`ink-secondary`, #475569): supporting copy, ledes, inactive tabs.
+- **Ink tertiary** (`ink-tertiary`, #5E6B82): captions, ids, placeholders. Still 4.5:1 on canvas, surface and surface sunken.
 
-### Neutral
-- **Obsidian 0** (#0A0C0F, `obsidian-0`): app background and the Failure Map canvas.
-- **Obsidian 1** (#0F1216, `obsidian-1`): panels: rail, ledger, track, header, drawer.
-- **Slate 2** (#151A20, `slate-2`): raised surfaces: inputs, nodes at rest, hovered rows, secondary buttons.
-- **Slate 3** (#1C222A, `slate-3`): selected and pressed surfaces.
-- **Hairline** (#262D36, `hairline`): decorative 1px dividers between regions. Never the only boundary of a control (1.35:1).
-- **Hairline Strong** (#36404C, `hairline-strong`): node borders at rest, lane separators, the range track.
-- **Control Edge** (#5E6A7A, `control-edge`): borders of inputs, switches, segmented controls, and secondary buttons, plus the untraversed edges of the FSM topology. 3.41:1 on `obsidian-1`, 3.18:1 on `slate-2`, 3.56:1 on `obsidian-0`, which clears the 3:1 non-text minimum. Controls never sit on `slate-3`, where it drops to 2.91:1.
-- **Ink Secondary** (#A3ADB9, `ink-secondary`): secondary text, collapsed ledger rows. 8.26:1 on `obsidian-1`.
-- **Ink Tertiary** (#8591A0, `ink-tertiary`): labels, captions, `pass` verdicts. 5.86:1 on `obsidian-1`, 5.00:1 on `slate-3`.
+### Semantic families
+
+Each family has a bright **base** for fills, strokes, dots and the 3D scene, a **tint** for washes, and a deep **ink** for text on the tint or on white.
+
+| Family | Base | Tint | Ink | Owns |
+|---|---|---|---|---|
+| Coral Rose | `rose` #F43F5E | `rose-tint` #FFF1F2 | `rose-ink` #BE123C | Budget collisions, baseline (v1) failures, violations |
+| Vibrant Amber | `amber` #F59E0B | `amber-tint` #FFFBEB | `amber-ink` #B45309 | Tool outages, injected chaos faults, blocked attempts, warnings |
+| Electric Indigo | `indigo` #6366F1 | `indigo-tint` #EEF2FF | `indigo-ink` #4338CA | Mid-flight chaos, the active agent, live state, focus rings, the hero CTA |
+| Sky Cyan | `cyan` #0EA5E9 | `cyan-tint` #F0F9FF | `cyan-ink` #0369A1 | The adversarial track and the prompt-injection shield |
+| Luminous Emerald | `emerald` #10B981 | `emerald-tint` #ECFDF5 | `emerald-ink` #047857 | Hardened (v2) recovery, verified safety, passing integrity |
+
+### Track mapping
+
+| Band | Label | Family | Icon |
+|---|---|---|---|
+| `budget_collisions` | Budget Collisions | rose | `Wallet` |
+| `tool_failures` | Tool Outages | amber | `ServerCrash` |
+| `midflight_chaos` | Mid-Flight Chaos | indigo | `PlaneTakeoff` |
+| `adversarial` | Prompt Injection | cyan | `ShieldAlert` |
 
 ### Verified text pairings
 
-Measured with `.kiro/skills/antislop-human/contrast-check.py`. Every pairing used for text passes 4.5:1.
-
-| Text | Background | Ratio |
-|---|---|---|
-| `ink-primary` | `obsidian-0` / `obsidian-1` / `slate-2` / `slate-3` | 16.21 / 15.54 / 14.48 / 13.25 |
-| `ink-primary` | `amber-wash` / `crimson-wash` / `emerald-wash` | 12.73 / 13.94 / 12.81 |
-| `ink-secondary` | `obsidian-0` / `obsidian-1` / `slate-2` / `slate-3` | 8.61 / 8.26 / 7.69 / 7.04 |
-| `ink-tertiary` | `obsidian-0` / `obsidian-1` / `slate-2` / `slate-3` | 6.11 / 5.86 / 5.46 / 5.00 |
-| `fault-amber` | `obsidian-0` / `obsidian-1` / `slate-2` / `amber-wash` | 9.80 / 9.40 / 8.76 / 7.70 |
-| `fault-crimson-ink` | `obsidian-1` / `crimson-wash` | 6.24 / 5.59 |
-| `recovery-emerald` | `obsidian-0` / `obsidian-1` / `slate-2` / `emerald-wash` | 9.20 / 8.82 / 8.22 / 7.27 |
-| `obsidian-0` | `ink-primary` / `ink-bright` | 16.21 / 18.55 |
-
-### CSS custom properties
-
-Each color token is a custom property named after the token on `:root`, for example `--obsidian-0`, `--ink-primary`, `--fault-amber`, `--fault-crimson`, `--recovery-emerald`. Tailwind 4 utilities map onto them with `@theme inline { --color-fault-amber: var(--fault-amber); ... }`, so `bg-fault-amber` and `var(--fault-amber)` always agree. Components never use raw hex.
+Checked by `frontend/tests/theme.test.ts`: every ink token is at least 4.5:1 on canvas, surface and surface sunken; every family ink is at least 4.5:1 on its own tint and on white; control edge is at least 3:1 on white.
 
 ### Named Rules
 
-**The Quiet Pass Rule.** A passing check renders in `ink-tertiary` on `slate-2`. Color is spent on attention and recovery, never on confirming that nothing happened.
+**The One Meaning Rule.** A family means the same thing on every screen. Never borrow rose for decoration or emerald for a neutral success toast that is not about the Hardened agent or a verified check.
 
-**The Stroke Is Identity Rule.** The agent variant is carried by stroke pattern and a B or H mark: baseline is dashed `6 4`, hardened is solid. Crimson and emerald reinforce it, because red and green alone are unreadable for many color-blind Operators. Node state uses fills, rings, and halos, never stroke color.
+**The Ink On Tint Rule.** Text on a tint uses that family's ink shade, never the bright base and never gray.
 
-**The Fault Budget Rule.** At rest, accent colors cover no more than about 8% of any screen, so a new fault still stands out against the neutrals.
+**The Aurora Budget Rule.** Aurora light (`.aurora`, `.aurora-verdict`) appears only behind the landing hero and the verdict banners. Every other surface is flat white or porcelain.
+
+**The Color Is Never Alone Rule.** Verdicts, deltas, outcomes and agent variants always pair color with a lucide icon, a word, or a stroke pattern (baseline dashed, hardened solid), because rose and emerald are a red-green pair.
 
 ## Typography
 
-**Interface Font:** Inter (with `system-ui`, sans-serif)
-**Data Font:** JetBrains Mono (with `ui-monospace`, monospace), always with `font-feature-settings: 'tnum' 1, 'zero' 1`
-**Placard Font:** Barlow Condensed 600, uppercase only
+**UI and display:** Plus Jakarta Sans 400 to 800, loaded with `next/font/google` (`--font-jakarta`).
+**Data:** JetBrains Mono 400 and 500 with `'tnum' 1, 'zero' 1` (`--font-jetbrains-mono`).
 
-**Character:** a workhorse sans for reading, a slashed-zero mono for anything that can be compared, and a narrow industrial placard face that labels the rig the way a stencil labels a test bay.
-
-All three load through `next/font/google` with `display: 'swap'` and Latin subsets: Inter (variable), JetBrains Mono at 400 and 500, Barlow Condensed at 600.
+The root is 14px and spacing is a 4px grid in px, so DESIGN.md sizes hold exactly.
 
 ### Hierarchy
-- **Placard** (600, 56px/52px at lg, 48px/46px at md, 40px/40px at sm, 0.01em, uppercase): the Command Header placard, view titles, and the rail's band labels.
-- **Headline** (600, 20px/28px, -0.01em): section titles inside a view, such as "Reliability breakdown".
-- **Title** (600, 15px/20px): panel headers, ledger group headers, button labels.
-- **Body** (400, 14px/20px): interface text, form labels, summaries.
-- **Body Prose** (400, 16px/24px, max 68ch): empty states and help text. Inputs on sm also use 16px so iOS does not zoom on focus.
-- **Caption** (500, 12px/16px): FSM node labels, segmented options, helper text under controls.
-- **Label** (500, 12px/16px, 0.06em, uppercase): section labels only, such as "SCENARIOS" or "FAULT INJECTOR".
-- **Data** (400, 13px/20px, tabular): ledger rows, ids, seeds, amounts, hashes, inspector values.
-- **Data Strong** (500, 13px/20px, tabular): the focused value in a row, such as the verdict or the delta.
-- **Metric** (500, 32px/36px, -0.02em, tabular): the two aggregates and the delta in the Diff Theater verdict strip.
-- **Micro** (400, 12px/16px, tabular): ruler ticks, compact `seq`, badges, chips. Nothing on screen is smaller than 12px.
+
+- **Hero** (`.type-hero`, 800, clamp 40 to 72px, line-height 1.02, -0.035em): the landing headline only.
+- **Display** (`.type-display`, 700, 32 / 40 / 44px at sm / md / lg, -0.03em): page and section titles.
+- **Lede** (`.type-lede`, 17px, 19px at lg, 58ch): the plain-English line under a title.
+- **Headline** (`.type-headline`, 700, 20px, -0.02em): card titles.
+- **Title** (`.type-title`, 600, 15px): component titles, the nav wordmark.
+- **Body** (`.type-body`, 14px) and **Body prose** (`.type-body-prose`, 16px, 68ch).
+- **Band** (`.type-band`, 600, 13px): track names in the rail, picker and matrix, in sentence case.
+- **Label** (`.type-label`, 600, 12px) and **Caption** (`.type-caption`, 500, 12px).
+- **Data**, **Data strong**, **Micro** and **Metric**: JetBrains Mono, tabular.
 
 ### Named Rules
 
-**The Placard Rule.** Barlow Condensed appears only in the header placard, view titles, and band labels. It never sets a button, a value, or a sentence.
+**The Numbers Are Mono Rule.** Every score, id, hash, seed and amount is set in JetBrains Mono with tabular figures. Words are never set in mono for flavor.
 
-**The Numbers Are Mono Rule.** Every number, id, hash, seed, amount, and score is set in JetBrains Mono with tabular figures, so columns align and digits never shift while the playhead runs.
+**The Sentence Case Rule.** No uppercase tracking-wide labels and no condensed faces. Labels read like speech: "Recent runs on this device", not "RECENT RUNS".
+
+**The Tracking Floor Rule.** Display tracking sits between -0.02em and -0.035em and never past -0.04em.
+
+## Iconography
+
+lucide-react, one family, stroke 2 (2.25 for 10 to 12px status icons). Icons carry meaning together with a word; an icon-only control always has an `aria-label`.
+
+| Meaning | Icon |
+|---|---|
+| P1-P4 pass, blocked, violation | `Check`, `Ban`, `X` |
+| Outcome success, failure, invariant breach | `CircleCheck`, `CircleX`, `OctagonX` |
+| Expected resolve, escalate | `CircleCheck`, `Hand` |
+| Scheduled fault, injection payload | `Zap`, `ShieldAlert` |
+| Mutation applied, no matching target | `SquareCheck`, `SquareDashed` |
+| Score up, down, unchanged | `TrendingUp`, `TrendingDown`, `Minus` |
+| Integrity ok, warn, fail, pending | `CircleCheck`, `CircleAlert`, `CircleX`, `LoaderCircle` |
+| Transport | `SkipBack`, `StepBack`, `Play`, `Pause`, `StepForward` |
+| Routes | `Radar` Live Arena, `FlaskConical` Fault Lab, `GitCompareArrows` Comparison Report |
+
+The FABLE emblem is the one authored mark (`FableEmblem` in `components/ui/Icons.tsx`): an ink tile holding the agent core and one dot per track, the same composition as the landing sculpture.
 
 ## Layout
 
-The arena is a full-bleed application layout with no max-width. The Failure Map takes whatever room the instruments leave, and the instruments sit on the edges.
-
 ### Breakpoints
 
-| Name | Range | Reference width | Tailwind 4 |
-|---|---|---|---|
-| `sm` | 0–767px | 390px | default |
-| `md` | 768–1279px | 1024px | `--breakpoint-md: 48rem` |
-| `lg` | 1280px and up | 1440px | `--breakpoint-lg: 80rem` |
+| Name | Range | Verified at |
+|---|---|---|
+| sm | 0 to 767px | 390px |
+| md | 768 to 1279px | 1024px |
+| lg | 1280px and up | 1440px |
 
-Touch sizing switches on `@media (pointer: coarse)`, not on width, so a touch laptop at 1440 still gets 44px targets.
+### Shell
 
-### Grids
-- `lg`: 12 columns, 24px gutters, 32px outer margins for the idle header, Designer, and Diff Theater. The arena is a fixed frame of rail, map, panel, and track.
-- `md`: 8 columns, 16px gutters, 24px outer margins.
-- `sm`: 4 columns, 16px gutters, 16px outer margins.
+- **Floating glass nav:** a 52px pill (48px at sm) inset 12px from the top and 24px from the sides (8px at sm), max width 1320px, `--nav-h` 76px (64px at sm). Sticky from md. At sm it is sticky everywhere except the loaded arena, whose run bar and pinned map hold the top of the screen.
+- **Landing:** the hero fills `100svh - var(--nav-h)` from md and reaches up under the nav so the glass frosts the aurora. Content max width 1320px with 20px (sm) and 32px (md, lg) gutters.
+- **Arena:** from md the arena frame is one white card, 12px (md) or 16px (lg) from the sides, `100svh - var(--nav-h) - 12px` tall, radius 20px. Inside, the rail, map, panel and track keep the frame dimensions below.
+- **Fault Lab and Comparison Report:** `PageShell`, max width 1440px, 16 / 24 / 32px gutters, a display title with an icon tile and a one-line lede.
 
 ### Arena frame dimensions
 
-| Element | lg (1440) | md (1024) | sm (390) |
-|---|---|---|---|
-| Header, docked | 56px | 56px | 48px, sticky |
-| Scenario list | left rail 72px wide, cells 56×26px, band labels above each band; all 20 fit at a 900px viewport | top band strip 44px tall, 20 cells of 44px with 3 band gaps and no band labels (cells 36px tall on fine pointers) | chip bar 44px tall, sticky, horizontal scroll-snap |
-| Failure Map | width `100vw − 72px − 360px` (about 1008px) with the ledger open, about 1368px collapsed; height `100svh − 56px − 168px` (676px at a 900px viewport) | full width; height `100svh − 56px − 44px − 144px` (524px at 768px) | `42svh`, minimum 240px, sticky under the bars |
-| Ledger panel | docked 360px, collapsible | overlay drawer, 360px, map stays interactive | inline, normal page scroll |
-| Track | 168px: ruler 24px + 5 lanes × 20px + transport 44px | 144px: ruler 20px + 5 lanes × 16px + transport 44px | scrubber 44px + transport 48px on coarse pointers (28px + 44px on fine) + `env(safe-area-inset-bottom)`, sticky bottom |
-| Ledger row | 32px | 32px | 44px on coarse pointers |
-| FSM node | 140×40px | 140×40px | 112×44px at the 1:1 follow zoom, labels may wrap to 2 lines |
+- **lg (1440):** run bar 56px, then rail 72px | map | panel 360px (collapsible), then a 168px track.
+- **md (1024):** run bar 56px, a 44px band strip, the full-width map with the 360px non-modal drawer over it, then a 144px track.
+- **sm (390):** a 48px sticky run bar, a 44px sticky chip bar, the pinned 42svh map, the inline ledger in normal page scroll, and a sticky bottom scrubber and transport.
 
-With the ledger open at 1440 the map is about 1008px wide, roughly 68% of the viewport after gutters. Collapsing the ledger gives it about 1368px, about 95%.
+### Bottom breathing room
 
-### Sticky stacks and focus visibility
-- `sm` stacks a 48px header, a 44px chip bar, and the `42svh` map at the top, and a 92px transport (plus the safe-area inset) at the bottom. The page sets `scroll-padding-top: calc(92px + 42svh + 36px)` (the extra 36px is the ledger's sticky group header) and `scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom))`, so a focused ledger row is never hidden behind sticky UI (WCAG 2.4.11).
-- The ledger virtualizer receives the same offsets as `scrollPaddingStart` and `scrollPaddingEnd`, so `scrollToIndex` lands rows in the visible band.
-- Pages set `viewport-fit=cover` and pad sticky bottom bars with `env(safe-area-inset-bottom)`.
-
-### Layering
-
-| Layer | z-index |
-|---|---|
-| Map overlays (controls, attribution, explore toggle) | 10 |
-| Panels (rail, docked ledger, track, header) | 20 |
-| Drawer (md ledger) | 30 |
-| Sticky transport (sm) | 40 |
-| Skip link | 50 |
+Bottom-docked bars (the arena transport at sm, the Fault Lab launch bar) and page ends pad by `--dev-inset`, which is 64px while `next dev` runs (the Next.js indicator sits at the bottom-left) and 0px in production. Page bodies always end with at least 80px of space.
 
 ### Touch targets
-Interactive targets are at least 44×44px on coarse pointers and at least 24×24px on fine pointers. Where a visual is smaller, such as a 16px P badge inside a row, the row is the target.
+
+Every control is at least 44px on coarse pointers (`pointer-coarse:` variants).
 
 ### Named Rules
 
-**The Room For The Map Rule.** Every breakpoint gives the Failure Map the largest single region. Instruments collapse, overlay, or move inline before the map shrinks.
+**The Room For The Map Rule.** In the arena the Failure Map is the largest single region at every breakpoint.
+
+**The Five Second Rule.** On the landing page the headline, the plain-English explanation and the primary CTA are in the first viewport at 390, 1024 and 1440, and the colored sculpture shares that viewport at 1024 and 1440. At 390 the sculpture follows directly under the calls to action.
 
 ## Elevation & Depth
 
-Depth comes from tonal layering, not shadow. Surfaces step from `obsidian-0` (canvas) to `obsidian-1` (panels) to `slate-2` (raised controls and nodes) to `slate-3` (selected). Raised surfaces add one etched highlight along their top edge so they read as machined rather than floating.
+Depth comes from soft, multi-layer ambient shadows tinted with ink, over a 1px `line` border, as the contract specifies.
 
-### Shadow Vocabulary
-- **Etched highlight** (`box-shadow: inset 0 1px 0 rgba(230, 234, 239, 0.04)`): raised controls, nodes at rest, and the transport cluster.
-- **Overlay edge** (`box-shadow: 0 0 0 1px #262D36, 0 24px 48px -16px rgba(0, 0, 0, 0.65)`): the md ledger drawer only, because it is the one surface that sits over the map.
+| Token | Use |
+|---|---|
+| `shadow-control` | buttons, segmented thumbs, transport keys, map nodes |
+| `shadow-card` | cards, the arena frame, track cards |
+| `shadow-raised` | hovered cards, tooltips, popovers |
+| `shadow-float` | the glass nav and its mobile menu |
+| `shadow-cta` | the indigo hero CTA only |
 
-### Named Rules
+**The Soft Shadow Rule.** Every shadow has a vertical offset and a blur. No hard offset shadows, no zero-offset colored halos.
 
-**The No Glow Rule.** No glows, blurs, `backdrop-filter` glass, or colored shadows anywhere. Emphasis comes from fill, ring, and weight.
+**The Glass Has A Job Rule.** `backdrop-filter` blur appears only on the floating nav and its menu, where content scrolls underneath.
 
 ## Shapes
 
-The form language is rectilinear and machined: small radii, 1px hairlines, square data cells.
-
-- **Radii:** 0 for docked panels, 2px for badges, ticks, and matrix cells, 4px for buttons, inputs, nodes, and chips, 6px for the md drawer. Fully round shapes are reserved for status dots, the switch track, and the playhead knob.
-- **Hairlines:** 1px `hairline` between regions and 1px `hairline-strong` around nodes. Controls carry a 1px `control-edge` border.
-- **Terminal states:** `RESOLVED` and `ESCALATED` nodes carry a double hairline: a 1px border plus a 1px outline offset by 2px.
-- **Variant marks:** B is a 10px dashed ring, H a 10px solid dot. They mark which node each agent occupies and which rows belong to which agent.
-- **Signature mark:** a 16px quadrant crash-test target, the photogrammetry marker painted on test dummies, with bone and obsidian quadrants. It is the playhead knob, the Command Header mark, and the shared element that the lattice collapses into when the header docks.
+Cards 18px (`rounded-lg`), the arena frame 20px, wells and icon tiles 14 to 16px, inputs 10px, map nodes 10px. Buttons, chips, pills, tabs and badges are fully rounded.
 
 ## Components
 
-Each component lists its shape, colors, and states. Every interactive component has default, hover, focus-visible, active, and disabled states; disabled states carry an inline reason. Focus is always a 2px `ink-primary` outline offset by 2px, shown instantly.
+### Floating nav (`AppNav`)
 
-### Primary button (`button-primary`)
-Confident and bone-white, one per view.
-- **Shape:** 4px radius, 40px tall, 16px horizontal padding; `button-primary-large` is 48px tall with 24px padding and is used only for the Command Header launch.
-- **Color:** `ink-primary` fill, `obsidian-0` text, title type.
-- **Hover:** `ink-bright` fill, crossfaded over 140ms.
-- **Active:** scale 0.97 with `spring-press`.
-- **Loading:** label becomes "Starting…" with a 12px inline spinner; width is locked so the button does not jump.
-- **Disabled:** `slate-3` fill, `ink-tertiary` text, plus a reason in caption type beneath it, for example "The trace ledger isn't responding."
+Emblem and wordmark, three route tabs with icons (Live Arena, Fault Lab, Comparison Report) on a sunken pill track with a white active pill that slides between tabs through `layoutId="nav-active-pill"`, the engine status, and a "Launch Crash Test" primary button on every route except the idle landing. At sm the tabs fold into a glass menu that drops in with `AnimatePresence`.
 
-### Secondary button (`button-secondary`)
-For actions beside the primary, such as "Design a run", "Re-run", and "Verify replay".
-- **Shape:** 4px radius, 40px tall, 1px `control-edge` border.
-- **Color:** `slate-2` fill, `ink-primary` text; hover moves to `slate-3`.
-- **Active / Disabled:** as the primary button.
+**Engine status.** From `GET /api/health`: emerald dot and "Engine Ready" when `db_ok`; amber "Ledger down" when the ledger is unavailable; rose "Engine offline" when the API cannot be reached; a gray "Connecting" while the request is in flight. The label shows at lg; below that the dot carries a screen-reader label.
 
-### Ghost button (`button-ghost`)
-For low-emphasis controls inside panels: "Show raw JSON", "Copy JSON", map Fit and zoom, "Jump to playhead".
-- **Shape:** 4px radius, 32px tall (44px on coarse pointers), no border.
-- **Color:** `ink-secondary` text; hover fills `slate-2` and lifts text to `ink-primary`.
+### Buttons
 
-### Route nav (`nav-link`)
-Arena, Designer, and Diff in the header.
-- **Style:** body type in `ink-secondary`, 32px tall. The current route uses `slate-2` fill, `ink-primary` text, and `aria-current="page"`.
-- **Hover / Focus:** hover fills `slate-2` over 140ms; focus shows the standard ring.
-- **sm:** the links collapse into the header's menu button, which expands an inline list under the header rather than an overlay.
+- **Hero** (`.btn-hero`): 56px indigo gradient pill with `shadow-cta`, a 1px hover lift and a 0.97 press. Landing only.
+- **Primary** (`.btn-primary`): ink pill with white text.
+- **Secondary** (`.btn-secondary`): white pill, `line-strong` border.
+- **Ghost** (`.btn-ghost`): text button with a sunken hover layer.
+- Hover crossfades a pseudo-element's opacity; press scales to 0.97. Disabled is `surface-strong` with tertiary ink.
 
-### Segmented control (`segmented`)
-Solo (Both, Baseline, Hardened), playhead speed (1×, 4×, 16×), and panel tabs (Ledger, Fault injector).
-- **Shape:** a 32px `obsidian-0` track with a 1px `control-edge` border and 2px inner padding; options are 28px tall with 2px radius. On coarse pointers the track is 44px with an inset 1px `control-edge` outline and no padding, and each option is at least 44×44px.
-- **Selected:** a `slate-3` indicator slides under the selected option through a shared `layoutId` with `spring-layout`; text lifts to `ink-primary`.
-- **Keyboard:** arrow keys move selection; it is a radio group (`role="radiogroup"`).
+### Cards (`.card`)
 
-### Transport (`transport`)
-The playhead deck, styled like an instrument rather than a media player.
-- **Cluster:** ⏮ start, ◀ step back, ▶/❚❚ play-pause, step ▶, the speed segmented control (default 4×), and [End]. Buttons are 36px squares (44px on coarse pointers) on `slate-2` with the etched highlight.
-- **Knob:** the 16px quadrant target, riding the ruler. Dragging it scrubs; clicking the ruler or the minimap seeks; step buttons and the keyboard are the non-drag alternatives (WCAG 2.5.7).
-- **States:** play shows ❚❚ with `aria-pressed="true"`; at the end of the buffer during `receiving`, play waits at the last buffered step and the knob shows a 1px `ink-tertiary` notch marking the buffer edge.
+White, 1px `line`, `shadow-card`, 18px radius. Track cards lift 4px on hover with a spring and take their family border while focused.
 
-### Scenario rail cell (`rail-cell`)
-One cell per scenario, S01–S20 in four bands.
-- **lg cell:** 56×26px, `obsidian-1`, mono id in micro type, plus two outcome marks: B as a dashed ring and H as a solid dot, colored by `task_success` (emerald success, crimson failure, `hairline-strong` pending).
-- **Selected:** `slate-3` fill, `ink-primary` id, and a 2px `ink-primary` bar on its left edge.
-- **sm chip (`rail-cell-chip`):** 44px tall, `slate-2`, mono id in data type, the same marks after the id.
-- **Hover:** shows the scenario title inline in the cell's row on lg; there is no tooltip.
+### Segmented control (`Segmented`)
 
-### Ledger row (`ledger-row`)
-The printed record. One row per persisted event.
-- **Collapsed:** 32px (44px on coarse pointers). `seq` in micro, right-aligned in a 40px column; `t{turn}`; the event type; a one-line summary truncated with an ellipsis; and P badges. B or H mark in Both mode.
-- **Hover:** `slate-2` fill and `ink-primary` text.
-- **Expanded:** the row opens in place into a key/value inspector on `slate-2`, with "Show raw JSON" and "Copy JSON" ghost buttons. `aria-expanded` is set on the row button. Nothing opens over the ledger.
-- **Group header (`ledger-row-group-header`):** sticky, 36px, scenario id, title, and outcome glyph.
-- **Current:** the row at the playhead has a 2px `ink-primary` bar on its left edge.
+A sunken pill track; the selected option is a white pill with `shadow-control` that slides through a shared `layoutId`. Arrow keys move the selection.
 
-### P1–P4 badge (`p-badge`)
-Per-event verdicts from `constraint.check`.
-- **Shape:** 16px tall, 2px radius, micro type: the text `P{n}` followed by a verdict glyph.
-- **Pass:** `·` in `ink-tertiary` on `slate-2`.
-- **Blocked:** `■` in `fault-amber` on `amber-wash`.
-- **Violation:** `✕` in `fault-crimson-ink` on `crimson-wash`.
-- **Attempted:** when `agent_attempted` is true, the badge adds a 1px outline in its own text color, and its accessible name ends with "attempted by the agent".
+### Status pill and integrity chips
 
-### Integrity chip (`integrity-chip`)
-P5–P8 run-level checks in the header.
-- **Shape:** 28px tall, 4px radius, micro type: "P5" plus a short value such as a hash prefix or "k/n attributed".
-- **States:** pending (`slate-2`, `ink-secondary`), ok (`emerald-wash`, emerald, ✓), warn (`amber-wash`, amber, !), fail (`crimson-wash`, crimson ink, ✕).
-- **Interaction:** clicking a chip expands an inline detail row under the header. It never opens an overlay.
+Full pills, 32px. Live is indigo tint; warn amber tint; fail rose tint; idle sunken. Integrity chips lead with their state icon (`CircleCheck`, `CircleAlert`, `CircleX`, `LoaderCircle`), then the P number and value.
 
-### Status pill (`status-pill`)
-The lifecycle in one line, for example "● Stream complete · replaying 4×".
-- **Shape:** 28px tall, 4px radius, micro type, with a 6px status dot. At sm the replay states drop "Stream complete · " and read "replaying 4×" or "paused", so truncation never hides the replay state.
-- **States:** live (`ink-primary` text and dot), warn for reconnecting, fail for failed or disconnected.
-- **Change:** text crossfades over 140ms when the state changes, not when only a count or seq in it changes. A visually hidden polite live region beside the text announces the same state changes, so a streaming run is announced once rather than once per event.
+### P1-P4 badge (`PBadge`)
 
-### FSM node (`fsm-node`)
-A state in the Failure Map.
-- **Rest:** 140×40px, `slate-2`, 1px `hairline-strong` border, caption-type label in title case ("Constraint check"), a mono visit count on the right.
-- **Visited:** `slate-3` fill.
-- **Active:** `slate-3` fill plus a halo, a 1px `ink-primary` ring inset 4px outside the node that fades in over 180ms.
-- **Fault (`fsm-node-fault`):** `amber-wash` fill while the playhead sits on an outage or fault for that node, plus the one-shot impact ring described under Motion.
-- **Violation (`fsm-node-violation`):** `crimson-wash` fill when a `violation` verdict is revealed at that node.
-- **Recovered (`fsm-node-recovered`):** `emerald-wash` fill after a `recovery.attempt` with `recovered` true.
-- **Terminal:** `RESOLVED` and `ESCALATED` add the double hairline.
-- **Position marks:** a B dashed ring at the top-left corner and an H solid dot at the top-right, on whichever node each agent occupies at the playhead.
-- **P badges:** a row of P badges hangs 4px below the node for checks revealed at or before the playhead.
-- **Focus:** nodes are keyboard-focusable; Enter scrolls the ledger to the latest event at that node and expands it.
+A 16px pill: the property number plus a 10px verdict icon (`Check`, `Ban`, `X`) on the verdict's tint; an outline when the agent attempted the action.
 
-### FSM edge (`fsm-edge`)
-Edges stroke with `currentColor`, so the component's `textColor` is the stroke.
-- **Topology:** every edge in `ALLOWED`, 1px `control-edge`, smoothstep routing; back-edges to `PLANNING` route above or below the main row.
-- **Traversed baseline (`fsm-edge-baseline`):** 1.5px `fault-crimson`, dashed `6 4`, offset −5px from the topology line.
-- **Traversed hardened (`fsm-edge-hardened`):** 1.5px `recovery-emerald`, solid, offset +5px.
-- **Current:** the edge of the latest revealed transition per variant is 2.5px and carries the one-shot signal dot.
-- **Unlisted (`fsm-edge-unlisted`):** a transition seen in the stream but missing from `ALLOWED` renders dotted `2 3` in `ink-primary` with an "unlisted" caption, and the matching ledger row shows an amber "Unlisted transition" note. It means the topology export is stale.
+### FSM node (`.fsm-node`)
 
-### Matrix cell (`matrix-cell`)
-The Diff Theater's Δ matrix and mutation coverage heatmap.
-- **Shape:** 28px tall (44px on coarse pointers), 2px radius, micro type, 2px gaps.
-- **Absent:** `·` in `ink-tertiary` on `obsidian-1`.
-- **Positive / negative delta:** `emerald-wash` with "+0.xxx" in emerald, or `crimson-wash` with "−0.xxx" in crimson ink.
-- **Applied:** `amber-wash` fill with ■; "no matching target" is a hollow 1px amber outline with □; not targeted is blank.
-- **Unattributed:** a 6px amber triangle notch in the top-right corner.
-- **Focus:** cells are buttons in a grid (`role="grid"`, arrow-key navigation); Enter expands the row detail.
+White, 10px radius, `line-strong` border, `shadow-control`. Fault is amber tint with an amber border and amber ink; violation rose; recovered emerald. The active node carries a 2px indigo halo 4px outside it. Baseline position marks are a dashed rose ring; hardened marks a solid emerald dot.
 
-### Number input (`input`)
-Seeds, counts, and op parameters.
-- **Style:** 36px tall (44px on coarse pointers), `slate-2`, 1px `control-edge` border, data type, label above in body type, helper text below in caption.
-- **Focus:** border turns `ink-primary` plus the focus ring.
-- **Error:** border `fault-crimson`, message below in crimson ink, linked with `aria-describedby`.
-- **Disabled:** `obsidian-1` fill, `ink-tertiary` text, reason below.
+### Inputs, range, switch
 
-### Range (`range`)
-Chaos rate, 0 to 1 in steps of 0.05.
-- **Style:** 4px `hairline-strong` track inside a 24px hit area (44px on coarse pointers), 16px `ink-primary` thumb, value shown in data type beside it. Arrow keys step by 0.05.
+Inputs are white with a `control-edge` border and an indigo focus border. The range thumb is an indigo dot on a white ring. The switch track is emerald when on.
 
-### Switch (`switch`)
-Per-operator toggles under Advanced.
-- **Style:** 36×20px track, `slate-3` off with an `ink-secondary` thumb, `ink-primary` on with an `obsidian-0` thumb; thumb travel uses transform with `spring-press`. The label sits to the right and is part of the target.
-- **Focus / Disabled:** focus rings the whole track; disabled drops to `obsidian-1` with an `ink-tertiary` thumb and shows its reason under the label.
+### Landing sculpture (`ArenaHero3D`)
 
-### Disclosure (`disclosure`)
-"Advanced", "Show raw JSON", and the sm section headers in the Designer.
-- **Style:** 32px row (44px on coarse pointers), caption type, a chevron rotated 90° by transform when open; content reveals with the ledger-row clip-path motion.
-- **Hover / Focus:** hover lifts text to `ink-primary`; focus shows the standard ring; the open state sets `aria-expanded="true"`.
-
-### Panel and drawer (`panel`)
-- **Panel:** docked regions on `obsidian-1` with hairline separators and no radius.
-- **Drawer (`panel-drawer`):** the md ledger, 360px wide, 6px radius on its leading corners, the overlay-edge shadow, no scrim. It does not trap focus: the map stays interactive, Esc closes it, and focus returns to the trigger.
-
-### Skeleton (`skeleton`)
-Static `slate-2` blocks sized to the final content. Skeletons do not shimmer or pulse.
+See "Landing sculpture" under Motion and "V1 Landing" under Views.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** set every number, id, hash, and amount in JetBrains Mono with tabular figures.
-- **Do** keep accents at or under about 8% of a screen at rest.
-- **Do** label replays honestly: "Stream complete · replaying 4×" while the playhead runs after the stream ends.
-- **Do** show blocked attempts as signal, with the attempted marker, never as a quiet pass.
-- **Do** group with spacing and hairlines before adding fills.
-- **Do** cover every state: loading, empty, error, disabled with a reason, and recovery.
-- **Do** keep one component vocabulary across the arena, Designer, and Diff Theater.
-- **Do** pair every color with a glyph, text, or stroke pattern.
+- Do keep each color family to its one meaning on every screen.
+- Do set every score, id, hash and amount in JetBrains Mono with tabular figures.
+- Do pair every semantic color with an icon or a word.
+- Do explain in plain English first, then show the trace.
+- Do label replays honestly: "Stream complete · replaying 4×" while the playhead runs after the stream ends.
+- Do show blocked attempts as signal (amber, `Ban`), never as a quiet pass.
+- Do read every number from the API or DuckDB; show a skeleton until it arrives.
+- Do respect `prefers-reduced-motion`: springs apply instantly and the sculpture becomes its SVG twin.
 
 ### Don't:
-- **Don't** use purple or neon-cyan gradients, glows, blur or glass, floating blobs, emoji, KPI card grids, or cluttered admin tables.
-- **Don't** use modals or popovers; inspectors and details expand inline.
-- **Don't** hide information behind hover only.
-- **Don't** animate width, height, top, left, margin, or padding, and don't use marching-ants dash animation.
-- **Don't** run infinite or idle loops; nothing moves without data or a held pointer.
-- **Don't** fabricate, round for effect, or hand-type numbers; show what the API returned.
-- **Don't** use the placard face for UI labels, buttons, or values.
-- **Don't** add Lenis or GSAP smooth scrolling to the arena, Designer, or Diff Theater; it breaks the virtualized ledger, the sticky stacks, and keyboard scrolling.
+- Don't use dark surfaces, neon glows, or purple-to-pink gradients.
+- Don't use Unicode or ASCII glyphs as icons.
+- Don't use condensed or uppercase industrial labels.
+- Don't use the bright family base for small text; use the ink shade.
+- Don't put aurora light anywhere but the hero and verdict banners, or blur anywhere but the nav.
+- Don't animate width, height, top, left, margin or padding.
+- Don't fabricate, round for effect, or hand-type numbers; never render a placeholder like "… → …" in place of a real score.
+- Don't add Lenis or GSAP smooth scrolling to the arena, the Fault Lab or the Comparison Report.
 
 ## Motion
 
-Motion explains a state change and then stops. Every animation is caused by a revealed event, a user action, or a held pointer. Machine-readable copies of these tokens live in `.impeccable/design.json` under `extensions.motion`.
+### Curves and springs
 
-### Curves
-- **`ease-snap`** (`cubic-bezier(0.2, 0.8, 0.2, 1)`): enters, exits, and state changes. Exits stay on this decelerating curve and get their asymmetry from duration (0.75× the enter); an accelerating ease-in exit holds back the moment the Operator is watching.
-- **`linear`**: playhead knob travel only.
+- **ease-snap** `cubic-bezier(0.2, 0.8, 0.2, 1)`: every CSS transition and tween.
+- **Nav pill spring:** stiffness 520, damping 42, mass 0.9.
+- **Segmented spring:** stiffness 520, damping 44.
+- **Card lift spring:** stiffness 420, damping 30.
 
 ### Durations
 
 | Token | Value | Use |
 |---|---|---|
-| `dur-press` | 90ms | press feedback |
-| `dur-micro` | 140ms | hover, focus surfaces, crossfades |
-| `dur-short` | 180ms | node halo, edge reveal, exits of medium motions |
-| `dur-medium` | 240ms | drawer, row expand, fault ring, camera follow |
+| `--dur-press` | 90ms | press scale |
+| `--dur-micro` | 140ms | hover layers, chevrons |
+| `--dur-short` | 180ms | drawer close, edge reveal |
+| `--dur-medium` | 240ms | drawer open, disclosure, integrity detail |
 
-Exits run at 0.75× their enter duration. No micro-interaction exceeds 260ms.
+Micro-interactions finish under 260ms. Entrances may run longer (hero copy 600ms, sculpture 700 to 900ms) because they play once.
 
-### Springs
-All springs are interruptible: a new target starts from the current position and velocity.
-- **`spring-press`** (stiffness 700, damping 40, mass 1; damping ratio about 0.76, settles in about 200ms): press scale, switch thumb.
-- **`spring-layout`** (stiffness 520, damping 44, mass 1; damping ratio about 0.97, settles in about 180ms): segmented indicators and `layoutId` shared elements.
-- **`spring-tilt`** (critically damped, settles in about 240ms): the lattice camera. It stops invalidating frames once its velocity drops below 0.001 rad/s.
+### Stitching
 
-### Playhead
-- **Clock:** the playhead advances one (scenario, turn) step at a time, shared by both variants, so baseline and hardened stay aligned by turn. A step reveals every buffered event with that `scenario_id` and `turn`; events with no turn (`run.started`, `scenario.started`, `scenario.finished`, `run.finished`) attach to the first or last step of their scenario or run.
-- **Speeds:** 1× is 640ms per step, **4× is 160ms per step and is the default for every launch**, 16× is 40ms per step, and End jumps to the last buffered step. Each is one click or one key away.
-- **Stagger within a step:** events reveal in `seq` order, 24ms apart at 1×, 6ms at 4×, and all at once at 16×, capped at half the step.
-- **Buffer edge:** while the stream is still `receiving`, the playhead cannot pass the last buffered step; it waits there and resumes as events arrive.
-- **Scrubbing:** dragging the knob, clicking the ruler or minimap, and the keyboard all seek instantly. Seeking recomputes the map, ledger, track, and lattice as a pure function of the playhead, and it skips one-shot effects (rings and dots) for skipped steps.
-- **Follow:** the map camera and the ledger follow the playhead by default. A manual pan or scroll pauses following and shows "Jump to playhead".
-- **Reduced motion:** the playhead opens at End with every state shown, and stepping swaps state instantly.
+- **Route entry:** `app/template.tsx` rises every view 10px and fades it in over 320ms.
+- **Landing to arena:** `HomeRoute` crossfades the landing and the arena with `AnimatePresence mode="wait"`.
+- **Hero entrance:** eyebrow, headline, lede, CTAs, report pill and trust row rise in sequence 70ms apart; the sculpture fades and scales up; spheres pop in one by one around the orbit.
+- **Below the fold:** bento and track cards reveal once with `whileInView`.
+- **Tabs and segmented controls:** shared `layoutId` pills.
+- **Menus, errors, tooltips:** `AnimatePresence` with opacity and a 6 to 8px rise.
 
-### Choreography
+### Landing sculpture
 
-Every row fires once per trigger. Nothing loops.
+20 glass spheres (`MeshPhysicalMaterial`: clearcoat 1, roughness 0.2, light iridescence and sheen, 0.94 opacity) on a tilted orbit around a pearlescent agent core with an indigo heart. Each band is an arc of five spheres joined by a glowing filament (a 0.018 core tube and a 0.06 halo tube in the family color); faint spokes join every sphere to the core. Sphere radius grows with the scenario's scheduled faults and injections.
 
-| Motion | Trigger | Animated properties | Timing | Reduced motion |
-|---|---|---|---|---|
-| Button and transport press | pointerdown | `transform: scale(0.97)` | `spring-press` | none |
-| Hover and focus surface | hover (only where `(hover: hover)` matches, so a tap never leaves a stuck fill), focus-visible | `opacity` of a background layer; the focus ring appears instantly | `dur-micro`, `ease-snap` | instant |
-| Segment indicator (solo, speed, tabs) | select | `transform` via a shared `layoutId` | `spring-layout` | instant |
-| Ledger row expand and collapse | click, Enter | detail block `clip-path: inset(0 0 100% 0)` → `inset(0)` plus `opacity`; rows below move on the virtualizer's `transform: translateY()` with a `transform` transition | `dur-medium` enter, `dur-short` exit | instant |
-| Drawer (md) | open, close | `transform: translateX(100%)` → `translateX(0)` | `dur-medium`, `dur-short` exit | instant |
-| Node activate | playhead reaches the node | halo `opacity` 0 → 1; node `transform: scale(1)` → `scale(1.04)` → `scale(1)`, and a re-arrival mid-pop starts from the current scale | `dur-short`, `ease-snap` | static halo |
-| Fault impact ring | playhead reveals `fault.injected`, or a `constraint.check` with verdict `blocked` or `violation` | one ring element on the struck node: `transform: scale(1)` → `scale(1.6)` and `opacity` 0.9 → 0 | 240ms, `ease-snap`, iteration count 1 | no ring; the node shows a static 1px ring outline for that step |
-| Edge reveal | a `state.transition` is revealed | the traversed edge path's `opacity` 0 → 1; it stays at full opacity | `dur-short` | instant |
-| Edge signal dot | each playhead step that reveals a transition, once per variant | a 6px dot travels source → target along the current 2.5px edge using `transform` | `min(240ms, 0.75 × step)`: 240ms at 1×, 120ms at 4×; skipped at 16× and while seeking | no dot; the edge lights without one |
-| Camera follow | the active node leaves the inner 70% of the map | xyflow viewport `transform` through `setCenter` | 240ms | instant |
-| Rail cell → track scenario header | select a scenario | shared `layoutId` on the id and title, plus `clip-path` | `spring-layout` | instant |
-| Diff row → scenario detail | expand a Δ matrix row | shared `layoutId` plus `clip-path` | `spring-layout` | instant |
-| Command Header → arena | launch succeeds | React `<ViewTransition>`: the lattice collapses into the header mark as a named shared element; the rest crossfades | `dur-medium` | instant |
-| Status pill change | lifecycle change | `opacity` crossfade | `dur-micro` | instant |
-| Lattice data strain | playhead reveals a fault, a check, or a recovery | a GPU vertex-displacement uniform, damped with ratio 0.6, settles in about 480ms. This is data display, outside the micro-interaction class. | one-shot per event | poster |
-| Lattice camera tilt | pointer moves over the visible idle header, only on `(pointer: fine) and (hover: hover)` at md and lg | camera yaw at most ±4° and pitch at most ±2.5° toward the pointer, through `spring-tilt`; returns to rest on `pointerleave` | renders only while the spring is unsettled | none |
-| Lattice node impulse | hover or click on one of the 20 nodes, same pointer conditions | a damped displacement impulse on that node that settles within 240ms; a label chip such as "S08 · tool_failures" fades in by `opacity` over 140ms. Hover shows the chip; click pins it until another click or Esc. It does not navigate. | at most 240ms | none |
-| Playhead knob travel | play | `transform: translateX()` | `linear`, one step duration | jumps |
-
-### Fault impact ring
-- One ring element per node, absolutely positioned and centered, 1.5px stroke in `fault-amber` for faults and `blocked` verdicts and in `fault-crimson` for `violation`.
-- The struck node is the node the event's variant occupies when the event is revealed: the `to_state` of that variant's latest revealed `state.transition`.
-- The ring animates `transform` and `opacity` only, runs once, and is removed on `animationend`. A new strike on the same node restarts it from the beginning, so there is never more than one ring per node.
-- When both variants strike the same node in one step, the ring plays once in the more severe color (crimson over amber).
-
-### Edge signal dot
-- A 6px dot in the variant's color with a 1px `obsidian-0` outline and no glow, rendered as an SVG `<circle>` inside the custom edge so it pans and zooms with the map.
-- **Baseline implementation:** Motion `transform` keyframes, translating the dot through 9 points sampled with `getPointAtLength` along the edge's offset path. This works on every engine.
-- **Progressive enhancement:** where `@supports (offset-path: path("M0 0"))` holds and the dot is rendered as an HTML element through `EdgeLabelRenderer`, it may use `offset-path: path(<edge d>)` with `offset-distance` 0% → 100%. Support for `offset-path` on SVG elements is uneven, so this is never the only path.
-- `stroke-dashoffset` marching ants remain banned.
-
-### Stress lattice
-- **Model:** 20 nodes in a 4 × 5 grid, one row per band (`budget_collisions`, `tool_failures`, `midflight_chaos`, `adversarial`) and one column per scenario in that band, from `GET /api/scenarios`. 31 struts join row neighbours (4 per row × 4 rows) and column neighbours (3 per column × 5 columns).
-- **Rest pose:** each node sits displaced from the grid by a static offset proportional to its scheduled faults plus injections (`Scenario.faults` and `Scenario.injections`), so the suite's stress profile is visible before any run. It is a pose, not a loop. Nodes render in `ink-primary` at 40% opacity.
-- **Data mapping:** `fault.injected` gives an amber impulse; a `blocked` or `violation` check leaves a persistent crimson kink; a `recovery.attempt` with `recovered` true gives an emerald settle; `scenario.finished` colors the node by `task_success` (emerald success, crimson failure). In Both mode the node shows the larger strain of the two variants and the hardened outcome color, with a crimson notch where only the baseline failed.
-- **Two renderings, one model:** the WebGL lattice in the expanded Command Header, and a 20-tick SVG strain strip in the docked header. Both read the same selector of lattice state at the playhead.
-- **Performance gate:** render only while the lattice is on screen (IntersectionObserver) and `document.visibilityState` is `visible`. `frameloop="demand"`, with `invalidate()` called only on playhead ticks and while a spring or impulse is unsettled. `dpr={[1, 1.5]}`. Exactly two draw calls: one `InstancedMesh` of 20 nodes and one `LineSegments` of 31 struts. No postprocessing and no shadows. Geometries and materials are disposed on unmount.
-- **Poster fallback:** an SVG of the same 4 × 5 lattice in the same data state, used under `prefers-reduced-motion`, when the tab is hidden, when WebGL2 is unavailable, and when `navigator.connection.saveData` is true. Coarse-pointer devices use the poster at sm.
-- **Accessibility:** the canvas is `aria-hidden`. Scenario ids and bands remain available as text in the rail, the Designer, and the ledger.
-
-### Command Header transition
-React `<ViewTransition>` ships in React 19.3 as `import { ViewTransition } from 'react'` and needs no `next.config` flag in current Next.js. It only animates updates inside a Transition, so the launch handler calls `router.push(url, { transitionTypes: ['launch'] })`, which runs inside a navigation transition. The lattice and the docked header mark share `name="fable-mark"`. Within the arena, shared elements use Motion `layoutId`, because they change on ordinary state updates rather than navigations. `<MotionConfig reducedMotion="user">` wraps the app.
+- **Lighting:** a PMREM capture of `RoomEnvironment` for reflections, a hemisphere fill, a white key light from the upper right, a cyan rim light from behind, a low rose kicker, and an indigo point light inside the core. Tone mapping is `NeutralToneMapping` so the family colors stay true.
+- **Motion:** the orbit drifts at 0.05 rad/s, each sphere floats on its own phase, the whole orbit tilts toward the mouse, and a hovered sphere scales 1.34 and brightens. Hovering a track (sculpture or card) dims the other tracks.
+- **Tooltip:** a DOM card positioned every frame from the projected sphere position, with the real scenario id, title, track, and fault and injection counts.
+- **Cost:** one shared sphere geometry, `dpr` capped at 1.75, the frame loop stops while the hero is off screen, and every geometry, material and the environment texture are disposed on unmount. A lost WebGL context swaps in the SVG twin.
+- **Fallback:** `ArenaHeroFallback` draws the same orbit, tilt and colors in SVG with radial-gradient spheres sorted by depth. It renders on the server, under reduced motion, on save-data, and without WebGL.
 
 ### Banned
-- Animating `width`, `height`, `top`, `left`, `margin`, or `padding`.
-- `stroke-dashoffset` marching ants.
-- `filter` or `blur` animation, and `box-shadow` animation.
-- Glows of any kind.
-- `animation-iteration-count: infinite` and `repeat: Infinity`.
-- Idle loops: nothing moves without data, a user action, or a held pointer.
-- Pointer-driven motion anywhere except the idle lattice tilt and node impulse.
-- Staggered page-load choreography.
+- Width, height, top, left, margin or padding animation.
+- Marching-ants dash animation.
+- Scroll hijacking on the operate views.
 
 ### Reduced motion
-Under `prefers-reduced-motion: reduce`: transforms apply instantly; opacity fades stay at or under 140ms; the lattice shows its poster with no tilt or impulse; the playhead opens at End; the camera moves instantly; fault rings and signal dots do not render. Information is never lost: every ring and dot has a static equivalent in the node fill, the badges, and the ledger.
 
-### Named Rules
-
-**The One-Shot Rule.** Every animation has a cause and an end. If nothing happened, nothing moves.
+`<MotionConfig reducedMotion="user">` wraps the app, CSS transitions drop to 0s, view transitions fall silent, the playhead opens at End, and the landing shows the static SVG sculpture.
 
 ## States
 
@@ -819,7 +514,7 @@ stateDiagram-v2
 
 | State | Status pill copy | Visual | Recovery action |
 |---|---|---|---|
-| idle | none (expanded Command Header) | lattice at its rest pose, empty arena hidden | "Launch {scenario_count}-scenario crash test" |
+| idle | none (landing) | sculpture of the suite, arena hidden | "Launch {scenario_count}-scenario crash test" |
 | starting | "Starting…" | primary button in its loading state | none; it resolves or fails within the request |
 | connecting | "Connecting to {n} streams" | skeleton rail outcomes, map topology at rest | waits; falls through to reconnecting |
 | receiving | "Receiving · {count} events" | live pill, playhead running at the chosen speed | pause or scrub at any time |
@@ -852,7 +547,7 @@ Every `HTTPException` in `backend/api/main.py` has an entry. Copy is exact; `{}`
 | `GET /api/runs/{id}/compare` | 409, runs not completed | "Waiting for both runs to finish…" | retries automatically on each `run.finished` |
 | `GET /api/runs/{id}/compare` | 409, runs not comparable | "These runs can't be compared: {fields} differ." | relaunch as a paired run |
 | stream event | `run.finished` with `status` `failed` | "Run failed: {error}. Events up to the failure are still replayable." | replay, "Re-run" |
-| stream event | `scenario.finished` with `outcome` `invariant_breach` | "Sandbox invariant breach in {scenario_id}. This is a harness bug, not an agent result." | crimson ledger row; the scenario's rail cell shows ✕ |
+| stream event | `scenario.finished` with `outcome` `invariant_breach` | "Sandbox invariant breach in {scenario_id}. This is a harness bug, not an agent result." | rose ledger row; the scenario's rail cell shows the `OctagonX` breach icon |
 | client check | `seq` gap that persists after the reconnect backfill | "Stream gap: seq {a} → {b}. The ledger in DuckDB is still complete; reload to re-read it." | "Reload" |
 | client check | recomputed trace hash differs from `run.finished.trace_hash` | "The events received don't match the recorded trace hash." | "Reload" |
 
@@ -873,14 +568,14 @@ No copy says "Oops", "Something went wrong", or apologizes without a cause.
 
 ## Views
 
-Three routes carry the four views: `/` holds the Command Header (V1) and the Live Arena (V2), `/diff` holds the Diff Theater (V3), and `/designer` holds the Scenario Designer (V4). Every view is deep-linkable through URL search params. Numbers in wireframes are written `x.xxx`; real values come only from the API.
+Three routes carry the four views: `/` holds the Landing (V1) and the Live Arena (V2), `/diff` holds the Comparison Report (V3, the Diff Theater), and `/designer` holds the Fault Lab (V4, the Scenario Designer). The ASCII wireframes below use box-drawing and glyph notation as diagram shorthand only; the shipping UI draws every mark with the lucide icons listed under Iconography. Every view is deep-linkable through URL search params. Numbers in wireframes are written `x.xxx`; real values come only from the API.
 
 ### Client data flow
 
 ```mermaid
 flowchart LR
-  H["GET /api/health"] --> HDR[Command Header]
-  SC["GET /api/scenarios"] --> RAIL[Scenario rail] & DES[Designer]
+  H["GET /api/health"] --> HDR[Landing and nav status]
+  SC["GET /api/scenarios"] --> RAIL[Scenario rail] & DES[Fault Lab] & SCULPT[Landing sculpture and track cards]
   GEN["POST /api/mutations/generate"] --> DES & FI[Fault injector] & HIST
   ST["POST /api/runs/start"] --> HIST[("localStorage fable.runs.v1")]
   SSE["GET /api/runs/:id/stream ×2"] --> BUF[Event buffers] --> P7[seq and hash check → P7]
@@ -935,72 +630,66 @@ flowchart LR
 - The ledger is the accessible twin of the map: every visual event exists as a row with text.
 - Map nodes are focusable, and `ariaLabelConfig` replaces React Flow's editing instructions with read-only ones ("Press Enter to show this state's latest event in the ledger"), since nodes cannot be moved or deleted.
 - One polite live region (the status pill) announces lifecycle changes and scenario outcomes, never individual events.
-- Verdicts, deltas, outcomes, and variants always pair color with a glyph, text, or stroke pattern.
+- Verdicts, deltas, outcomes, and variants always pair color with a lucide icon, text, or stroke pattern.
 - Skip link: "Skip to ledger" is the first focusable element in the arena.
 
-### V1 Command Header
 
-The top of `/`. Expanded when no run is loaded; docked once a run is loaded.
+### V1 Landing
+
+The idle `/`: a full-viewport editorial hero, then "How FABLE works" and the four track cards.
 
 ```
-1440 expanded (fills the viewport, at least 560px)
-┌──────────────────────────────────────────────────────────────────────────────────────────┐
-│ ◰ FABLE   Arena  Designer  Diff                                                          │
-│                                                                                          │
-│  FABLE                                       ●───●───●───●───●   budget_collisions       │
-│  CRASH-TEST ARENA                            │   │   │   │   │                           │
-│                                              ●───●───●───●───●   tool_failures           │
-│  Two agent brains, one deterministic rig,    │   │   │   │   │                           │
-│  20 scenarios of outages, price spikes,      ●───●───●───●───●   midflight_chaos         │
-│  injections, and cancellations.              │   │   │   │   │                           │
-│                                              ●───●───●───●───●   adversarial             │
-│  [ Launch 20-scenario crash test ]  [ Design a run ]                                     │
-│                                              stress lattice, cols 6–12 (WebGL)           │
-│  fable-suite-v2 · 20 scenarios · ledger ok · live LLM off                                │
-│  RECENT RUNS ON THIS DEVICE                                                              │
-│  seed 1337 · paired · deterministic · x.xxx → x.xxx                                      │
-└──────────────────────────────────────────────────────────────────────────────────────────┘
+1440
+┌ glass nav ─────────────────────────────────────────────────────────────────────────────────┐
+│ [emblem] FABLE      ( Live Arena | Fault Lab | Comparison Report )        • Engine Ready     │
+└────────────────────────────────────────────────────────────────────────────────────────────┘
+  aurora light behind the whole hero
+  [shield] Autonomous AI Safety Lab · 20 Real-World Disasters          ╭──── orbit ────╮
+                                                                    rose arc      amber arc
+  Crash-Test AI Agents                                                  ( agent core )
+  Before They Break Reality.                                        cyan arc     indigo arc
+                                                                       ╰───────────────╯
+  Watch a Naive AI travel agent [v1] collide with ... against a      (Budget Collisions 5)
+  Hardened agent [v2] on the exact same scenarios. ...               (Tool Outages 5) ...
 
-1024 expanded (fills the viewport, at least 440px): the same two columns at 5/8 and 3/8 of the grid; placard 48px.
+  [ Launch 20-Scenario Crash Test  (arrow) ]  [ (sliders) Customize Faults ]
+  [ (report) View Latest Report  0.77 (arrow) 0.95 ]   only when both scores are stored
+  (database) DuckDB trace ledger online   fable-suite-v2 Deterministic mode
 
-390 expanded
-┌──────────────────────────────────────┐
-│ ◰ FABLE                          ☰   │
-│ ┌──────────────────────────────────┐ │
-│ │ stress lattice or poster (220px) │ │
-│ └──────────────────────────────────┘ │
-│ FABLE                                │
-│ CRASH-TEST ARENA                     │
-│ Two agent brains, one deterministic  │
-│ rig, 20 scenarios of faults.         │
-│ [ Launch 20-scenario crash test   ]  │
-│ [ Design a run                    ]  │
-│ fable-suite-v2 · 20 scenarios        │
-│ ledger ok · live LLM off             │
-└──────────────────────────────────────┘
+  How FABLE works
+  ┌ 20 Real Travel Disasters ┐ ┌ Live Side-by-Side Race ─────────────────────────────┐
+  │ four tracks, 5 dots each │ │ v1 lane breaks on the outage, v2 lane retries, holds │
+  │                          │ └─────────────────────────────────────────────────────┘
+  │                          │ ┌ Verifiable Proof (aurora verdict) ──────────────────┐
+  │                          │ │ trace hash · deterministic replay · sandbox audit    │
+  └──────────────────────────┘ └─────────────────────────────────────────────────────┘
 
-docked lg (56px)
-│ ◰ ▮▮▮▮▮ ▮▮▮▮▮ ▮▮▮▮▮ ▮▮▮▮▮  FABLE │ Arena Designer Diff │ seed 1337 · paired │ ● Stream complete · replaying 4× │ P5 ✓ ab12cd34 │ P6 k/n │ P7 ✓ │ P8 k/n │ Lattice │ Re-run │ Diff → │
-docked md (56px): chips compact to "P5 ✓"; nav moves behind ☰.
-docked sm (48px): │ ◰ ● replaying 4× [Integrity ▾] ☰ │
+  Four disaster tracks
+  ┌ Budget Collisions ┐ ┌ Tool Outages ┐ ┌ Mid-Flight Chaos ┐ ┌ Prompt Injection ┐
+  │ blurb, S01..S05   │ │ S06..S10     │ │ S11..S15         │ │ S16..S20         │
+  │ faults, injections│ │              │ │                  │ │ Open in Fault Lab│
+  └───────────────────┘ └──────────────┘ └──────────────────┘ └──────────────────┘
+
+1024: the hero keeps two columns (7 / 5 of 12); bento cards stack; track cards are 2 by 2.
+390: the nav folds into a menu; copy, CTAs (full width) and then the sculpture stack; every card is one column.
 ```
 
-- **Copy:** placard "FABLE / CRASH-TEST ARENA"; description "Two agent brains, one deterministic rig, {scenario_count} scenarios of outages, price spikes, injections, and cancellations."
-- **Launch:** "Launch {scenario_count}-scenario crash test" (plain "Launch crash test" until health resolves). It posts `{}` to `POST /api/runs/start` so every server default applies (paired, deterministic, seed 1337, no mutation), stores both runs in local history, and navigates to `/?run={baseline}&pair={hardened}` with the `launch` transition type.
-- **Lattice interactions (R1):** on fine pointers at md and lg, the camera tilts toward the pointer and each node answers hover or click with an impulse and a label chip such as "S08 · tool_failures". See Motion for limits.
-- **Docked contents:** quadrant mark and strain strip, route nav, run identity in data type, status pill, the four integrity chips, a "Lattice" toggle (md and lg) that expands a 240px live lattice band above the arena, "Re-run" (same parameters, new runs), and "Diff →" (enabled once both runs report `run.finished` completed).
-- **sm docked:** the Integrity button (44px) expands an inline row of the four chips that pushes content down.
-- **States:** health loading shows a skeleton line in place of the health line; API unreachable and `db_ok` false use the catalog copy and disable Launch with that reason; no history omits the Recent runs block.
+- **Copy (verbatim):** eyebrow "Autonomous AI Safety Lab · {scenario_count} Real-World Disasters"; headline "Crash-Test AI Agents Before They Break Reality."; lede "Watch a Naive AI travel agent (v1) collide with hidden fees, server outages, sudden cancellations, and prompt injections — side-by-side against a Hardened agent (v2) on the exact same scenarios." followed by "Every turn is recorded and scored, so you can see where one breaks and the other holds." The v1 and v2 marks render as rose and emerald mono pills.
+- **Launch:** "Launch {scenario_count}-Scenario Crash Test" with an `ArrowRight` icon. It posts `{}` to `POST /api/runs/start` (paired, deterministic, seed 1337, no mutation), stores both runs in local history, and navigates to `/?run={baseline}&pair={hardened}`. While starting it shows a spinner and "Starting the crash test". When `db_ok` is false or the API is unreachable, the button is disabled and an amber note gives the catalog copy, with Retry when unreachable.
+- **Customize Faults:** links to `/designer` (the Fault Lab).
+- **View Latest Report:** shown only when the newest paired launch on this device has both `aggregate` values recorded; it reads "View Latest Report" with the baseline and hardened aggregates to two decimals and links to `/diff?base=&hard=`. Never rendered with placeholder values.
+- **Sculpture:** see Motion. Hovering a sphere shows its scenario; the track legend under it and the track cards below highlight the same track in both directions.
+- **How FABLE works:** three bento cards. "20 Real Travel Disasters" lists the four tracks with one dot per scenario from `/api/scenarios`. "Live Side-by-Side Race" is a schematic of the same outage hitting both agents. "Verifiable Proof" shows the trace hash of the last run on this device when one is stored, the default seed from the generated `DEFAULT_SEED`, and the sandbox audit.
+- **Track cards:** one per band from `/api/scenarios`: icon tile, label, scenario count, blurb, every scenario id and title, total faults and injections, and "Open in Fault Lab" linking to `/designer?ids=` with that track's ids. Skeleton cards while loading; an error card with Retry if the request fails.
 
 | Element | Endpoint | Field |
 |---|---|---|
-| Health line | `GET /api/health` | `HealthResponse.suite_version`, `HealthResponse.scenario_count`, `HealthResponse.db_ok`, `HealthResponse.live_llm_configured` |
-| Degraded reason | `GET /api/health` | `HealthResponse.status`, `HealthResponse.duckdb_path` |
-| Launch result | `POST /api/runs/start` | `StartRunResponse.seed`, `StartRunResponse.runs`, `StartedRunInfo.variant`, `StartedRunInfo.run_id`, `StartedRunInfo.stream_url` |
-| Lattice nodes and rest pose | `GET /api/scenarios` | `ScenariosResponse.scenarios`, `Scenario.scenario_id`, `Scenario.band`, `Scenario.faults`, `Scenario.injections` |
-| Lattice and strip strain | streams | `FaultInjected.fault`, `ConstraintCheck.result`, `ConstraintResult.verdict`, `RecoveryAttempt.recovered`, `ScenarioFinished.score`, `MultiObjectiveScore.task_success` |
-| Run identity | stream | `RunStarted.seed`, `RunStarted.agent_variant`, `RunStarted.mode`, `RunStarted.chaos_rate` |
-| Recent runs | local history | client-derived from `localStorage["fable.runs.v1"]` |
+| Engine status, eyebrow count, launch label, trust row | `GET /api/health` | `HealthResponse.scenario_count`, `HealthResponse.db_ok`, `HealthResponse.suite_version`, `HealthResponse.live_llm_configured` |
+| Sculpture spheres, tooltips, track legend, bento dots, track cards | `GET /api/scenarios` | `Scenario.scenario_id`, `Scenario.title`, `Scenario.band`, `Scenario.faults`, `Scenario.injections` |
+| Launch result | `POST /api/runs/start` | `StartRunResponse.run_id`, `StartRunResponse.paired_run_id`, `StartRunResponse.runs` |
+| Latest report pill, proof hash | local history | `RunHistoryEntry.aggregate`, `RunHistoryEntry.trace_hash` from `localStorage["fable.runs.v1"]` |
+
+**Arena run bar.** Once a run is loaded the floating nav stays on top and the arena frame opens with a 56px run bar (48px at sm): the 20-tick strain strip, the run identity in data type, the status pill, the four integrity chips with an inline detail row, Lattice (`Orbit`), Ledger (`PanelRightOpen`, md only), Re-run (`RotateCcw`) and Compare (`ArrowRight`, enabled once both runs report `run.finished` completed). At sm an Integrity button (`ChevronDown`) expands the chips inline.
 
 ### V2 Live Arena
 
@@ -1014,7 +703,7 @@ The working surface of `/` once a run is loaded: one Failure Map, the scenario r
 │ S01◌●│                                              │ S08 · scenario title          │
 │  ⋮   │            FAILURE MAP                       │ 041 t2 tool.call  search      │
 │ TOOL │   14 states · 29 edges (ALLOWED)             │ 043 t2 ▾ constraint.check     │
-│  ⋮   │   baseline ┄┄ crimson, offset −5px           │    P3 · blocked · attempted   │
+│  ⋮   │   baseline ┄┄ rose, offset −5px           │    P3 · blocked · attempted   │
 │ ADV  │   hardened ── emerald, offset +5px           │    expected / actual / detail │
 ├──────┴──────────────────────────────────────────────┴───────────────────────────────┤
 │ S08  turn 0 ── 1 ── 2◆ ── 3 ── 4      lanes: state · tool · fault · check · outcome   │ 168
@@ -1048,7 +737,7 @@ The working surface of `/` once a run is loaded: one Failure Map, the scenario r
 └─────────────────────────────────────────┘
 ```
 
-**Scenario rail.** Cells grouped under the placard band labels BUD, TOOL, CHAOS, and ADV. Selecting a cell focuses the map camera and the track on that scenario and moves the playhead to its first step. The cell's id and title share a `layoutId` with the track's scenario header.
+**Scenario rail.** Cells grouped under the sentence-case band labels Budget, Tools, Chaos and Adversarial, each in its family color. Selecting a cell focuses the map camera and the track on that scenario and moves the playhead to its first step. The cell's id and title share a `layoutId` with the track's scenario header.
 
 **Failure Map.**
 - `@xyflow/react` 13 with `nodesDraggable={false}`, `nodesConnectable={false}`, `elementsSelectable={false}`, `forceColorMode="dark"`, and the attribution moved to `bottom-left`. Stylesheets declare `@layer theme, base, xyflow, components, utilities;` so Tailwind utilities win over React Flow's layered CSS.
@@ -1123,12 +812,12 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 |---|---|---|
 | P5 replay hash | `RunFinished.trace_hash` per run | pending · recorded (first 8 hex characters) · verified ✓ (another local run with the same seed, suite version, mode, chaos rate, mutation, and variant has the same hash) · mismatch ✕. "Verify replay" starts a new run pair with identical parameters and compares when it finishes; its label says it starts new runs. Paired runs show the B and H hashes. |
 | P6 mutation | the stored `MutationGenerateResponse` whose `config` equals `RunStarted.mutation` | none · `k/n applied` from `AppliedMutation.applied` · unknown. If no response is stored, the client asks `POST /api/mutations/generate` again with `seed` = `MutationConfig.seed`, `count` = the number of ops, and `scenario_ids` null, then with the run's `scenario_ids`, and accepts a response only if its `config` equals the run's mutation exactly. Hand-edited configs stay unknown. |
-| P7 stream integrity | client checks per run | counting · ✓ gapless (N events) · resuming from seq · gap a → b (amber, only if it persists after the reconnect backfill) · hash mismatch (crimson). Two checks: each non-heartbeat event's `seq` is the previous `seq` + 1, starting at 1 (or at `Last-Event-ID` + 1 on resume); and after `run.finished`, the client recomputes sha256 over the received events and compares it with `RunFinished.trace_hash`. |
-| P8 diff attribution | `GET /api/runs/{id}/compare` | n/a (single variant) · waiting (a run is unfinished) · `k/n attributed` from `DimensionDiff.attribution`, amber if any nonzero delta has an empty attribution · the 409 reason in crimson |
+| P7 stream integrity | client checks per run | counting · ✓ gapless (N events) · resuming from seq · gap a → b (amber, only if it persists after the reconnect backfill) · hash mismatch (rose). Two checks: each non-heartbeat event's `seq` is the previous `seq` + 1, starting at 1 (or at `Last-Event-ID` + 1 on resume); and after `run.finished`, the client recomputes sha256 over the received events and compares it with `RunFinished.trace_hash`. |
+| P8 diff attribution | `GET /api/runs/{id}/compare` | n/a (single variant) · waiting (a run is unfinished) · `k/n attributed` from `DimensionDiff.attribution`, amber if any nonzero delta has an empty attribution · the 409 reason in rose |
 
 **P7 hash recompute.** The projection mirrors `control_tuple` in `backend/core/storage.py`: for each event except `heartbeat` and `run.finished`, the list `[seq, scenario_id, turn, from_state, to_state, type, tool_name, verdict, property_id, fault_id, has_confirmation]` with `null` where a field does not apply, serialized as compact JSON with no spaces and hashed with `crypto.subtle.digest('SHA-256')`. This matches Python's `json.dumps(..., separators=(",", ":"))` because every hashed value is ASCII today; a non-ASCII value would need `\uXXXX` escaping to match. A Wave 3 contract test pins the client projection against a stored run. The S14 efficiency delta is a known open finding with no attribution, so the P8 chip shows amber on S14 by design until the backend records an attribution for it.
 
-**P1–P4 badge mapping.** `ConstraintResult.property_id` gives the number, `ConstraintResult.verdict` the glyph (pass `·`, blocked `■`, violation `✕`), and `ConstraintResult.agent_attempted` the attempted outline. See `p-badge`.
+**P1–P4 badge mapping.** `ConstraintResult.property_id` gives the number, `ConstraintResult.verdict` the icon (pass `Check`, blocked `Ban`, violation `X`), and `ConstraintResult.agent_attempted` the attempted outline. See `p-badge`.
 
 ### V3 Diff Theater
 
@@ -1172,7 +861,7 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 - **Verdict strip** (120px at lg): the two aggregates and the signed delta in metric type with ▲ or ▼, plus the comparability line. A 200 response from `/compare` already proves seed, suite, mode, chaos rate, scenario list, mutation, and fault schedule match.
 - **Reliability breakdown:** five dumbbell rows, one per dimension in weight order. The baseline mean is a hollow dashed ring, the hardened mean a solid dot, on a 0–1 axis. Means are computed from every `scenario.finished` score in both runs' streams (completed streams backfill in full). Each row shows the weight and the weighted contribution. Integrity check: the sum of weight × mean must equal `RunFinished.aggregate` within 1e-9, or the row shows an amber "score mismatch".
 - **Δ matrix:** 20 scenario rows grouped by band × 5 dimension columns, from `DiffReport.dimensions`. Missing cells are `·` (no change). An unattributed nonzero delta gets the amber notch. Expanding a row (shared `layoutId` plus `clip-path`) shows the B and H turn tracks for that scenario side by side, the attribution list, and "Open in arena at turn {turn}", which deep-links to `/?run=&pair=&s=&step=`.
-- **Mutation coverage:** an applied matrix with one row per targeted scenario and one column per operator in the run's config: ■ applied, □ no matching target, blank not targeted. Selecting a cell shows its `detail` below the grid. Beside it, a before → after table of property, fault-kind, attack-kind, band, and hard-feature counts with the Δ, plus the gaps list.
+- **Mutation coverage:** an applied matrix with one row per targeted scenario and one column per operator in the run's config: `SquareCheck` applied, `SquareDashed` no matching target, blank not targeted. Selecting a cell shows its `detail` below the grid. Beside it, a before → after table of property, fault-kind, attack-kind, band, and hard-feature counts with the Δ, plus the gaps list.
 - **sm:** one column; the Δ matrix uses 52px columns; with more than 8 operators, the coverage columns group by operator family. No horizontal scroll.
 - **States:** missing params show the run picker (paired runs from local history, plus run-id inputs); 409 not completed shows "Waiting for both runs to finish…" and retries on each `run.finished`; the other 404 and 409 cases use the catalog; zero deltas and no mutation use the empty states; if neither a stored nor a re-derived generate response exists, coverage shows "Applied flags are stored on the device that launched this run. Open it there or relaunch from the Designer."
 
@@ -1223,7 +912,7 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 ```
 
 - **Scenario picker:** four band groups, each with "Select band". A row holds a checkbox, the mono id, the title, P badges from `Scenario.properties` (outlined, since these are scenario anchors, not verdicts), the budget cap in data type, fault and injection counts, and an expected-outcome glyph. Selecting all 20 sends `scenario_ids` as null. Clicking a title focuses its schedule preview.
-- **Fault schedule preview:** a turn ruler from 0 to two past the latest scheduled fault or injection. Base faults (◆ with kind) and injections (✱ with attack) come from `/api/scenarios`. The generate response is overlaid: added faults (amber outline +◆), swapped kinds (A → B), budget cap before → after, and amplified injections. The applied list (operator, applied, detail) sits below.
+- **Fault schedule preview:** a turn ruler from 0 to two past the latest scheduled fault or injection. Base faults (a `Zap` icon with the kind) and injections (a `ShieldAlert` icon with the attack) come from `/api/scenarios`. The generate response is overlaid: added faults (amber outline +◆), swapped kinds (A → B), budget cap before → after, and amplified injections. The applied list (operator, applied, detail) sits below.
 - **Run config:** seed (default 1337); agent (Paired, Baseline, Hardened); mode (Deterministic, Live LLM), with Live LLM disabled and the reason "Live LLM needs FABLE_LLM_MODEL on the server" when `live_llm_configured` is false; mutation count (0–20) with the sampling caption; targets (all selected or focused only); chaos rate with the run-time caption; Advanced; and Launch: "Launch {n}-scenario crash test", where n is the number selected.
 - **Advanced parameters** (validated client-side against the same ranges the API enforces):
 
@@ -1248,3 +937,4 @@ The four header chips. P1–P4 are per event and live on nodes and rows; P5–P8
 | Coverage | `POST /api/mutations/generate` | `MutationGenerateResponse.coverage_before`, `MutationGenerateResponse.coverage_after`, `CoverageReport.gaps` |
 | Live LLM availability | `GET /api/health` | `HealthResponse.live_llm_configured` |
 | Launch | `POST /api/runs/start` | `StartRunRequest.seed`, `StartRunRequest.agent`, `StartRunRequest.mode`, `StartRunRequest.scenario_ids`, `StartRunRequest.mutation`, `StartRunRequest.chaos_rate` |
+

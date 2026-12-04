@@ -3,7 +3,7 @@
 import { m } from 'motion/react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { SPRING_PRESS } from '@/components/ui/Fields';
-import { QuadrantMark } from '@/components/ui/Icons';
+import { PlayheadKnob } from '@/components/ui/Icons';
 import { useFrameValue } from '@/hooks/useFrameValue';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import { useSuite } from '@/hooks/useSuite';
@@ -32,14 +32,14 @@ const KNOB = 16;
 const MIN_COLUMNS = 8;
 
 const STATE_TONE: Partial<Record<State, string>> = {
-  RESOLVED: 'bg-recovery-emerald',
-  ESCALATED: 'bg-fault-amber',
-  TOOL_OUTAGE: 'bg-fault-amber',
-  CONFLICT_UPDATE: 'bg-fault-amber',
-  CANCELLED: 'bg-fault-amber',
-  BLOCKED: 'bg-fault-crimson',
-  INJECTION_DETECTED: 'bg-fault-crimson',
-  RECOVER: 'bg-recovery-emerald',
+  RESOLVED: 'bg-emerald',
+  ESCALATED: 'bg-amber',
+  TOOL_OUTAGE: 'bg-amber',
+  CONFLICT_UPDATE: 'bg-amber',
+  CANCELLED: 'bg-amber',
+  BLOCKED: 'bg-rose',
+  INJECTION_DETECTED: 'bg-rose',
+  RECOVER: 'bg-emerald',
 };
 
 const Diamond = ({ className = '', hollow = false }: { className?: string; hollow?: boolean }) => (
@@ -89,7 +89,7 @@ function LaneMarks({ lane, cell, labelled }: { lane: Lane; cell: TrackCell | und
               key={i}
               data-status={tool.status}
               className={`h-2/3 w-0.5 shrink-0 ${
-                tool.status === 'fail' ? 'bg-fault-amber' : tool.status === 'ok' ? 'bg-ink-secondary' : 'bg-ink-tertiary'
+                tool.status === 'fail' ? 'bg-amber' : tool.status === 'ok' ? 'bg-ink-secondary' : 'bg-ink-tertiary'
               }`}
             />
           ))}
@@ -99,7 +99,7 @@ function LaneMarks({ lane, cell, labelled }: { lane: Lane; cell: TrackCell | und
       return (
         <span className="flex h-full min-w-0 items-center gap-1">
           {cell.faults.map((fault) => (
-            <span key={fault.id} className="text-fault-amber flex min-w-0 items-center gap-1">
+            <span key={fault.id} className="text-amber-ink flex min-w-0 items-center gap-1">
               <Diamond hollow={fault.origin === 'chaos'} />
               {labelled && <span className="type-micro truncate">{ORIGIN_WORD[fault.origin]}</span>}
             </span>
@@ -116,9 +116,9 @@ function LaneMarks({ lane, cell, labelled }: { lane: Lane; cell: TrackCell | und
               ring={check.attempted}
               className={
                 check.verdict === 'violation'
-                  ? 'text-fault-crimson-ink'
+                  ? 'text-rose-ink'
                   : check.verdict === 'blocked'
-                    ? 'text-fault-amber'
+                    ? 'text-amber-ink'
                     : 'text-ink-tertiary'
               }
             />
@@ -130,9 +130,9 @@ function LaneMarks({ lane, cell, labelled }: { lane: Lane; cell: TrackCell | und
         <span className="flex h-full min-w-0 items-center gap-1">
           {cell.outcomes.map((outcome, i) =>
             outcome.kind === 'escalation' ? (
-              <Escalate key={i} className="text-fault-amber" />
+              <Escalate key={i} className="text-amber-ink" />
             ) : (
-              <Dot key={i} className="text-recovery-emerald" />
+              <Dot key={i} className="text-emerald-ink" />
             ),
           )}
         </span>
@@ -162,13 +162,13 @@ export const LaneRow = memo(
     <div
       role="group"
       aria-label={`${lane} lane`}
-      className="border-hairline grid min-h-0 flex-1 border-b last:border-b-0"
+      className="border-line grid min-h-0 flex-1 border-b last:border-b-0"
       style={{ gridTemplateColumns: `repeat(${Math.max(1, turns.length)}, minmax(0, 1fr))` }}
     >
       {turns.map((turn, column) => (
         <div
           key={column}
-          className={`border-hairline flex min-h-0 min-w-0 flex-col border-r last:border-r-0 ${turn !== null && turn === currentTurn ? 'bg-slate-2' : ''}`}
+          className={`border-line flex min-h-0 min-w-0 flex-col border-r last:border-r-0 ${turn !== null && turn === currentTurn ? 'bg-surface-sunken' : ''}`}
         >
           {variants.map((variant, i) => {
             const cell = turn === null ? undefined : cells[variant].get(turn);
@@ -179,7 +179,7 @@ export const LaneRow = memo(
                 role="img"
                 aria-label={`${variant === 'baseline' ? 'Baseline' : 'Hardened'} ${lane}: ${describeCell(cell, lane)}`}
                 className={`relative flex min-h-0 min-w-0 flex-1 items-center overflow-hidden px-1 ${
-                  split && i === 0 ? 'border-hairline-strong border-b border-dashed' : ''
+                  split && i === 0 ? 'border-line-strong border-b border-dashed' : ''
                 }`}
               >
                 <LaneMarks lane={lane} cell={cell} labelled={!split} />
@@ -201,10 +201,10 @@ export const LaneRow = memo(
 );
 
 const OUTCOME_TONE: Record<Outcome | 'pending', string> = {
-  success: 'text-recovery-emerald',
-  failure: 'text-fault-crimson',
-  breach: 'text-fault-crimson',
-  pending: 'text-hairline-strong',
+  success: 'text-emerald-ink',
+  failure: 'text-rose-ink',
+  breach: 'text-rose-ink',
+  pending: 'text-line-strong',
 };
 const OUTCOME_WORD: Record<Outcome | 'pending', string> = {
   success: 'succeeded',
@@ -259,8 +259,8 @@ const RunMinimap = memo(
               aria-current={here ? 'true' : undefined}
               aria-label={`${id}: baseline ${OUTCOME_WORD[base]}, hardened ${OUTCOME_WORD[hard]}`}
               onClick={() => span && seek(span.first)}
-              className={`type-micro hover-surface relative flex min-w-0 flex-1 flex-col items-center justify-between rounded-xs px-px pt-1 pb-0.5 [--hover-bg:var(--slate-3)] disabled:opacity-60 ${
-                here ? 'bg-slate-3 text-ink-primary' : 'text-ink-tertiary'
+              className={`type-micro hover-surface relative flex min-w-0 flex-1 flex-col items-center justify-between rounded-xs px-px pt-1 pb-0.5 [--hover-bg:var(--surface-strong)] disabled:opacity-60 ${
+                here ? 'bg-surface-strong text-ink-primary' : 'text-ink-tertiary'
               }`}
             >
               <span className="truncate">{id.replace(/^S/, '')}</span>
@@ -412,18 +412,18 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
     <section
       aria-label="Execution timeline"
       data-slot="turn-track"
-      className="bg-obsidian-1 border-hairline sticky bottom-0 z-40 flex flex-col border-t pb-[env(safe-area-inset-bottom)] md:static md:z-20 md:h-36 md:min-h-0 md:pb-0 lg:h-[168px]"
+      className="bg-surface border-line sticky bottom-0 z-40 flex flex-col border-t pb-[calc(env(safe-area-inset-bottom)+var(--dev-inset))] md:static md:z-20 md:h-36 md:min-h-0 md:pb-0 lg:h-[168px]"
     >
       {!isMd && <Scrubber steps={steps} stepIndex={stepIndex} streams={streams} seek={actions.seek} />}
 
       {isMd && (
         <div className="flex min-h-0 flex-1" role="group" aria-label={`Turn track for ${focused ?? 'the run'}`}>
-          <div className="border-hairline flex w-16 shrink-0 flex-col border-r lg:w-44">
-            <div className="border-hairline flex h-5 shrink-0 items-center border-b lg:h-6">
+          <div className="border-line flex w-16 shrink-0 flex-col border-r lg:w-44">
+            <div className="border-line flex h-5 shrink-0 items-center border-b lg:h-6">
               <ScenarioHeader id={focused} title={title} />
             </div>
             {LANES.map((lane) => (
-              <div key={lane} className="border-hairline flex min-h-0 flex-1 items-center justify-between border-b px-3 last:border-b-0">
+              <div key={lane} className="border-line flex min-h-0 flex-1 items-center justify-between border-b px-3 last:border-b-0">
                 <span className="type-micro text-ink-tertiary">{lane}</span>
                 {split && lane === 'state' && (
                   <span className="hidden items-center gap-1 lg:flex" aria-hidden="true">
@@ -438,7 +438,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
           <div className="relative flex min-w-0 flex-1 flex-col">
             <div
               ref={rulerRef}
-              className="border-hairline grid h-5 shrink-0 border-b lg:h-6"
+              className="border-line grid h-5 shrink-0 border-b lg:h-6"
               style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
             >
               {columns.length === 0 ? (
@@ -454,7 +454,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
                         aria-current={here ? 'step' : undefined}
                         aria-label={`${step.scenarioId} turn ${step.turn}`}
                         onClick={() => actions.seek(step.index)}
-                        className={`type-micro hover:text-ink-primary border-hairline min-w-0 border-r pl-1 text-left last:border-r-0 ${
+                        className={`type-micro hover:text-ink-primary border-line min-w-0 border-r pl-1 text-left last:border-r-0 ${
                           here ? 'text-ink-primary' : 'text-ink-tertiary'
                         }`}
                       >
@@ -463,7 +463,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
                     );
                   }),
                   ...Array.from({ length: columnCount - columns.length }, (_, i) => (
-                    <span key={`slot-${columns.length + i}`} aria-hidden="true" className="border-hairline border-r last:border-r-0" />
+                    <span key={`slot-${columns.length + i}`} aria-hidden="true" className="border-line border-r last:border-r-0" />
                   )),
                 ]
               )}
@@ -509,7 +509,7 @@ const TrackBody = memo(function TrackBody({ frame, actions, solo, isMd }: TrackB
                   onPointerUp={onKnobUp}
                   onPointerCancel={onKnobUp}
                 >
-                  <QuadrantMark size={KNOB} />
+                  <PlayheadKnob size={KNOB} />
                   {atBufferEdge && (
                     <span aria-hidden="true" data-buffer-edge className="bg-ink-tertiary absolute top-0 -right-1.5 h-4 w-px" />
                   )}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { AnimatePresence, m } from 'motion/react';
+import { Minus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { LaneRow } from '@/components/arena/TimelineTrack';
 import { VariantMark } from '@/components/arena/LedgerItems';
@@ -24,10 +25,10 @@ import { LANES, deriveTrack, laneSignature } from '@/lib/track-model';
 
 const SPRING_LAYOUT = { type: 'spring', stiffness: 520, damping: 44, mass: 1 } as const;
 const BAND_SHORT: Record<Scenario['band'], string> = {
-  budget_collisions: 'BUD',
-  tool_failures: 'TOOL',
-  midflight_chaos: 'CHAOS',
-  adversarial: 'ADV',
+  budget_collisions: 'Budget',
+  tool_failures: 'Tools',
+  midflight_chaos: 'Chaos',
+  adversarial: 'Inject',
 };
 
 /** The clip-path reveal of the ledger row, reused: 240ms in, 180ms out, both on `ease-snap`. */
@@ -51,10 +52,10 @@ function MatrixCell({
   onActivate: () => void;
 }) {
   const tone = !cell
-    ? 'bg-obsidian-1 text-ink-tertiary'
+    ? 'bg-surface text-ink-tertiary'
     : cell.delta > 0
-      ? 'bg-emerald-wash text-recovery-emerald'
-      : 'bg-crimson-wash text-fault-crimson-ink';
+      ? 'bg-emerald-tint text-emerald-ink'
+      : 'bg-rose-tint text-rose-ink';
   const label = cell
     ? `${row.scenarioId} ${dimension.replace('_', ' ')}: baseline ${cell.baseline.toFixed(3)}, hardened ${cell.hardened.toFixed(3)}, change ${signed(cell.delta)}${
         cell.unattributed ? ', not attributed to any constraint check' : ''
@@ -71,13 +72,13 @@ function MatrixCell({
       aria-label={label}
       onFocus={onFocus}
       onClick={onActivate}
-      className={`type-micro relative h-7 min-w-0 rounded-xs pointer-coarse:h-11 ${tone}`}
+      className={`type-micro relative inline-flex h-7 min-w-0 items-center justify-center rounded-xs pointer-coarse:h-11 ${tone}`}
     >
-      {cell ? signed(cell.delta) : '\u00b7'}
+      {cell ? signed(cell.delta) : <Minus size={12} aria-hidden="true" className="mx-auto" />}
       {cell?.unattributed && (
         <span
           aria-hidden="true"
-          className="bg-fault-amber absolute top-0 right-0 size-1.5"
+          className="bg-amber absolute top-0 right-0 size-1.5"
           style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%)' }}
         />
       )}
@@ -107,19 +108,19 @@ function TurnTracks({ scenarioId, streams, steps }: { scenarioId: string; stream
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {(['baseline', 'hardened'] as const).map((variant) => (
-        <figure key={variant} className="border-hairline bg-obsidian-0 flex flex-col border">
-          <figcaption className="type-micro text-ink-secondary border-hairline flex items-center gap-2 border-b px-2 py-1">
+        <figure key={variant} className="border-line bg-canvas flex flex-col border">
+          <figcaption className="type-micro text-ink-secondary border-line flex items-center gap-2 border-b px-2 py-1">
             <VariantMark variant={variant} />
             {variant}
           </figcaption>
           <div className="flex h-24 flex-col">
             <div
-              className="type-micro text-ink-tertiary border-hairline grid h-4 border-b"
+              className="type-micro text-ink-tertiary border-line grid h-4 border-b"
               style={{ gridTemplateColumns: `repeat(${turns.length}, minmax(0, 1fr))` }}
               aria-hidden="true"
             >
               {turns.map((turn) => (
-                <span key={turn} className="border-hairline border-r px-1 last:border-r-0">
+                <span key={turn} className="border-line border-r px-1 last:border-r-0">
                   t{turn}
                 </span>
               ))}
@@ -155,7 +156,7 @@ function Detail({ row, scenario, streams, steps, base, hard, instant }: DetailPr
       initial={instant ? false : { clipPath: 'inset(0 0 100% 0)', opacity: 0 }}
       animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1, transition: instant ? { duration: 0 } : REVEAL }}
       exit={instant ? { opacity: 0, transition: { duration: 0 } } : { clipPath: 'inset(0 0 100% 0)', opacity: 0, transition: HIDE }}
-      className="bg-slate-2 border-hairline flex flex-col gap-3 border-b px-3 py-3"
+      className="bg-surface-sunken border-line flex flex-col gap-3 border-b px-3 py-3"
       data-testid="diff-detail"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -173,7 +174,7 @@ function Detail({ row, scenario, streams, steps, base, hard, instant }: DetailPr
       <div className="flex flex-col gap-1">
         <h5 className="type-label text-ink-tertiary">Attribution</h5>
         {attribution.length === 0 ? (
-          <p className="type-caption text-fault-amber">
+          <p className="type-caption text-amber-ink">
             {row.changed
               ? 'No constraint check explains this delta, so it is not attributed.'
               : 'Nothing moved in this scenario.'}
@@ -197,7 +198,7 @@ function Detail({ row, scenario, streams, steps, base, hard, instant }: DetailPr
           </ul>
         )}
         {row.hasUnattributed && attribution.length > 0 && (
-          <p className="type-caption text-fault-amber">At least one dimension here has no attribution.</p>
+          <p className="type-caption text-amber-ink">At least one dimension here has no attribution.</p>
         )}
       </div>
 
@@ -208,7 +209,7 @@ function Detail({ row, scenario, streams, steps, base, hard, instant }: DetailPr
             <th scope="col" className="type-label font-medium">Dimension</th>
             <th scope="col" className="type-label text-right font-medium">Baseline</th>
             <th scope="col" className="type-label text-right font-medium">Hardened</th>
-            <th scope="col" className="type-label text-right font-medium">{'\u0394'}</th>
+            <th scope="col" className="type-label text-right font-medium">Change</th>
           </tr>
         </thead>
         <tbody>
@@ -220,9 +221,9 @@ function Detail({ row, scenario, streams, steps, base, hard, instant }: DetailPr
                 <th scope="row" className="text-ink-primary text-left font-normal">{dimension}</th>
                 <td className="text-right">{cell.baseline.toFixed(3)}</td>
                 <td className="text-right">{cell.hardened.toFixed(3)}</td>
-                <td className={`text-right ${cell.delta > 0 ? 'text-recovery-emerald' : 'text-fault-crimson-ink'}`}>
+                <td className={`text-right ${cell.delta > 0 ? 'text-emerald-ink' : 'text-rose-ink'}`}>
                   {signed(cell.delta)}
-                  {cell.unattributed && <span className="text-fault-amber"> unattributed</span>}
+                  {cell.unattributed && <span className="text-amber-ink"> unattributed</span>}
                 </td>
               </tr>
             );
@@ -328,7 +329,7 @@ export function DeltaMatrix({ rows, scenarios, streams, steps, base, hard, expan
       onKeyDown={onKeyDown}
       className="flex flex-col"
     >
-      <div role="row" className="grid grid-cols-[3rem_3.25rem_repeat(5,minmax(0,1fr))] gap-0.5 pb-1">
+      <div role="row" className="grid grid-cols-[3.75rem_3.25rem_repeat(5,minmax(0,1fr))] gap-0.5 pb-1">
         <span role="presentation" />
         <span role="columnheader" className="type-micro text-ink-tertiary">id</span>
         {DIMENSIONS.map((dimension) => (
@@ -350,9 +351,9 @@ export function DeltaMatrix({ rows, scenarios, streams, steps, base, hard, expan
                   role="row"
                   aria-rowindex={index + 2}
                   aria-expanded={open}
-                  className="grid grid-cols-[3rem_3.25rem_repeat(5,minmax(0,1fr))] items-center gap-0.5"
+                  className="grid grid-cols-[3.75rem_3.25rem_repeat(5,minmax(0,1fr))] items-center gap-0.5"
                 >
-                  <span role="presentation" className="type-band text-ink-tertiary">
+                  <span role="presentation" className="type-caption text-ink-tertiary font-semibold">
                     {indexInGroup === 0 && group.band ? BAND_SHORT[group.band] : ''}
                   </span>
                   <button

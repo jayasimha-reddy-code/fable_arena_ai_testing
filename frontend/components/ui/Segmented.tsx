@@ -53,7 +53,7 @@ export function Segmented<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className="bg-obsidian-0 border-control-edge inline-flex h-8 shrink-0 items-center gap-0.5 rounded-sm border p-0.5 pointer-coarse:h-11 pointer-coarse:gap-0 pointer-coarse:border-0 pointer-coarse:p-0 pointer-coarse:outline pointer-coarse:outline-1 pointer-coarse:-outline-offset-1 pointer-coarse:outline-control-edge"
+      className="bg-surface-sunken border-line inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full border p-0.5 pointer-coarse:h-11 pointer-coarse:gap-0 pointer-coarse:p-0.5"
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -71,7 +71,7 @@ export function Segmented<T extends string | number>({
             tabIndex={selected ? 0 : -1}
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
-            className={`type-caption relative h-7 rounded-xs px-2.5 disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:min-w-11 ${
+            className={`type-caption relative h-7 rounded-full px-3 font-semibold disabled:opacity-60 pointer-coarse:h-10 pointer-coarse:min-w-11 ${
               selected ? 'text-ink-primary' : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
@@ -79,7 +79,7 @@ export function Segmented<T extends string | number>({
               <m.span
                 layoutId={`segmented-${id}`}
                 transition={SPRING_LAYOUT}
-                className="bg-slate-3 absolute inset-0 rounded-xs"
+                className="bg-surface shadow-control absolute inset-0 rounded-full"
                 aria-hidden="true"
               />
             )}

@@ -1,11 +1,11 @@
-import { VERDICT_GLYPH } from '@/lib/ledger';
+import { VerdictIcon } from './StatusIcons';
 
-type Verdict = keyof typeof VERDICT_GLYPH;
+type Verdict = 'pass' | 'blocked' | 'violation';
 
 const TONE: Record<Verdict, string> = {
-  pass: 'bg-slate-2 text-ink-tertiary',
-  blocked: 'bg-amber-wash text-fault-amber',
-  violation: 'bg-crimson-wash text-fault-crimson-ink',
+  pass: 'bg-surface-sunken text-ink-tertiary',
+  blocked: 'bg-amber-tint text-amber-ink',
+  violation: 'bg-rose-tint text-rose-ink',
 };
 
 /**
@@ -25,7 +25,7 @@ export function PBadge({
   if (!verdict) {
     return (
       <span
-        className="type-micro border-hairline-strong text-ink-secondary inline-block h-4 rounded-xs border px-1 leading-[14px]"
+        className="type-micro border-line-strong text-ink-secondary inline-block h-4 rounded-full border px-1.5 leading-[14px]"
         aria-label={`${property} anchor`}
       >
         {property}
@@ -35,12 +35,12 @@ export function PBadge({
   return (
     <span
       aria-label={`${property} ${verdict}${attempted ? ', attempted by the agent' : ''}`}
-      className={`type-micro inline-block h-4 rounded-xs px-1 ${TONE[verdict]} ${
+      className={`type-micro inline-flex h-4 items-center gap-0.5 rounded-full px-1.5 ${TONE[verdict]} ${
         attempted ? 'outline outline-1 -outline-offset-1' : ''
       }`}
     >
       {property}
-      {VERDICT_GLYPH[verdict]}
+      <VerdictIcon verdict={verdict} size={10} />
     </span>
   );
 }

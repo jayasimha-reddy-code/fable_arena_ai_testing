@@ -3,7 +3,7 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { memo, useEffect, useRef } from 'react';
 import type { State } from '@/lib/events';
-import { VERDICT_GLYPH } from '@/lib/ledger';
+import { VerdictIcon } from '@/components/ui/StatusIcons';
 import type { NodeView, PBadge } from '@/lib/map-model';
 
 export interface Ring {
@@ -33,9 +33,9 @@ const SIDES = [
 ] as const;
 
 const BADGE_TONE: Record<PBadge['verdict'], string> = {
-  pass: 'bg-slate-2 text-ink-tertiary',
-  blocked: 'bg-amber-wash text-fault-amber',
-  violation: 'bg-crimson-wash text-fault-crimson-ink',
+  pass: 'bg-surface-sunken text-ink-tertiary',
+  blocked: 'bg-amber-tint text-amber-ink',
+  violation: 'bg-rose-tint text-rose-ink',
 };
 
 function badgeLabel(badge: PBadge): string {
@@ -120,12 +120,12 @@ function FsmNodeImpl({ data }: NodeProps<FsmNodeType>) {
               <span
                 key={badge.property}
                 aria-label={badgeLabel(badge)}
-                className={`type-micro inline-block h-4 rounded-xs px-1 ${BADGE_TONE[badge.verdict]} ${
+                className={`type-micro inline-flex h-4 items-center gap-0.5 rounded-full px-1.5 ${BADGE_TONE[badge.verdict]} ${
                   badge.attempted ? 'outline outline-1 -outline-offset-1' : ''
                 }`}
               >
                 {badge.property}
-                {VERDICT_GLYPH[badge.verdict]}
+                <VerdictIcon verdict={badge.verdict} size={10} />
               </span>
             ))}
           </span>

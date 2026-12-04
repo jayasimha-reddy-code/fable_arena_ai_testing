@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { DiffRoute } from '@/components/shell/DiffRoute';
+import { DiffFallback, DiffRoute } from '@/components/shell/DiffRoute';
 
-export const metadata: Metadata = { title: 'Diff Theater' };
+export const metadata: Metadata = { title: 'Comparison Report' };
 
 export default function DiffPage() {
   return (
-    <Suspense fallback={<div className="bg-obsidian-0 min-h-svh" />}>
+    <Suspense fallback={<DiffFallback />}>
       <DiffRoute />
     </Suspense>
   );

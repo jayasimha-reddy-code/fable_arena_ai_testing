@@ -49,7 +49,7 @@ function sampleRoute(d: string, points: EdgeGeometry['points']): { x: number; y:
 }
 
 /**
- * The signal dot: a 6px circle in the variant's colour with a 1px obsidian outline, no glow. It
+ * The signal dot: a 6px circle in the variant's colour with a 1px canvas outline, no glow. It
  * rides the traversed line on `transform` keyframes sampled at nine points along the route, so it
  * pans and zooms with the map. One run per transition; a new key cancels the old run.
  */
@@ -87,7 +87,7 @@ function EdgeDot({
   if (key === null) return null;
   return (
     <g ref={ref} style={{ opacity: 0 }} aria-hidden="true">
-      <circle r={DOT_RADIUS} className={className} stroke="var(--obsidian-0)" strokeWidth={1} />
+      <circle r={DOT_RADIUS} className={className} stroke="var(--canvas)" strokeWidth={1} />
     </g>
   );
 }
@@ -137,7 +137,7 @@ function FsmEdgeImpl({ data }: EdgeProps<FsmEdgeType>) {
           stroke="currentColor"
           strokeWidth={currentBaseline ? 2.5 : 1.5}
           strokeDasharray="6 4"
-          className="fsm-edge-reveal text-fault-crimson"
+          className="fsm-edge-reveal text-rose-ink"
           data-variant="baseline"
           data-current={currentBaseline}
         />
@@ -148,13 +148,13 @@ function FsmEdgeImpl({ data }: EdgeProps<FsmEdgeType>) {
           fill="none"
           stroke="currentColor"
           strokeWidth={currentHardened ? 2.5 : 1.5}
-          className="fsm-edge-reveal text-recovery-emerald"
+          className="fsm-edge-reveal text-emerald-ink"
           data-variant="hardened"
           data-current={currentHardened}
         />
       )}
-      <EdgeDot d={g.baseline.d} points={g.baseline.points} dot={dotBaseline} className="fill-fault-crimson" />
-      <EdgeDot d={g.hardened.d} points={g.hardened.points} dot={dotHardened} className="fill-recovery-emerald" />
+      <EdgeDot d={g.baseline.d} points={g.baseline.points} dot={dotBaseline} className="fill-rose" />
+      <EdgeDot d={g.hardened.d} points={g.hardened.points} dot={dotHardened} className="fill-emerald" />
     </g>
   );
 }

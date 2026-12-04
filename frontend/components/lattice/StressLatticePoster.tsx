@@ -18,15 +18,15 @@ const R = NODE_RADIUS;
 const RING_R = f(R * 0.905);
 const RING_W = f(R * 0.19);
 const QUADS = `M0 0V${-RING_R}A${RING_R} ${RING_R} 0 0 0 ${-RING_R} 0ZM0 0H${RING_R}A${RING_R} ${RING_R} 0 0 1 0 ${RING_R}Z`;
-/** The notch: the cap of the disc above 0.55R, in fault-crimson. */
+/** The notch: the cap of the disc above 0.55R, in rose. */
 const NOTCH_HALF = f(R * Math.sqrt(1 - 0.55 * 0.55));
 const NOTCH = `M${-NOTCH_HALF} ${f(-R * 0.55)}A${f(R)} ${f(R)} 0 0 1 ${NOTCH_HALF} ${f(-R * 0.55)}Z`;
 
 const TONE: Record<LatticeTone, { fill: string; stroke: string }> = {
   rest: { fill: 'fill-ink-primary', stroke: 'stroke-ink-primary' },
-  amber: { fill: 'fill-fault-amber', stroke: 'stroke-fault-amber' },
-  crimson: { fill: 'fill-fault-crimson', stroke: 'stroke-fault-crimson' },
-  emerald: { fill: 'fill-recovery-emerald', stroke: 'stroke-recovery-emerald' },
+  amber: { fill: 'fill-amber', stroke: 'stroke-amber' },
+  crimson: { fill: 'fill-rose', stroke: 'stroke-rose' },
+  emerald: { fill: 'fill-emerald', stroke: 'stroke-emerald' },
 };
 
 interface PosterProps {
@@ -64,8 +64,8 @@ export function StressLatticePoster({ grid, state, className = '' }: PosterProps
           const [x2, y2] = points[b]!;
           return (
             <linearGradient key={k} id={`${uid}-s${k}`} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
-              <stop offset="0" style={{ stopColor: kinked(a) ? 'var(--fault-crimson)' : 'var(--hairline-strong)' }} />
-              <stop offset="1" style={{ stopColor: kinked(b) ? 'var(--fault-crimson)' : 'var(--hairline-strong)' }} />
+              <stop offset="0" style={{ stopColor: kinked(a) ? 'var(--rose)' : 'var(--line-strong)' }} />
+              <stop offset="1" style={{ stopColor: kinked(b) ? 'var(--rose)' : 'var(--line-strong)' }} />
             </linearGradient>
           );
         })}
@@ -84,7 +84,7 @@ export function StressLatticePoster({ grid, state, className = '' }: PosterProps
               y2={y2}
               vectorEffect="non-scaling-stroke"
               stroke={strained ? `url(#${uid}-s${k})` : undefined}
-              className={strained ? undefined : 'stroke-hairline-strong'}
+              className={strained ? undefined : 'stroke-line-strong'}
             />
           );
         })}
@@ -95,12 +95,12 @@ export function StressLatticePoster({ grid, state, className = '' }: PosterProps
         const [x, y] = points[i]!;
         return (
           <g key={slot.index} transform={`translate(${x} ${y})`}>
-            <circle r={f(R)} className="fill-obsidian-0" />
+            <circle r={f(R)} className="fill-canvas" />
             <g opacity={node?.tone === 'rest' || !node ? 0.4 : 1}>
               <circle r={RING_R} fill="none" strokeWidth={RING_W} className={tone.stroke} />
               <path d={QUADS} className={tone.fill} />
             </g>
-            {node?.notch && <path d={NOTCH} className="fill-fault-crimson" />}
+            {node?.notch && <path d={NOTCH} className="fill-rose" />}
           </g>
         );
       })}

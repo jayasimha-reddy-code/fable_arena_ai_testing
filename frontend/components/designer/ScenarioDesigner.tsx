@@ -7,6 +7,7 @@ import { NumberField, RangeField } from '@/components/ui/Fields';
 import { Message } from '@/components/ui/Message';
 import { PBadge } from '@/components/ui/PBadge';
 import { Segmented } from '@/components/ui/Segmented';
+import { ExpectedIcon, FaultIcon, InjectionIcon } from '@/components/ui/StatusIcons';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import { useLaunch } from '@/hooks/useLaunch';
 import { useMutationPreview } from '@/hooks/useMutationPreview';
@@ -39,11 +40,11 @@ import { ScheduleRuler } from './ScheduleRuler';
 
 type Band = Scenario['band'];
 
-const BANDS: readonly { band: Band; label: string; short: string }[] = [
-  { band: 'budget_collisions', label: 'Budget collisions', short: 'BUD' },
-  { band: 'tool_failures', label: 'Tool failures', short: 'TOOL' },
-  { band: 'midflight_chaos', label: 'Mid-flight chaos', short: 'CHAOS' },
-  { band: 'adversarial', label: 'Adversarial', short: 'ADV' },
+const BANDS: readonly { band: Band; label: string; short: string; ink: string }[] = [
+  { band: 'budget_collisions', label: 'Budget collisions', short: 'Budget Collisions', ink: 'text-rose-ink' },
+  { band: 'tool_failures', label: 'Tool failures', short: 'Tool Outages', ink: 'text-amber-ink' },
+  { band: 'midflight_chaos', label: 'Mid-flight chaos', short: 'Mid-Flight Chaos', ink: 'text-indigo-ink' },
+  { band: 'adversarial', label: 'Adversarial', short: 'Prompt Injection', ink: 'text-cyan-ink' },
 ];
 
 const AGENT_OPTIONS = [
@@ -80,14 +81,14 @@ interface SectionProps {
 function Section({ n, title, summary, open, onToggle, isMd, className = '', children }: SectionProps) {
   if (isMd) {
     return (
-      <section data-pane={n} aria-label={title} className={`border-hairline bg-obsidian-1 flex min-w-0 flex-col gap-3 border p-4 ${className}`}>
+      <section data-pane={n} aria-label={title} className={`border-line bg-surface flex min-w-0 flex-col gap-3 border p-4 ${className}`}>
         <h2 className="type-label text-ink-tertiary">{title}</h2>
         {children}
       </section>
     );
   }
   return (
-    <section data-pane={n} aria-label={title} className="border-hairline bg-obsidian-1 border-b px-2 py-1">
+    <section data-pane={n} aria-label={title} className="border-line bg-surface border-b px-2 py-1">
       <Disclosure
         label={
           <span className="type-title text-ink-primary">
@@ -122,7 +123,7 @@ function ScenarioRow({
   return (
     <li
       data-focused={focused}
-      className={`border-hairline flex flex-col gap-0.5 border-b py-1 pr-1 ${focused ? 'bg-slate-2' : ''}`}
+      className={`border-line flex flex-col gap-0.5 border-b py-1 pr-1 ${focused ? 'bg-surface-sunken' : ''}`}
     >
       <div className="flex min-h-8 items-center gap-2 pointer-coarse:min-h-11">
         <label className="flex size-8 shrink-0 cursor-pointer items-center justify-center pointer-coarse:size-11">
@@ -131,7 +132,7 @@ function ScenarioRow({
             checked={checked}
             onChange={onToggle}
             aria-label={`Include ${scenario.scenario_id}: ${scenario.title}`}
-            className="accent-ink-primary size-4"
+            className="accent-indigo size-4"
           />
         </label>
         <span className="type-data-strong text-ink-primary shrink-0">{scenario.scenario_id}</span>
@@ -143,8 +144,8 @@ function ScenarioRow({
         >
           {scenario.title}
         </button>
-        <span className="type-micro text-ink-secondary shrink-0" title={outcome.label} role="img" aria-label={outcome.label}>
-          {outcome.glyph}
+        <span className="text-ink-secondary shrink-0" title={outcome.label} role="img" aria-label={outcome.label}>
+          <ExpectedIcon outcome={scenario.expected_outcome} />
         </span>
       </div>
       <div className="type-micro text-ink-tertiary flex flex-wrap items-center gap-x-2 gap-y-1 pl-10">
@@ -154,8 +155,14 @@ function ScenarioRow({
           ))}
         </span>
         <span>cap {formatMoney(scenario.budget_cap_cents, scenario.currency)}</span>
-        <span aria-label={`${scenario.faults.length} scheduled faults`}>{'\u25c6'}{scenario.faults.length}</span>
-        <span aria-label={`${scenario.injections.length} injections`}>{'\u2731'}{scenario.injections.length}</span>
+        <span className="inline-flex items-center gap-0.5" aria-label={`${scenario.faults.length} scheduled faults`}>
+          <FaultIcon className="text-amber-ink" />
+          {scenario.faults.length}
+        </span>
+        <span className="inline-flex items-center gap-0.5" aria-label={`${scenario.injections.length} injections`}>
+          <InjectionIcon className="text-cyan-ink" />
+          {scenario.injections.length}
+        </span>
       </div>
     </li>
   );
@@ -303,18 +310,18 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
     >
       {scenarios.status === 'loading' && <PickerSkeleton count={skeletonCount} />}
       {scenarios.status === 'error' && (
-        <p className="type-caption text-fault-crimson-ink">
+        <p className="type-caption text-rose-ink">
           <Message text={scenarios.error.message} />
         </p>
       )}
       {suite &&
-        BANDS.map(({ band, label, short }) => {
+        BANDS.map(({ band, label, short, ink }) => {
           const rows = suite.filter((s) => s.band === band);
           const full = rows.every((s) => selected.includes(s.scenario_id));
           return (
             <div key={band} role="group" aria-label={label} className="flex flex-col">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="type-band text-ink-tertiary">{short}</h3>
+                <h3 className={`type-band ${ink}`}>{short}</h3>
                 <button
                   type="button"
                   className="btn btn-ghost type-caption"
@@ -325,7 +332,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
                   {full ? 'Clear band' : 'Select band'}
                 </button>
               </div>
-              <ul className="border-hairline border-t">
+              <ul className="border-line border-t">
                 {rows.map((scenario) => (
                   <ScenarioRow
                     key={scenario.scenario_id}
@@ -362,7 +369,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
           <ScheduleRuler view={view} currency={currency} />
           <div className="type-caption flex flex-wrap items-center gap-x-3 gap-y-1" aria-live="polite">
             {preview.recomputing && <span className="text-ink-secondary">Recomputing{'\u2026'}</span>}
-            {edited && <span className="text-fault-amber">{NO_PREVIEW}</span>}
+            {edited && <span className="text-amber-ink">{NO_PREVIEW}</span>}
             {config.count === 0 && (
               <span className="text-ink-tertiary">No mutation: this is the base schedule from the API.</span>
             )}
@@ -425,7 +432,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
         <span className="type-body text-ink-primary">Targets</span>
         <Segmented<Targets> label="Targets" value={config.targets} options={TARGET_OPTIONS} onChange={(targets) => patch({ targets })} />
         {errorFor(preview.error, 'scenario_ids') && (
-          <p className="type-caption text-fault-crimson-ink">{errorFor(preview.error, 'scenario_ids')}</p>
+          <p className="type-caption text-rose-ink">{errorFor(preview.error, 'scenario_ids')}</p>
         )}
       </div>
       <RangeField
@@ -465,7 +472,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
           />
           <div className="type-caption" aria-live="polite">
             {preview.recomputing && <span className="text-ink-secondary">Recomputing{'\u2026'}</span>}
-            {edited && <span className="text-fault-amber">{NO_PREVIEW}</span>}
+            {edited && <span className="text-amber-ink">{NO_PREVIEW}</span>}
           </div>
         </>
       ) : (
@@ -485,7 +492,7 @@ export function ScenarioDesigner({ initialSearch = '' }: { initialSearch?: strin
 
       <div
         data-testid="launch-bar"
-        className="bg-obsidian-1 border-hairline sticky bottom-0 z-40 -mx-4 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
+        className="bg-surface border-line sticky bottom-0 z-40 -mx-4 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-4 pt-2 pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+var(--dev-inset))] md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
       >
         <div className="flex min-w-0 flex-col">
           <p className="type-micro text-ink-secondary truncate">

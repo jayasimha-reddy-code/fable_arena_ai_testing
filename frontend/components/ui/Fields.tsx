@@ -23,7 +23,7 @@ function FieldShell({ id, label, helper, error, children }: FieldShellProps) {
       </label>
       {children}
       {error ? (
-        <p id={`${id}-note`} className="type-caption text-fault-crimson-ink">
+        <p id={`${id}-note`} className="type-caption text-rose-ink">
           {error}
         </p>
       ) : helper ? (
@@ -226,12 +226,12 @@ export function Switch({ label, checked, onChange, disabled, reason }: SwitchPro
         <span
           aria-hidden="true"
           className={`relative inline-block h-5 w-9 shrink-0 rounded-full ${
-            disabled ? 'bg-obsidian-1' : checked ? 'bg-ink-primary' : 'bg-slate-3'
+            disabled ? 'bg-surface-strong' : checked ? 'bg-emerald' : 'bg-line-strong'
           }`}
         >
           <m.span
-            className={`absolute top-0.5 left-0.5 size-4 rounded-full ${
-              disabled ? 'bg-ink-tertiary' : checked ? 'bg-obsidian-0' : 'bg-ink-secondary'
+            className={`shadow-control absolute top-0.5 left-0.5 size-4 rounded-full ${
+              disabled ? 'bg-surface-sunken' : 'bg-surface'
             }`}
             animate={{ x: checked ? 16 : 0 }}
             transition={SPRING_PRESS}

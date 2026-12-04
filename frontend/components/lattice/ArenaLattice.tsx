@@ -1,6 +1,7 @@
 'use client';
 
-import { ViewTransition, createContext, use, useMemo, type ReactNode } from 'react';
+import { m } from 'motion/react';
+import { createContext, use, useMemo, type ReactNode } from 'react';
 import { useArena, useArenaUi } from '@/components/arena/ArenaContext';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import { useSuite } from '@/hooks/useSuite';
@@ -41,9 +42,8 @@ export function useArenaLattice(): ArenaLattice {
 }
 
 /**
- * `?lattice=1` at md and lg: the docked header expands into a 240px live lattice band. It takes
- * the `fable-mark` name from the header mark while it is open, so opening and closing it morph
- * between the two. Pointer craft stays on the idle header; the band is a data display.
+ * `?lattice=1` at md and lg: the run bar expands into a 240px live lattice band. It reveals with a
+ * clip-path wipe; pointer craft stays on the landing sculpture, so the band is a data display.
  */
 export function ArenaLatticeBand() {
   const ui = useArenaUi();
@@ -51,17 +51,13 @@ export function ArenaLatticeBand() {
   const lattice = useArenaLattice();
   if (!ui.latticeOpen || !isMd) return null;
   return (
-    <ViewTransition name="fable-mark" share="fable-mark-morph" default="none">
-      <div className="border-hairline h-60 border-t">
-        <StressLattice grid={lattice.grid} state={lattice.state} playhead={lattice.playhead} className="h-full !border-0" />
-      </div>
-    </ViewTransition>
+    <m.div
+      initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }}
+      animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1 }}
+      transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+      className="border-line bg-surface h-60 border-b"
+    >
+      <StressLattice grid={lattice.grid} state={lattice.state} playhead={lattice.playhead} className="h-full !border-0" />
+    </m.div>
   );
-}
-
-/** Whether the header mark keeps the `fable-mark` name: not while the band holds it. */
-export function useHeaderMarkMorph(): boolean {
-  const ui = useArenaUi();
-  const isMd = useIsMd();
-  return !(ui.latticeOpen && isMd);
 }

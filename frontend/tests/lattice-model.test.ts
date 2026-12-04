@@ -404,7 +404,7 @@ describe('poster and strip markup', () => {
     expect(one.match(/<g transform=/g)).toHaveLength(20);
     // S06 sits in row 1, col 0: its right, up and down neighbours carry a gradient.
     expect(one.match(/<linearGradient /g)).toHaveLength(3);
-    expect(one.match(/fill-fault-crimson"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(one.match(/fill-rose"/g)?.length).toBeGreaterThanOrEqual(2);
     expect(one).toContain('aria-hidden="true"');
   });
 

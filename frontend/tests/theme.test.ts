@@ -8,24 +8,32 @@ const css = read('app/globals.css');
 const design = read('DESIGN.md');
 
 const TOKENS = [
-  'obsidian-0',
-  'obsidian-1',
-  'slate-2',
-  'slate-3',
-  'hairline',
-  'hairline-strong',
+  'canvas',
+  'surface',
+  'surface-sunken',
+  'surface-strong',
+  'line',
+  'line-strong',
   'control-edge',
   'ink-primary',
-  'ink-bright',
+  'ink-strong',
   'ink-secondary',
   'ink-tertiary',
-  'fault-amber',
-  'fault-crimson',
-  'fault-crimson-ink',
-  'recovery-emerald',
-  'amber-wash',
-  'crimson-wash',
-  'emerald-wash',
+  'rose',
+  'rose-tint',
+  'rose-ink',
+  'amber',
+  'amber-tint',
+  'amber-ink',
+  'indigo',
+  'indigo-tint',
+  'indigo-ink',
+  'cyan',
+  'cyan-tint',
+  'cyan-ink',
+  'emerald',
+  'emerald-tint',
+  'emerald-ink',
 ] as const;
 
 /** Body of the first block that starts with `opener`, brace-matched. */
@@ -73,7 +81,21 @@ function walk(dir: string): string[] {
   });
 }
 
-describe('Task 3.1 design tokens', () => {
+/** Relative luminance (WCAG 2.2) of a #rrggbb color. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe('Luminous Crash-Test Studio design tokens', () => {
   it('declares the xyflow layer order first, so Tailwind utilities beat React Flow base styles', () => {
     const firstStatement = css.replace(/\/\*[\s\S]*?\*\//g, '').trim().split(/[;{]/)[0];
     expect(firstStatement).toBe('@layer theme, base, xyflow, components, utilities');
@@ -81,15 +103,42 @@ describe('Task 3.1 design tokens', () => {
     expect(css).toMatch(/@import ['"]tailwindcss\/utilities\.css['"] layer\(utilities\)/);
   });
 
-  it('defines all 18 color tokens on :root', () => {
-    expect(TOKENS).toHaveLength(18);
+  it('defines all 26 color tokens on :root', () => {
+    expect(TOKENS).toHaveLength(26);
     for (const token of TOKENS) expect(root$.get(`--${token}`), token).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
-  it('exposes --fault-amber, --fault-crimson and --recovery-emerald', () => {
-    expect(root$.get('--fault-amber')).toBe('#f2a93b');
-    expect(root$.get('--fault-crimson')).toBe('#e8384a');
-    expect(root$.get('--recovery-emerald')).toBe('#34c98a');
+  it('uses the daylight palette from the UI and motion contract', () => {
+    expect(root$.get('--canvas')).toBe('#f7f8fc');
+    expect(root$.get('--surface')).toBe('#ffffff');
+    expect(root$.get('--line')).toBe('#e6e8f0');
+    expect(root$.get('--ink-primary')).toBe('#0f172a');
+    expect(root$.get('--ink-secondary')).toBe('#475569');
+    const families = {
+      rose: ['#f43f5e', '#fff1f2'],
+      amber: ['#f59e0b', '#fffbeb'],
+      indigo: ['#6366f1', '#eef2ff'],
+      cyan: ['#0ea5e9', '#f0f9ff'],
+      emerald: ['#10b981', '#ecfdf5'],
+    } as const;
+    for (const [family, [base, tint]] of Object.entries(families)) {
+      expect(root$.get(`--${family}`), family).toBe(base);
+      expect(root$.get(`--${family}-tint`), `${family}-tint`).toBe(tint);
+    }
+  });
+
+  it('keeps text tokens at WCAG AA on the surfaces they sit on', () => {
+    for (const ink of ['ink-primary', 'ink-secondary', 'ink-tertiary']) {
+      for (const bg of ['canvas', 'surface', 'surface-sunken']) {
+        expect(contrast(root$.get(`--${ink}`)!, root$.get(`--${bg}`)!), `${ink} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    for (const family of ['rose', 'amber', 'indigo', 'cyan', 'emerald']) {
+      const ink = root$.get(`--${family}-ink`)!;
+      expect(contrast(ink, root$.get(`--${family}-tint`)!), `${family}-ink on its tint`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink, root$.get('--surface')!), `${family}-ink on surface`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(root$.get('--control-edge')!, root$.get('--surface')!)).toBeGreaterThanOrEqual(3);
   });
 
   it('matches the hex values in frontend/DESIGN.md', () => {
@@ -100,10 +149,11 @@ describe('Task 3.1 design tokens', () => {
     }
   });
 
-  it('maps every token into @theme inline as a var() reference', () => {
+  it('maps every token into @theme inline as a var() reference and removes the default palette', () => {
     for (const token of TOKENS) {
       expect(themeInline.get(`--color-${token}`), token).toBe(`var(--${token})`);
     }
+    expect(block(css, '@theme {')).toMatch(/--color-\*:\s*initial/);
   });
 
   it('contains no purple: no hue in the 255-320 degree band, no purple keywords', () => {
@@ -112,7 +162,17 @@ describe('Task 3.1 design tokens', () => {
       const purple = s > 0.12 && h >= 255 && h <= 320;
       expect(purple, `${token} hue ${h.toFixed(0)}`).toBe(false);
     }
-    expect(css).not.toMatch(/purple|violet|indigo|fuchsia|magenta/i);
+    expect(css).not.toMatch(/purple|violet|fuchsia|magenta/i);
+  });
+
+  it('leaves no dark-theme tokens or condensed placard face behind', () => {
+    expect(css).not.toMatch(/obsidian|hairline|crimson|-wash\b|color-scheme:\s*dark|placard|barlow/i);
+    for (const dir of ['app', 'components', 'hooks']) {
+      for (const file of walk(join(root, dir))) {
+        if (!/\.(tsx?|css)$/.test(file)) continue;
+        expect(readFileSync(file, 'utf8'), relative(root, file)).not.toMatch(/obsidian-|slate-[23]\b|fault-(amber|crimson)|Barlow|type-placard/);
+      }
+    }
   });
 
   it('keeps raw hex out of components, routes, hooks and lib', () => {
@@ -153,21 +213,23 @@ describe('layout.tsx', () => {
   const layout = read('app/layout.tsx');
   const providers = read('app/providers.tsx');
 
-  it('loads the three fonts through next/font/google with display swap', () => {
+  it('loads Plus Jakarta Sans and JetBrains Mono through next/font/google with display swap', () => {
     expect(layout).toMatch(/from 'next\/font\/google'/);
-    expect(layout).toMatch(/Barlow_Condensed\(\{[^}]*weight: '600'/s);
-    expect(layout).toMatch(/Inter\(\{/);
+    expect(layout).toMatch(/Plus_Jakarta_Sans\(\{/);
     expect(layout).toMatch(/JetBrains_Mono\(\{[^}]*weight: \['400', '500'\]/s);
-    expect(layout.match(/display: 'swap'/g)).toHaveLength(3);
+    expect(layout).not.toMatch(/Barlow/);
+    expect(layout.match(/display: 'swap'/g)).toHaveLength(2);
   });
 
-  it('sets viewport-fit=cover', () => {
+  it('sets viewport-fit=cover and a light color scheme', () => {
     expect(layout).toMatch(/viewportFit: 'cover'/);
+    expect(layout).toMatch(/colorScheme: 'light'/);
   });
 
-  it('wraps the app in LazyMotion and MotionConfig reducedMotion="user"', () => {
-    expect(providers).toMatch(/<LazyMotion features=\{domAnimation\}>/);
+  it('wraps the app in LazyMotion with layout features and MotionConfig reducedMotion="user"', () => {
+    expect(providers).toMatch(/<LazyMotion features=\{domMax\}>/);
     expect(providers).toMatch(/<MotionConfig reducedMotion="user">/);
     expect(layout).toMatch(/<Providers>/);
+    expect(layout).toMatch(/<AppNav \/>/);
   });
 });

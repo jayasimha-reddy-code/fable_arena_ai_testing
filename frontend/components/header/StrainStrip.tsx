@@ -10,9 +10,9 @@ const WIDTH = 4 * BAND_W + 3 * BAND_GAP;
 
 const FILL: Record<LatticeTone, string> = {
   rest: 'fill-ink-primary',
-  amber: 'fill-fault-amber',
-  crimson: 'fill-fault-crimson',
-  emerald: 'fill-recovery-emerald',
+  amber: 'fill-amber',
+  crimson: 'fill-rose',
+  emerald: 'fill-emerald',
 };
 
 /**
@@ -41,7 +41,7 @@ export function StrainStrip({ state }: { state: LatticeState }) {
               className={FILL[node.tone]}
               opacity={node.tone === 'rest' ? 0.4 : 1}
             />
-            {node.notch && <rect x={x} y={HEIGHT - h} width={TICK_W} height="2" className="fill-fault-crimson" />}
+            {node.notch && <rect x={x} y={HEIGHT - h} width={TICK_W} height="2" className="fill-rose" />}
           </g>
         );
       })}

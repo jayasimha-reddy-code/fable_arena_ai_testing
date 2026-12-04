@@ -14,8 +14,8 @@ const TABS = [
 
 const SHORTCUTS: readonly [string, string][] = [
   ['Space', 'play or pause'],
-  ['← →', 'step back or forward'],
-  ['Shift + ← →', 'previous or next scenario'],
+  ['Arrow keys', 'step back or forward'],
+  ['Shift + arrows', 'previous or next scenario'],
   ['Home / End', 'first step / last buffered step'],
   ['1 2 3', 'speed 1× 4× 16×'],
   ['A B H', 'show Both / Baseline / Hardened'],
@@ -40,9 +40,9 @@ export function LedgerPanel() {
       id="ledger-panel"
       data-open={open}
       aria-label="Event ledger"
-      className="ledger-drawer bg-obsidian-1 border-hairline flex min-h-0 flex-col md:absolute md:top-[100px] md:right-0 md:bottom-36 md:z-30 md:w-[360px] md:rounded-l-md md:shadow-overlay lg:static lg:z-20 lg:w-[360px] lg:rounded-none lg:border-l lg:shadow-none lg:data-[open=false]:hidden"
+      className="ledger-drawer bg-surface border-line flex min-h-0 flex-col md:absolute md:top-[100px] md:right-0 md:bottom-36 md:z-30 md:w-[360px] md:rounded-l-md md:shadow-raised lg:static lg:z-20 lg:w-[360px] lg:rounded-none lg:border-l lg:shadow-none lg:data-[open=false]:hidden"
     >
-      <div className="border-hairline flex items-center justify-between gap-2 border-b p-2">
+      <div className="border-line flex items-center justify-between gap-2 border-b p-2">
         <Segmented<Exclude<PanelTab, 'closed'>>
           label="Panel"
           value={tab}
@@ -65,8 +65,8 @@ export function LedgerPanel() {
             <li
               key={notice.id}
               role="alert"
-              className={`type-caption border-hairline border-b px-3 py-2 ${
-                notice.tone === 'fail' ? 'bg-crimson-wash text-fault-crimson-ink' : 'bg-amber-wash text-fault-amber'
+              className={`type-caption border-line border-b px-3 py-2 ${
+                notice.tone === 'fail' ? 'bg-rose-tint text-rose-ink' : 'bg-amber-tint text-amber-ink'
               }`}
             >
               <Message text={notice.message} />
@@ -76,7 +76,7 @@ export function LedgerPanel() {
       )}
 
       {ui.shortcutsOpen && (
-        <dl className="type-micro border-hairline grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-b p-3">
+        <dl className="type-micro border-line grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-b p-3">
           {SHORTCUTS.map(([keys, action]) => (
             <div key={keys} className="contents">
               <dt className="text-ink-primary">{keys}</dt>

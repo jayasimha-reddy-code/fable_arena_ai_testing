@@ -4,20 +4,15 @@ import { m } from 'motion/react';
 import { memo, useMemo, type ReactNode } from 'react';
 import { SPRING_PRESS } from '@/components/ui/Fields';
 import { Segmented } from '@/components/ui/Segmented';
-import {
-  IconPause,
-  IconPlay,
-  IconStart,
-  IconStepBack,
-  IconStepForward,
-} from '@/components/ui/Icons';
+import { Pause, Play, SkipBack, StepBack, StepForward } from 'lucide-react';
 import { faultStepIndexes } from '@/lib/track-model';
 import { SPEEDS, speedLabel, type PlayStep, type Speed } from '@/lib/playhead';
 import type { StreamInput } from '@/lib/map-model';
 import type { FableArena } from '@/hooks/useFableArena';
 
 const KEY =
-  'bg-slate-2 text-ink-primary border-control-edge shadow-etched hover-surface [--hover-bg:var(--slate-3)] grid size-9 shrink-0 place-items-center rounded-sm border disabled:opacity-60 pointer-coarse:size-11';
+  'bg-surface text-ink-primary border-line-strong shadow-control hover-surface [--hover-bg:var(--surface-sunken)] grid size-9 shrink-0 place-items-center rounded-full border disabled:opacity-60 pointer-coarse:size-11';
+const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
 
 /** Press feedback: `scale(0.97)` on `spring-press`, interruptible. Reduced motion applies it instantly. */
 const PRESS = { whileTap: { scale: 0.97 }, transition: SPRING_PRESS } as const;
@@ -49,13 +44,13 @@ export const Transport = memo(function Transport({ playing, speed, atBufferEdge,
     <div
       role="group"
       aria-label="Playhead transport"
-      className="bg-obsidian-1 flex h-11 shrink-0 items-center gap-1 px-3 py-1 md:h-11 pointer-coarse:h-12 pointer-coarse:px-2"
+      className="bg-surface flex h-11 shrink-0 items-center gap-1 px-3 py-1 md:h-11 pointer-coarse:h-12 pointer-coarse:px-2"
     >
       <m.button type="button" className={KEY} aria-label="Start" disabled={empty} onClick={actions.seekHome} {...PRESS}>
-        <IconStart />
+        <SkipBack {...ICON} />
       </m.button>
       <m.button type="button" className={KEY} aria-label="Step back" disabled={empty} onClick={() => actions.stepBy(-1)} {...PRESS}>
-        <IconStepBack />
+        <StepBack {...ICON} />
       </m.button>
       <m.button
         type="button"
@@ -66,10 +61,10 @@ export const Transport = memo(function Transport({ playing, speed, atBufferEdge,
         onClick={actions.toggle}
         {...PRESS}
       >
-        {playing ? <IconPause /> : <IconPlay />}
+        {playing ? <Pause {...ICON} /> : <Play {...ICON} />}
       </m.button>
       <m.button type="button" className={KEY} aria-label="Step forward" disabled={empty} onClick={() => actions.stepBy(1)} {...PRESS}>
-        <IconStepForward />
+        <StepForward {...ICON} />
       </m.button>
       <span className="ml-1 pointer-coarse:ml-0">
         <Segmented<Speed>
@@ -120,7 +115,7 @@ export const Scrubber = memo(function Scrubber({ steps, stepIndex, streams, seek
               key={index}
               aria-hidden="true"
               data-fault-mark={index}
-              className="bg-fault-amber pointer-events-none absolute top-[calc(50%-10px)] size-1.5 -translate-x-1/2 rotate-45"
+              className="bg-amber pointer-events-none absolute top-[calc(50%-10px)] size-1.5 -translate-x-1/2 rotate-45"
               style={{ left: `${(index / last) * 100}%` }}
             />
           ))}
@@ -134,7 +129,7 @@ export const Scrubber = memo(function Scrubber({ steps, stepIndex, streams, seek
           aria-label="Playhead position"
           aria-valuetext={text}
           onChange={(event) => seek(Number(event.target.value))}
-          className="accent-ink-primary h-6 min-w-0 flex-1 pointer-coarse:h-11"
+          className="accent-indigo h-6 min-w-0 flex-1 pointer-coarse:h-11"
         />
       </div>
       <span className="type-micro text-ink-secondary shrink-0">{text}</span>

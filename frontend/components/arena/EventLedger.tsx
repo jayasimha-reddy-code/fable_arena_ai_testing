@@ -262,8 +262,8 @@ function JumpToPlayhead({ core, virtualizer, inline }: { core: Core; virtualizer
   return (
     <button
       type="button"
-      className={`btn btn-secondary type-micro bg-obsidian-1 left-1/2 z-30 !h-8 -translate-x-1/2 ${
-        inline ? 'fixed bottom-[calc(var(--sm-transport)+env(safe-area-inset-bottom)+8px)]' : 'absolute bottom-3'
+      className={`btn btn-secondary type-micro bg-surface left-1/2 z-30 !h-8 -translate-x-1/2 ${
+        inline ? 'fixed bottom-[calc(var(--sm-transport)+env(safe-area-inset-bottom)+var(--dev-inset)+8px)]' : 'absolute bottom-3'
       }`}
       onClick={() => {
         setFollowing(true);

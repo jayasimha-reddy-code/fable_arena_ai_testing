@@ -81,17 +81,17 @@ function MapControls({
 function Legend() {
   return (
     <p
-      className="type-micro text-ink-tertiary bg-obsidian-0 pointer-events-none absolute right-2 bottom-1 flex items-center gap-3 rounded-xs px-1.5"
+      className="type-micro text-ink-tertiary bg-canvas pointer-events-none absolute right-2 bottom-1 flex items-center gap-3 rounded-xs px-1.5"
       aria-hidden="true"
     >
       <span className="flex items-center gap-1.5">
-        <svg width="22" height="6" viewBox="0 0 22 6" className="text-fault-crimson">
+        <svg width="22" height="6" viewBox="0 0 22 6" className="text-rose-ink">
           <path d="M0 3h22" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 4" />
         </svg>
         Baseline
       </span>
       <span className="flex items-center gap-1.5">
-        <svg width="22" height="6" viewBox="0 0 22 6" className="text-recovery-emerald">
+        <svg width="22" height="6" viewBox="0 0 22 6" className="text-emerald-ink">
           <path d="M0 3h22" stroke="currentColor" strokeWidth="1.5" />
         </svg>
         Hardened
@@ -136,7 +136,7 @@ export function FailureMap() {
       data-slot="failure-map"
       // Its own layer and size-contained: at sm the page scrolls under this sticky map to follow the
       // ledger, and sharing a layer with that scroll re-rasterised the map on every tick.
-      className="bg-obsidian-0 border-hairline contain-strict will-change-transform sticky top-[92px] z-10 flex h-[42svh] min-h-[240px] flex-col border-b md:static md:z-auto md:h-auto md:min-h-0 md:border-b-0"
+      className="bg-canvas border-line contain-strict will-change-transform sticky top-[92px] z-10 flex h-[42svh] min-h-[240px] flex-col border-b md:static md:z-auto md:h-auto md:min-h-0 md:border-b-0"
     >
       <ReactFlowProvider>
         <div className="z-10 flex flex-wrap items-center justify-between gap-2 p-2">
@@ -189,7 +189,7 @@ export function FailureMap() {
           )}
           <Legend />
           {state.unlistedTransitions > 0 && (
-            <p className="type-caption text-fault-amber bg-amber-wash absolute top-2 left-2 rounded-sm px-2 py-1">
+            <p className="type-caption text-amber-ink bg-amber-tint absolute top-2 left-2 rounded-sm px-2 py-1">
               Unlisted transition seen in a stream: the topology export is stale. Run{' '}
               <code>npm run gen</code>.
             </p>

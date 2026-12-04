@@ -177,7 +177,7 @@ export function StressLattice({
       data-slot="stress-lattice"
       data-lattice-mode={webgl ? 'webgl' : 'poster'}
       data-poster-reason={webgl ? undefined : (reason ?? (failed ? 'context-lost' : undefined))}
-      className={`border-hairline bg-obsidian-0 relative overflow-hidden border ${className}`}
+      className={`border-line bg-canvas relative overflow-hidden border ${className}`}
     >
       <div className="absolute inset-4 grid place-items-center [container-type:size]">
         <div className="flex items-stretch gap-3 [--lattice-labels:0rem] @min-[34rem]:[--lattice-labels:9.75rem]">

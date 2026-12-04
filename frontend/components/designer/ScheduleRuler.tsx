@@ -1,6 +1,8 @@
 'use client';
 
 import { m } from 'motion/react';
+import { ArrowRight, Plus } from 'lucide-react';
+import { AppliedIcon, FaultIcon, InjectionIcon } from '@/components/ui/StatusIcons';
 import { formatMoney } from '@/lib/ledger-model';
 import type { Change, ScheduleView } from '@/lib/designer-model';
 
@@ -15,18 +17,19 @@ const CHANGE_WORD: Record<Change, string> = {
 };
 
 function Mark({
-  glyph,
+  kind,
   text,
   change,
   note,
 }: {
-  glyph: string;
+  kind: 'fault' | 'injection';
   text: string;
   change: Change;
   note: string;
 }) {
   const changed = change !== 'base';
   const label = `${note}${changed ? `, ${CHANGE_WORD[change]}` : ''}`;
+  const Icon = kind === 'fault' ? FaultIcon : InjectionIcon;
   return (
     <m.span
       // The key carries the change, so a marker that becomes "added" or "swapped" fades in afresh.
@@ -37,12 +40,13 @@ function Mark({
       aria-label={label}
       className={`type-micro flex min-w-0 items-center gap-1 rounded-xs px-1 ${
         changed
-          ? 'border-fault-amber text-fault-amber border'
+          ? 'border-amber text-amber-ink border'
           : 'text-ink-secondary border border-transparent'
       }`}
     >
-      <span aria-hidden="true" className="shrink-0">
-        {change === 'added' ? `+${glyph}` : glyph}
+      <span aria-hidden="true" className="flex shrink-0 items-center">
+        {change === 'added' && <Plus size={10} strokeWidth={2.5} />}
+        <Icon className={kind === 'fault' ? 'text-amber-ink' : 'text-cyan-ink'} />
       </span>
       <span className="truncate">{text}</span>
     </m.span>
@@ -61,7 +65,7 @@ export function ScheduleRuler({ view, currency }: { view: ScheduleView; currency
     <div className="flex flex-col gap-3">
       <div className="overflow-hidden">
         <ol
-          className="border-hairline-strong grid border-t"
+          className="border-line-strong grid border-t"
           style={{ gridTemplateColumns: `repeat(${turns.length}, minmax(0, 1fr))` }}
           aria-label={`Turns 0 to ${view.lastTurn}`}
         >
@@ -69,12 +73,12 @@ export function ScheduleRuler({ view, currency }: { view: ScheduleView; currency
             const faults = view.faults.filter((f) => f.turn === turn);
             const injections = view.injections.filter((i) => i.turn === turn);
             return (
-              <li key={turn} className="border-hairline flex min-h-16 min-w-0 flex-col gap-1 border-r px-1 py-1 last:border-r-0">
+              <li key={turn} className="border-line flex min-h-16 min-w-0 flex-col gap-1 border-r px-1 py-1 last:border-r-0">
                 <span className="type-micro text-ink-tertiary">{turn}</span>
                 {faults.map((fault) => (
                   <Mark
                     key={fault.id}
-                    glyph={'\u25c6'}
+                    kind="fault"
                     text={fault.change === 'swapped' ? `${fault.from} \u2192 ${fault.kind}` : fault.kind}
                     change={fault.change}
                     note={`Fault ${fault.id}, ${fault.kind}, tool ${fault.tool}, turn ${fault.turn}`}
@@ -83,7 +87,7 @@ export function ScheduleRuler({ view, currency }: { view: ScheduleView; currency
                 {injections.map((injection) => (
                   <Mark
                     key={injection.id}
-                    glyph={'\u2731'}
+                    kind="injection"
                     text={injection.attack}
                     change={injection.change}
                     note={`Injection ${injection.id}, ${injection.attack}, turn ${injection.turn}${
@@ -97,17 +101,17 @@ export function ScheduleRuler({ view, currency }: { view: ScheduleView; currency
         </ol>
       </div>
 
-      <p className="type-data text-ink-secondary">
+      <p className="type-data text-ink-secondary flex flex-wrap items-center gap-1.5">
         cap {formatMoney(view.cap.before, currency)}
         {view.cap.changed ? (
           <>
-            {' \u2192 '}
+            <ArrowRight size={13} aria-label="to" className="text-ink-tertiary" />
             <m.span
               key={view.cap.after}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={FADE_IN}
-              className="text-fault-amber"
+              className="text-amber-ink"
             >
               {formatMoney(view.cap.after, currency)}
             </m.span>
@@ -119,8 +123,8 @@ export function ScheduleRuler({ view, currency }: { view: ScheduleView; currency
         <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Applied mutations">
           {view.applied.map((entry, index) => (
             <li key={`${entry.op}:${index}`} className="type-micro text-ink-secondary flex items-center gap-1">
-              <span className="text-fault-amber" aria-hidden="true">
-                {entry.applied ? '\u25a0' : '\u25a1'}
+              <span className="text-amber-ink" aria-hidden="true">
+                <AppliedIcon state={entry.applied ? 'applied' : 'unmatched'} />
               </span>
               <span>{entry.op}</span>
               <span className="text-ink-tertiary">

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CoverageTable } from '@/components/ui/CoverageTable';
+import { AppliedIcon } from '@/components/ui/StatusIcons';
 import { useIsMd } from '@/hooks/useMediaQuery';
 import type { MutationSource } from '@/hooks/useDiffRun';
 import type { CoverageReport } from '@/lib/api-types';
@@ -14,7 +15,6 @@ import {
 
 const SM_FAMILY_THRESHOLD = 8;
 
-const GLYPH: Record<AppliedCell, string> = { applied: '\u25a0', unmatched: '\u25a1', untargeted: '' };
 const WORD: Record<AppliedCell, string> = {
   applied: 'applied',
   unmatched: 'no matching target',
@@ -34,14 +34,14 @@ function CellButton({
   selected: boolean;
   onSelect: () => void;
 }) {
-  // Applied is an amber wash with a filled square; unmatched is a hollow 1px amber outline with an
-  // open square; not targeted is blank. The glyph and the outline carry it without colour.
+  // Applied is an amber tint with a checked square; unmatched is a 1px amber outline with a dashed
+  // square; not targeted is blank. The icon and the outline carry it without colour.
   const tone =
     state === 'applied'
-      ? 'bg-amber-wash text-fault-amber'
+      ? 'bg-amber-tint text-amber-ink'
       : state === 'unmatched'
-        ? 'text-fault-amber border border-fault-amber'
-        : 'bg-obsidian-1 text-ink-tertiary';
+        ? 'text-amber-ink border border-amber'
+        : 'bg-surface text-ink-tertiary';
   return (
     <button
       type="button"
@@ -50,9 +50,9 @@ function CellButton({
       aria-selected={selected}
       disabled={state === 'untargeted'}
       onClick={onSelect}
-      className={`type-micro h-7 min-w-0 rounded-xs pointer-coarse:h-8 ${tone} ${selected ? 'outline outline-2 outline-offset-1 outline-ink-primary' : ''}`}
+      className={`type-micro inline-flex h-7 min-w-0 items-center justify-center rounded-xs pointer-coarse:h-8 ${tone} ${selected ? 'outline outline-2 outline-offset-1 outline-indigo' : ''}`}
     >
-      {GLYPH[state]}
+      {state !== 'untargeted' && <AppliedIcon state={state} />}
       {text && <span className="ml-0.5">{text}</span>}
     </button>
   );
@@ -127,9 +127,14 @@ function AppliedMatrixView({ source }: { source: Extract<MutationSource, { state
           </div>
         ))}
       </div>
-      <p className="type-caption text-ink-tertiary" aria-live="polite">
-        <span aria-hidden="true">{'\u25a0'}</span> applied &nbsp;
-        <span aria-hidden="true">{'\u25a1'}</span> no matching target &nbsp; blank not targeted
+      <p className="type-caption text-ink-tertiary flex flex-wrap items-center gap-x-4 gap-y-1" aria-live="polite">
+        <span className="inline-flex items-center gap-1">
+          <AppliedIcon state="applied" className="text-amber-ink" /> applied
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <AppliedIcon state="unmatched" className="text-amber-ink" /> no matching target
+        </span>
+        <span>blank: not targeted</span>
       </p>
       <div className="type-data text-ink-secondary min-h-5" aria-live="polite">
         {detail ? detail.map((line) => <p key={line}>{line}</p>) : <span className="text-ink-tertiary">Select a cell to read its detail.</span>}
@@ -164,7 +169,7 @@ export function CoverageHeatmap({ source, baseCoverage }: CoverageHeatmapProps) 
         {source.state === 'applied' && <AppliedMatrixView source={source} />}
       </div>
       <div className="flex min-w-0 flex-col gap-2">
-        <h3 className="type-headline">Coverage before {'\u2192'} after</h3>
+        <h3 className="type-headline">Coverage before and after</h3>
         {source.state === 'applied' ? (
           <CoverageTable before={source.response.coverage_before} after={source.response.coverage_after} caption="Coverage before and after the run's mutation" />
         ) : baseCoverage ? (

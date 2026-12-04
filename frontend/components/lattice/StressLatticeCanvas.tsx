@@ -180,19 +180,19 @@ function readPalette(): Palette {
     scratch.getRGB(out, SRGBColorSpace);
     return [out.r, out.g, out.b];
   };
-  const bg = token('obsidian-0');
+  const bg = token('canvas');
   const ink = token('ink-primary');
   const restInk: RGB = [0, 1, 2].map((i) => bg[i]! + (ink[i]! - bg[i]!) * 0.4) as RGB;
   return {
     bg,
     tone: {
       rest: restInk,
-      amber: token('fault-amber'),
-      crimson: token('fault-crimson'),
-      emerald: token('recovery-emerald'),
+      amber: token('amber'),
+      crimson: token('rose'),
+      emerald: token('emerald'),
     },
-    strut: token('hairline-strong'),
-    kink: token('fault-crimson'),
+    strut: token('line-strong'),
+    kink: token('rose'),
   };
 }
 
@@ -691,7 +691,7 @@ export default function StressLatticeCanvas({
           data-visible={shown !== null ? 'true' : 'false'}
           data-below={labelSlot?.row === 0 ? 'true' : 'false'}
           data-align={labelSlot?.col === 0 ? 'start' : labelSlot?.col === COLS - 1 ? 'end' : 'center'}
-          className="type-micro bg-slate-2 border-hairline-strong text-ink-primary absolute top-0 left-0 -translate-x-1/2 -translate-y-[calc(100%_+_10px)] rounded-xs border px-1.5 py-0.5 whitespace-nowrap opacity-0 transition-opacity duration-[105ms] ease-[var(--ease-snap)] data-[align=end]:-translate-x-[calc(100%_-_8px)] data-[align=start]:-translate-x-2 data-[below=true]:translate-y-[10px] data-[visible=true]:opacity-100 data-[visible=true]:duration-[140ms]"
+          className="type-micro bg-surface-sunken border-line-strong text-ink-primary absolute top-0 left-0 -translate-x-1/2 -translate-y-[calc(100%_+_10px)] rounded-xs border px-1.5 py-0.5 whitespace-nowrap opacity-0 transition-opacity duration-[105ms] ease-[var(--ease-snap)] data-[align=end]:-translate-x-[calc(100%_-_8px)] data-[align=start]:-translate-x-2 data-[below=true]:translate-y-[10px] data-[visible=true]:opacity-100 data-[visible=true]:duration-[140ms]"
         >
           {labelSlot ? chipLabel(labelSlot) : null}
         </span>
