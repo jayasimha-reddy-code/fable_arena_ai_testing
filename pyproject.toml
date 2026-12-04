@@ -44,3 +44,4 @@ pythonpath = ["."]
 testpaths = ["backend/tests"]
 
 [tool.vercel]
+entrypoint = "backend.api.main:app"
